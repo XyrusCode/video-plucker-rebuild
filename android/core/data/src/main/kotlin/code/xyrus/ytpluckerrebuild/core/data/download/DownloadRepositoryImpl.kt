@@ -19,9 +19,7 @@ class DownloadRepositoryImpl : DownloadRepository {
     private val _progress = MutableStateFlow<Map<String, DownloadProgress>>(emptyMap())
     override val progress: StateFlow<Map<String, DownloadProgress>> = _progress.asStateFlow()
 
-    override suspend fun probe(url: String, cookiesPath: String?): VideoMeta {
-        throw IllegalStateException("Engine not wired yet")
-    }
+    override suspend fun probe(url: String, cookiesPath: String?): VideoMeta = throw IllegalStateException("Engine not wired yet")
 
     override fun publish(progress: DownloadProgress) {
         _progress.update { it + (progress.jobId to progress) }

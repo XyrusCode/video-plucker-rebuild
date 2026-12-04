@@ -91,14 +91,17 @@ object SettingsDump {
                     put("thumbnailUrl", item.thumbnailUrl ?: "")
                     put("addedAt", item.addedAt)
                     put("videoId", item.videoId ?: "")
-                }
+                },
             )
         }
 
         return JSONObject().apply {
             put("dumpVersion", DUMP_VERSION)
-            put("appVersion", context.packageManager
-                .getPackageInfo(context.packageName, 0).versionName ?: "")
+            put(
+                "appVersion",
+                context.packageManager
+                    .getPackageInfo(context.packageName, 0).versionName ?: "",
+            )
             put("exportedAt", System.currentTimeMillis())
             put("sourcePlatform", "android")
             put("prefs", prefsJson)
