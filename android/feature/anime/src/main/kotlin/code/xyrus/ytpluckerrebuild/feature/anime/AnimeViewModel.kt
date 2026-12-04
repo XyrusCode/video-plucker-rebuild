@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Build
 import androidx.lifecycle.viewModelScope
 import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeRepository
+import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeSearchResult
 import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeSite
 import code.xyrus.ytpluckerrebuild.core.data.service.DownloadService
 import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
