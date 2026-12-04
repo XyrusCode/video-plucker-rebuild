@@ -1,10 +1,10 @@
 package code.xyrus.ytpluckerrebuild.core.data.bookmarks
 
-import org.json.JSONArray
-import org.json.JSONObject
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkItem
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkList
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkSite
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.regex.Pattern
 
 /**
@@ -55,7 +55,7 @@ object BookmarksParser {
                             title = legacy.optString("full_text").ifBlank { "X post" },
                             author = result.optAuthorLabel(),
                             thumbnailUrl = thumbnail,
-                        )
+                        ),
                     )
                 }
             }
@@ -150,7 +150,7 @@ object BookmarksParser {
                         thumbnailUrl = cover,
                         durationSeconds = duration.takeIf { it > 0 },
                         listKey = listKey,
-                    )
+                    ),
                 )
             }
         }
@@ -195,7 +195,7 @@ object BookmarksParser {
                         ?: attribute(body, "alt")
                         ?: "VK video $id",
                     thumbnailUrl = attribute(body, "src")?.takeIf { it.startsWith("http") },
-                )
+                ),
             )
         }
         return items
