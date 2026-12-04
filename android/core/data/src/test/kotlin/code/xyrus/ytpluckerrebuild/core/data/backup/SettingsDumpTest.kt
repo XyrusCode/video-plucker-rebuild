@@ -1,13 +1,13 @@
 package code.xyrus.ytpluckerrebuild.core.data.backup
 
+import code.xyrus.ytpluckerrebuild.core.data.cookies.CookieResolver
+import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import code.xyrus.ytpluckerrebuild.core.data.cookies.CookieResolver
-import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import org.junit.Test
 /**
  * Covers the two pure halves of [SettingsDump] that decide what a restored dump actually does.

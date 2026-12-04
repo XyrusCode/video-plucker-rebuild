@@ -2,6 +2,12 @@ package code.xyrus.ytpluckerrebuild.core.data.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import code.xyrus.ytpluckerrebuild.core.data.cookies.CookieResolver
+import code.xyrus.ytpluckerrebuild.core.data.download.DownloadLedger
+import code.xyrus.ytpluckerrebuild.core.data.download.LedgerCodec
+import code.xyrus.ytpluckerrebuild.core.data.download.LedgerEntry
+import code.xyrus.ytpluckerrebuild.core.data.download.QueueStore
+import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -14,12 +20,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import code.xyrus.ytpluckerrebuild.core.data.cookies.CookieResolver
-import code.xyrus.ytpluckerrebuild.core.data.download.DownloadLedger
-import code.xyrus.ytpluckerrebuild.core.data.download.LedgerCodec
-import code.xyrus.ytpluckerrebuild.core.data.download.LedgerEntry
-import code.xyrus.ytpluckerrebuild.core.data.download.QueueStore
-import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import java.io.File
 /**
  * Integration coverage for [SettingsDump.restore], which is where the whole feature actually
