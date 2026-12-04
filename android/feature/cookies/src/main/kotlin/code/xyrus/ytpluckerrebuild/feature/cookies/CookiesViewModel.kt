@@ -56,11 +56,13 @@ class CookiesViewModel(
                     lastImportMessage = currentState.lastImportMessage,
                 )
             }.collect { newState ->
-                updateState { it.copy(
-                    platforms = newState.platforms,
-                    tiktokWebFallback = newState.tiktokWebFallback,
-                    browserOptIn = newState.browserOptIn,
-                ) }
+                updateState {
+                    it.copy(
+                        platforms = newState.platforms,
+                        tiktokWebFallback = newState.tiktokWebFallback,
+                        browserOptIn = newState.browserOptIn,
+                    )
+                }
             }
         }
     }
@@ -114,7 +116,9 @@ class CookiesViewModel(
         updateState { it.copy(importInProgress = true) }
         viewModelScope.launch {
             val result = withContext(ioDispatcher) { saveCookieFile(key, fileName, bytes) }
-            updateState { it.copy(importInProgress = false, lastImportMessage = result.fold(onSuccess = { it }, onFailure = { it.message ?: "Cookie import failed" })) }
+            updateState {
+                it.copy(importInProgress = false, lastImportMessage = result.fold(onSuccess = { it }, onFailure = { it.message ?: "Cookie import failed" }))
+            }
             val message = result.fold(
                 onSuccess = { it },
                 onFailure = { "Cookie import failed: ${it.message}" },
