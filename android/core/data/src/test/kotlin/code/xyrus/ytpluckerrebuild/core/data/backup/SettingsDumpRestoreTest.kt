@@ -139,7 +139,7 @@ class SettingsDumpRestoreTest {
             dump(
                 cookieFiles = JSONObject()
                     .put("x.txt", netscape(".x.com"))
-                    .put("../../escaped.txt", "should not be written")
+                    .put("../../escaped.txt", "should not be written"),
             ),
         )
 
@@ -158,7 +158,7 @@ class SettingsDumpRestoreTest {
             dump(
                 prefsJson = JSONObject()
                     .put("bookmarks_opt_in", true)
-                    .put("auto_resume_downloads", true)
+                    .put("auto_resume_downloads", true),
             ),
         )
 

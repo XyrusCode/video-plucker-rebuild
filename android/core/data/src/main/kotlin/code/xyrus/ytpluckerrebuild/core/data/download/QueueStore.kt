@@ -137,7 +137,7 @@ object QueueStore {
                     put("thumbnailUrl", item.thumbnailUrl ?: "")
                     put("addedAt", item.addedAt)
                     put("videoId", item.videoId ?: "")
-                }
+                },
             )
         }
         prefs(context).edit { putString(KEY_ITEMS, arr.toString()) }

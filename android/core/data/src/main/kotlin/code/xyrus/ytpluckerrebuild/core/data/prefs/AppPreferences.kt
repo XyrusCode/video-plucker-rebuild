@@ -38,7 +38,7 @@ class AppPreferences(context: Context) {
     // -----------------------------------------------------------------------------------
 
     private val _termsAccepted = MutableStateFlow(
-        prefs.getBoolean(KEY_TERMS_ACCEPTED, false)
+        prefs.getBoolean(KEY_TERMS_ACCEPTED, false),
     )
     val termsAccepted: StateFlow<Boolean> = _termsAccepted.asStateFlow()
 
@@ -53,7 +53,7 @@ class AppPreferences(context: Context) {
 
     // Existing users (terms already accepted) skip the walkthrough; new users see it once.
     private val _walkthroughSeen = MutableStateFlow(
-        prefs.getBoolean(KEY_WALKTHROUGH_SEEN, prefs.contains(KEY_TERMS_ACCEPTED))
+        prefs.getBoolean(KEY_WALKTHROUGH_SEEN, prefs.contains(KEY_TERMS_ACCEPTED)),
     )
     val walkthroughSeen: StateFlow<Boolean> = _walkthroughSeen.asStateFlow()
 
@@ -105,7 +105,7 @@ class AppPreferences(context: Context) {
     private val _loggedInPlatforms = MutableStateFlow(
         (BUILT_IN_PLATFORM_KEYS + loadCustomKeys()).associateWith { key ->
             prefs.getString(cookiesKey(key), null) != null
-        }
+        },
     )
     val loggedInPlatforms: StateFlow<Map<String, Boolean>> = _loggedInPlatforms.asStateFlow()
 
@@ -136,7 +136,7 @@ class AppPreferences(context: Context) {
     private val _cookieFilePlatforms = MutableStateFlow(
         (BUILT_IN_PLATFORM_KEYS + loadCustomKeys()).associateWith { key ->
             prefs.getString(cookieFilePrefKey(key), null) != null
-        }
+        },
     )
     val cookieFilePlatforms: StateFlow<Map<String, Boolean>> = _cookieFilePlatforms.asStateFlow()
 
@@ -176,7 +176,7 @@ class AppPreferences(context: Context) {
     // -----------------------------------------------------------------------------------
 
     private val _autoUpdate = MutableStateFlow(
-        prefs.getBoolean(KEY_AUTO_UPDATE, true)
+        prefs.getBoolean(KEY_AUTO_UPDATE, true),
     )
     val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
 
@@ -190,7 +190,7 @@ class AppPreferences(context: Context) {
     // -----------------------------------------------------------------------------------
 
     private val _autoDownload = MutableStateFlow(
-        prefs.getBoolean(KEY_AUTO_DOWNLOAD, true)
+        prefs.getBoolean(KEY_AUTO_DOWNLOAD, true),
     )
     val autoDownload: StateFlow<Boolean> = _autoDownload.asStateFlow()
 
@@ -253,7 +253,7 @@ class AppPreferences(context: Context) {
      * connection where the user would rather retry by hand.
      */
     private val _autoResumeDownloads = MutableStateFlow(
-        prefs.getBoolean(KEY_AUTO_RESUME_DOWNLOADS, true)
+        prefs.getBoolean(KEY_AUTO_RESUME_DOWNLOADS, true),
     )
     val autoResumeDownloads: StateFlow<Boolean> = _autoResumeDownloads.asStateFlow()
 
@@ -268,7 +268,7 @@ class AppPreferences(context: Context) {
      * downloads are never queued: they are already one episode per gesture.
      */
     private val _maxConcurrentDownloads = MutableStateFlow(
-        prefs.getInt(KEY_MAX_CONCURRENT_DOWNLOADS, 0)
+        prefs.getInt(KEY_MAX_CONCURRENT_DOWNLOADS, 0),
     )
     val maxConcurrentDownloads: StateFlow<Int> = _maxConcurrentDownloads.asStateFlow()
 

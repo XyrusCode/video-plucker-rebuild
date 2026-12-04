@@ -180,7 +180,7 @@ object SettingsDump {
                         thumbnailUrl = o.optString("thumbnailUrl").takeIf { it.isNotEmpty() },
                         addedAt = o.optLong("addedAt", 0L),
                         videoId = o.optString("videoId").takeIf { it.isNotEmpty() },
-                    )
+                    ),
                 )
                 restoredQueueItems++
             }

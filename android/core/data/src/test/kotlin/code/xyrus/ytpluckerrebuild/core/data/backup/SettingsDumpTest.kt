@@ -74,7 +74,7 @@ class SettingsDumpTest {
             prefsJson(
                 "bookmarks_opt_in" to true,
                 "auto_resume_downloads" to false,
-            )
+            ),
         )
         assertEquals(true, result["bookmarks_opt_in"])
         assertEquals(false, result["auto_resume_downloads"])
@@ -94,7 +94,7 @@ class SettingsDumpTest {
         // cookie_original_name_* is bookkeeping, not user intent, and an unknown key from a
         // newer app must not be blindly written into prefs.
         val result = SettingsDump.restorablePrefs(
-            prefsJson("cookie_original_name_twitter" to "x.txt", "something_new" to 1)
+            prefsJson("cookie_original_name_twitter" to "x.txt", "something_new" to 1),
         )
         assertTrue(result.isEmpty())
     }
@@ -123,7 +123,7 @@ class SettingsDumpTest {
     @Test
     fun `reads a string array as a string set`() {
         val result = SettingsDump.restorablePrefs(
-            JSONObject().put("custom_platform_keys", JSONArray(listOf("alpha", "beta")))
+            JSONObject().put("custom_platform_keys", JSONArray(listOf("alpha", "beta"))),
         )
         assertEquals(setOf("alpha", "beta"), result["custom_platform_keys"])
     }
