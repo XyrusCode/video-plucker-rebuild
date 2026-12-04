@@ -29,6 +29,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.platform.rememberDeviceAuthenticator
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.core.ui.theme.isDark
+import code.xyrus.ytpluckerrebuild.feature.browser.BrowserRoute
 import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesRoute
 import code.xyrus.ytpluckerrebuild.feature.history.BookmarksRoute
 import code.xyrus.ytpluckerrebuild.feature.history.HistoryRoute
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /** The destinations of the minimal shell. */
-private enum class Route { Home, Settings, Cookies, History, Bookmarks }
+private enum class Route { Home, Settings, Cookies, History, Bookmarks, Browser }
 
 /**
  * Root of the app: applies the theme, gates the content behind the app lock and switches between
@@ -62,6 +63,7 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
                     onOpenCookies = { route = Route.Cookies },
                     onOpenHistory = { route = Route.History },
                     onOpenBookmarks = { route = Route.Bookmarks },
+                    onOpenBrowser = { route = Route.Browser },
                     prefillUrl = prefillUrl,
                     prefillQualityId = prefillQualityId,
                     onPrefillConsumed = {
@@ -80,6 +82,15 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
                     },
                 )
                 Route.Bookmarks -> BookmarksRoute(onBack = { route = Route.Home })
+                Route.Browser -> BrowserRoute(
+                    onBack = { route = Route.Home },
+                    onOpenCookies = { route = Route.Cookies },
+                    onPrefillPluck = { url ->
+                        prefillUrl = url
+                        prefillQualityId = null
+                        route = Route.Home
+                    },
+                )
             }
             if (locked) LockOverlay(appLock)
         }
