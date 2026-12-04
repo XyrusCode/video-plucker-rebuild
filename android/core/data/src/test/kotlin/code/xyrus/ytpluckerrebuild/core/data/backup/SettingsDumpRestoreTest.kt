@@ -190,7 +190,7 @@ class SettingsDumpRestoreTest {
                 queue = JSONArray()
                     .put(JSONObject().put("itemId", "a").put("url", "https://youtu.be/x").put("quality", "1080"))
                     .put(JSONObject().put("itemId", "b")) // no url
-                    .put(JSONObject().put("url", "https://youtu.be/y")) // no itemId
+                    .put(JSONObject().put("url", "https://youtu.be/y")), // no itemId
             ),
         )
 

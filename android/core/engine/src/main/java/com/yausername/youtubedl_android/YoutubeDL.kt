@@ -321,7 +321,7 @@ object YoutubeDL {
                 .addOption("--external-downloader-args", "aria2c:--summary-interval=1")
                 .addOption(
                     "--external-downloader-args",
-                    "aria2c:--ca-certificate=$ENV_SSL_CERT_FILE"
+                    "aria2c:--ca-certificate=$ENV_SSL_CERT_FILE",
                 )
         }
 

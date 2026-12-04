@@ -14,7 +14,8 @@ enum class Quality(val id: String, val label: String) {
     P480("480", "480p"),
     IMAGE("image", "Image (photo/slideshow)"),
     MP3("mp3", "Audio only — MP3"),
-    M4A("m4a", "Audio only — M4A");
+    M4A("m4a", "Audio only — M4A"),
+    ;
 
     val isAudio: Boolean get() = this == MP3 || this == M4A
     val isImage: Boolean get() = this == IMAGE

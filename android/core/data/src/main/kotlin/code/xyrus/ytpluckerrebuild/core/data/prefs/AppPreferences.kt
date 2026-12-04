@@ -223,7 +223,7 @@ class AppPreferences(context: Context) {
      * quality handler, so the two controls stay one setting.
      */
     private val _defaultQuality = MutableStateFlow(
-        prefs.getString(KEY_DEFAULT_QUALITY, null) ?: Quality.DEFAULT.id
+        prefs.getString(KEY_DEFAULT_QUALITY, null) ?: Quality.DEFAULT.id,
     )
     val defaultQuality: StateFlow<String> = _defaultQuality.asStateFlow()
 
@@ -295,7 +295,7 @@ class AppPreferences(context: Context) {
 
         /** Built-in platforms that ship with the app. */
         val BUILT_IN_PLATFORM_KEYS = listOf(
-            "youtube", "twitter", "tiktok", "instagram", "facebook", "reddit", "vk"
+            "youtube", "twitter", "tiktok", "instagram", "facebook", "reddit", "vk",
         )
 
         /**

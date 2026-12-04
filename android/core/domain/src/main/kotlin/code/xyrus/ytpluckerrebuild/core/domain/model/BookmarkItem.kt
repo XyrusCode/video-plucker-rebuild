@@ -5,7 +5,8 @@ enum class BookmarkSite(val key: String, val label: String) {
     YOUTUBE("youtube", "YouTube"),
     TIKTOK("tiktok", "TikTok"),
     TWITTER("twitter", "X / Twitter"),
-    VK("vk", "VK");
+    VK("vk", "VK"),
+    ;
 
     /**
      * [key] doubles as the cookie-storage key in [AppPreferences], so it must match the
