@@ -76,7 +76,7 @@ fun SettingsRoute(
                 exportLauncher.launch(effect.suggestedName)
             }
             is SettingsEffect.ImportFinished -> {
-                snackbarHostState.showSnackbar("${importDone} ${effect.result.describe()}")
+                snackbarHostState.showSnackbar("$importDone ${effect.result.describe()}")
             }
             is SettingsEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message)
         }

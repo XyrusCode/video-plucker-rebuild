@@ -73,44 +73,44 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
                     var route by rememberSaveable { mutableStateOf(Route.Home) }
                     var prefillUrl by rememberSaveable { mutableStateOf<String?>(null) }
                     var prefillQualityId by rememberSaveable { mutableStateOf<String?>(null) }
-            when (route) {
-                Route.Home -> PluckRoute(
-                    onOpenSettings = { route = Route.Settings },
-                    onOpenCookies = { route = Route.Cookies },
-                    onOpenHistory = { route = Route.History },
-                    onOpenBookmarks = { route = Route.Bookmarks },
-                    onOpenBrowser = { route = Route.Browser },
-                    onOpenAnime = { route = Route.Anime },
-                    prefillUrl = prefillUrl,
-                    prefillQualityId = prefillQualityId,
-                    onPrefillConsumed = {
-                        prefillUrl = null
-                        prefillQualityId = null
-                    },
-                )
-                Route.Settings -> SettingsRoute(onBack = { route = Route.Home })
-                Route.Cookies -> CookiesRoute(onBack = { route = Route.Home })
-                Route.History -> HistoryRoute(
-                    onBack = { route = Route.Home },
-                    onPrefillPluck = { url, qualityId ->
-                        prefillUrl = url
-                        prefillQualityId = qualityId
-                        route = Route.Home
-                    },
-                )
-                Route.Bookmarks -> BookmarksRoute(onBack = { route = Route.Home })
-                Route.Browser -> BrowserRoute(
-                    onBack = { route = Route.Home },
-                    onOpenCookies = { route = Route.Cookies },
-                    onPrefillPluck = { url ->
-                        prefillUrl = url
-                        prefillQualityId = null
-                        route = Route.Home
-                    },
-                )
-                Route.Anime -> AnimeRoute(onBack = { route = Route.Home })
-            }
-            if (locked) LockOverlay(appLock)
+                    when (route) {
+                        Route.Home -> PluckRoute(
+                            onOpenSettings = { route = Route.Settings },
+                            onOpenCookies = { route = Route.Cookies },
+                            onOpenHistory = { route = Route.History },
+                            onOpenBookmarks = { route = Route.Bookmarks },
+                            onOpenBrowser = { route = Route.Browser },
+                            onOpenAnime = { route = Route.Anime },
+                            prefillUrl = prefillUrl,
+                            prefillQualityId = prefillQualityId,
+                            onPrefillConsumed = {
+                                prefillUrl = null
+                                prefillQualityId = null
+                            },
+                        )
+                        Route.Settings -> SettingsRoute(onBack = { route = Route.Home })
+                        Route.Cookies -> CookiesRoute(onBack = { route = Route.Home })
+                        Route.History -> HistoryRoute(
+                            onBack = { route = Route.Home },
+                            onPrefillPluck = { url, qualityId ->
+                                prefillUrl = url
+                                prefillQualityId = qualityId
+                                route = Route.Home
+                            },
+                        )
+                        Route.Bookmarks -> BookmarksRoute(onBack = { route = Route.Home })
+                        Route.Browser -> BrowserRoute(
+                            onBack = { route = Route.Home },
+                            onOpenCookies = { route = Route.Cookies },
+                            onPrefillPluck = { url ->
+                                prefillUrl = url
+                                prefillQualityId = null
+                                route = Route.Home
+                            },
+                        )
+                        Route.Anime -> AnimeRoute(onBack = { route = Route.Home })
+                    }
+                    if (locked) LockOverlay(appLock)
                 }
             }
         }
