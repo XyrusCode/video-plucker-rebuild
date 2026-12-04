@@ -98,7 +98,7 @@ suspend fun reportIssueUrl(p: DownloadProgress, versionName: String): Pair<Strin
     val existingUrl = findExistingIssue(p)
     if (existingUrl != null) {
         // Redirect to comment on existing issue
-        return Pair("${existingUrl}#issuecomment-new", true)
+        return Pair("$existingUrl#issuecomment-new", true)
     }
     // No existing issue found — create a new one
     return Pair(reportIssueUrlSync(p, versionName), false)
@@ -143,10 +143,8 @@ fun loginRequiredMessage(platformName: String): String =
 /**
  * Get the quality for retrying a failed download.
  */
-fun retryQuality(p: DownloadProgress): Quality {
-    return when {
-        p.url.contains("youtube.com") || p.url.contains("youtu.be") -> Quality.DEFAULT
-        p.url.contains("tiktok.com") && p.url.contains("/photo/") -> Quality.IMAGE
-        else -> Quality.DEFAULT
-    }
+fun retryQuality(p: DownloadProgress): Quality = when {
+    p.url.contains("youtube.com") || p.url.contains("youtu.be") -> Quality.DEFAULT
+    p.url.contains("tiktok.com") && p.url.contains("/photo/") -> Quality.IMAGE
+    else -> Quality.DEFAULT
 }

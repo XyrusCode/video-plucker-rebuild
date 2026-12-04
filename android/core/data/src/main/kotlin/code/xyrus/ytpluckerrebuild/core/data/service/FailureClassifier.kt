@@ -17,17 +17,17 @@ package code.xyrus.ytpluckerrebuild.core.data.service
  */
 private val NETWORK_SIGNATURES = listOf(
     // Transport-level errno values as Python's socket/urllib surface them.
-    "errno 101",  // ENETUNREACH
-    "errno 104",  // ECONNRESET
-    "errno 105",  // ENETDOWN
-    "errno 110",  // ETIMEDOUT
-    "errno 111",  // ECONNREFUSED
-    "errno 113",  // EHOSTUNREACH
-    "errno 32",   // EPIPE
-    "errno -2",   // gaierror: name or service not known
-    "errno -3",   // gaierror: temporary failure in name resolution
-    "errno -4",   // gaierror: unknown error
-    "errno -5",   // gaierror: no address associated with hostname
+    "errno 101", // ENETUNREACH
+    "errno 104", // ECONNRESET
+    "errno 105", // ENETDOWN
+    "errno 110", // ETIMEDOUT
+    "errno 111", // ECONNREFUSED
+    "errno 113", // EHOSTUNREACH
+    "errno 32", // EPIPE
+    "errno -2", // gaierror: name or service not known
+    "errno -3", // gaierror: temporary failure in name resolution
+    "errno -4", // gaierror: unknown error
+    "errno -5", // gaierror: no address associated with hostname
     "network is unreachable",
     "network is down",
     "no route to host",
