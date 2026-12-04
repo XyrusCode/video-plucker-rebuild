@@ -77,35 +77,51 @@ fun TermsScreen(
                             )
                             TermSection(
                                 title = "3. User Responsibilities",
-                                body = "You are solely responsible for ensuring that your use of the App complies with all applicable laws and regulations, including copyright laws, in your jurisdiction. You agree that:\n\n• The App is for personal, non-commercial use only.\n• You will not use the App to download copyrighted content without permission from the copyright holder.\n• You will not redistribute downloaded content in violation of copyright or other intellectual property rights.\n• You will not use the App to download content from platforms that explicitly prohibit downloading in their terms of service.",
+                                body = "You are solely responsible for ensuring that your use of the App complies with all applicable laws and" +
+                                    "regulations, including copyright laws, in your jurisdiction. You agree that:\n\n• The App is for personal," +
+                                    "non-commercial use only.\n• You will not use the App to download copyrighted content without permission from the" +
+                                    "copyright holder.\n• You will not redistribute downloaded content in violation of copyright or other" +
+                                    "intellectual property rights.\n• You will not use the App to download content from platforms that explicitly" +
+                                    "prohibit downloading in their terms of service.",
                             )
                             TermSection(
                                 title = "4. Copyright and Intellectual Property",
-                                body = "The App does not host, store, or distribute any content. All content downloaded through the App is obtained directly from the source website. The App is a tool, and the developers do not control or endorse the content users choose to download.\n\nIf you are a copyright holder and believe your rights have been infringed, please contact the platform hosting the content directly.",
+                                body = "The App does not host, store, or distribute any content. All content downloaded through the App is obtained" +
+                                    "directly from the source website. The App is a tool, and the developers do not control or endorse the content" +
+                                    "users choose to download.\n\nIf you are a copyright holder and believe your rights have been infringed, please" +
+                                    "contact the platform hosting the content directly.",
                             )
                             TermSection(
                                 title = "5. Disclaimer of Warranties",
-                                body = "The App is provided \"as is\" without any warranty, express or implied. The developers make no guarantees regarding:\n\n• The availability or reliability of the App.\n• The legality of downloading specific content in your jurisdiction.\n• The accuracy or completeness of downloaded files.\n• Compatibility with all websites or content types.",
+                                body = "The App is provided \"as is\" without any warranty, express or implied. The developers make no guarantees" +
+                                    "regarding:\n\n• The availability or reliability of the App.\n• The legality of downloading specific content in" +
+                                    "your jurisdiction.\n• The accuracy or completeness of downloaded files.\n• Compatibility with all websites or" +
+                                    "content types.",
                             )
                             TermSection(
                                 title = "6. Limitation of Liability",
-                                body = "To the fullest extent permitted by law, the developers of Video Plucker shall not be liable for any direct, indirect, incidental, special, consequential, or exemplary damages arising from your use of the App.",
+                                body = "To the fullest extent permitted by law, the developers of Video Plucker shall not be liable for any direct," +
+                                    "indirect, incidental, special, consequential, or exemplary damages arising from your use of the App.",
                             )
                             TermSection(
                                 title = "7. Third-Party Services",
-                                body = "The App integrates with third-party services and websites. The developers are not responsible for the content, terms, or privacy practices of any third-party services.",
+                                body = "The App integrates with third-party services and websites. The developers are not responsible for the content," +
+                                    "terms, or privacy practices of any third-party services.",
                             )
                             TermSection(
                                 title = "8. Updates and Changes",
-                                body = "The App may automatically check for and download updates. Continued use of the App after an update constitutes acceptance of any changes to these Terms.",
+                                body = "The App may automatically check for and download updates. Continued use of the App after an update constitutes" +
+                                    "acceptance of any changes to these Terms.",
                             )
                             TermSection(
                                 title = "9. Open Source",
-                                body = "Video Plucker is open-source software. You may view, modify, and distribute the source code under the terms of the project's license.",
+                                body = "Video Plucker is open-source software. You may view, modify, and distribute the source code under the terms of" +
+                                    "the project's license.",
                             )
                             TermSection(
                                 title = "10. Contact",
-                                body = "For questions about these Terms, open an issue on the project's GitHub repository at github.com/XyrusCode/video-plucker-rebuild.",
+                                body = "For questions about these Terms, open an issue on the project's GitHub repository at" +
+                                    "github.com/XyrusCode/video-plucker-rebuild.",
                             )
                         }
                     }
