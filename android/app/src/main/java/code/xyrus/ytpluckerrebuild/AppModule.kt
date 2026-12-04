@@ -3,6 +3,7 @@ package code.xyrus.ytpluckerrebuild
 import android.app.Application
 import code.xyrus.ytpluckerrebuild.core.data.di.dataModule
 import code.xyrus.ytpluckerrebuild.feature.browser.BrowserViewModel
+import code.xyrus.ytpluckerrebuild.feature.anime.AnimeViewModel
 import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesViewModel
 import code.xyrus.ytpluckerrebuild.feature.history.BookmarksViewModel
 import code.xyrus.ytpluckerrebuild.feature.history.HistoryViewModel
@@ -25,4 +26,5 @@ val appModule = module {
     viewModel { HistoryViewModel(androidApplication()) }
     viewModel { BookmarksViewModel(androidApplication(), get(), get()) }
     viewModel { BrowserViewModel(get()) }
+    viewModel { AnimeViewModel(androidApplication(), get()) }
 }

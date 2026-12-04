@@ -142,6 +142,7 @@ dependencies {
     implementation(project(":feature:cookies"))
     implementation(project(":feature:history"))
     implementation(project(":feature:browser"))
+    implementation(project(":feature:anime"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
