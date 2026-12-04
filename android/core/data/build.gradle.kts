@@ -34,6 +34,7 @@ room {
 
 dependencies {
     api(project(":core:domain"))
+    implementation(project(":core:engine"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

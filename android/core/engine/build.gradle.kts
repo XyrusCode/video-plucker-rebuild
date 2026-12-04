@@ -23,7 +23,11 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core:domain"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.okhttp)
     // Same dependency versions the upstream youtubedl-android 0.18.1 AAR shipped with.
     implementation("commons-io:commons-io:2.5")
     implementation("org.apache.commons:commons-compress:1.12")
@@ -34,4 +38,5 @@ dependencies {
     // No Robolectric: android.system.Os is injected via ZipUtils' Symlink seam.
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.json)
 }

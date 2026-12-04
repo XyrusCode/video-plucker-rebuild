@@ -28,6 +28,8 @@ import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WifiNetworks
+import code.xyrus.ytpluckerrebuild.core.engine.EngineFetcher
+import code.xyrus.ytpluckerrebuild.core.engine.EngineManager
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +77,9 @@ val dataModule = module {
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
 
     // Download / engine (stores are objects; bindings here for stateful/DI-managed pieces).
-    single<DownloadRepository> { DownloadRepositoryImpl() }
+    single { EngineFetcher(androidContext()) }
+    single { EngineManager() }
+    single<DownloadRepository> { DownloadRepositoryImpl(get()) }
     single { AppPreferences(androidContext()) }
     single { FeatureFlags() }
     single { NetworkMonitor(androidContext()) }
