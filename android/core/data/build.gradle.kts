@@ -1,69 +1,58 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
+}
+
+android {
+    namespace = "code.xyrus.ytpluckerrebuild.core.data"
+    compileSdk = 37
+
+    defaultConfig {
+        minSdk = 26
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
 }
 
 kotlin {
-    android {
-        namespace = "io.github.beppe2880.opencodemobile.core.data"
-        compileSdk = 37
-        minSdk = 26
-        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
-        withHostTest { isIncludeAndroidResources = true }
-    }
-    iosArm64()
-    iosSimulatorArm64()
-
     compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
         optIn.addAll(
             "kotlin.uuid.ExperimentalUuidApi",
             "kotlin.time.ExperimentalTime",
-            "kotlinx.cinterop.ExperimentalForeignApi",
-            "com.russhwolf.settings.ExperimentalSettingsImplementation",
         )
-    }
-
-    sourceSets {
-        commonMain.dependencies {
-            api(project(":core:domain"))
-            implementation(project(":core:network"))
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.json)
-            implementation(libs.atomicfu)
-            implementation(libs.koin.core)
-            implementation(libs.multiplatform.settings)
-            implementation(libs.androidx.room.runtime)
-        }
-        androidMain.dependencies {
-            implementation(libs.okhttp)
-            implementation(libs.androidx.security.crypto)
-            implementation(libs.androidx.lifecycle.process)
-            implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.koin.android)
-        }
-        iosMain.dependencies {
-            implementation(libs.androidx.sqlite.bundled)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.multiplatform.settings.test)
-        }
-        getByName("androidHostTest").dependencies {
-            implementation(project(":core:testing"))
-            implementation(libs.junit)
-            implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.okhttp.mockwebserver)
-            implementation(libs.robolectric)
-        }
     }
 }
 
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
-    add("kspAndroid", libs.androidx.room.compiler)
-    add("kspIosArm64", libs.androidx.room.compiler)
-    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+    api(project(":core:domain"))
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.atomicfu)
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.multiplatform.settings)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.okhttp)
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.lifecycle.process)
+
+    ksp(libs.androidx.room.compiler)
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.multiplatform.settings.test)
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
 }

@@ -22,9 +22,8 @@ reviews:
     docstrings:
       mode: "off"
   path_filters:
-    - "!android/core/api/**" # generated from api/openapi.json
-    - "!api/openapi.json"
     - "!**/*.png"
+    - "!**/*.gif"
     - "!android/core/ui/src/main/res/font/**"
     - "!CHANGELOG.md" # written by release-please
     - "!version.txt"
@@ -32,25 +31,21 @@ reviews:
   path_instructions:
     - path: "android/feature/**/*.kt"
       instructions: |
-        - Features depend only on core:ui, core:mvi and core:domain, never on core:data,
-          core:network, core:api or other features.
+        - Features depend only on core:ui, core:mvi and core:domain, never on core:data
+          or other features.
         - Screens follow MVI: immutable State, Event, one-shot Effect, a BaseViewModel with one
           onEvent, a Route that wires Koin and a stateless, previewable Screen.
         - Use Oc* components and OcTheme tokens; flag hard-coded colors and missing testTags on
           interactive controls.
         - User-visible text comes from string resources with translations in every supported locale.
-    - path: "android/core/network/**/*.kt"
-      instructions: |
-        - Server payloads use the generated models in core:api; flag hand-written DTOs.
-        - Never log passwords, tokens, pairing codes, Authorization headers, prompts or tool output.
     - path: "android/**/src/test/**/*.kt"
       instructions: |
         - Fixtures in core:testing must contain only neutral data: no real paths, hosts,
-          session titles, prompts or credentials.
+          file names, prompts or credentials.
     - path: "android/**/res/values*/strings.xml"
       instructions: |
         - Every translatable string in values/strings.xml needs a matching entry in every supported
-          locale. Preserve placeholders and locale-specific plurals (especially Russian and Arabic).
+          locale. Preserve placeholders and locale-specific plurals.
     - path: ".github/workflows/*.yml"
       instructions: |
         - Actions are pinned to a full commit SHA with the version in a comment.

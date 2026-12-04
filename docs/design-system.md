@@ -1,9 +1,10 @@
-# OpenCode Mobile design system
+# Video Plucker Rebuild design system
 
-The app mirrors the OpenCode V2 web UI: dense but calm, neutral greys, hairline borders,
-small radii, accent used sparingly. Everything lives in `android/core/ui`
-(`io.github.beppe2880.opencodemobile.core.ui`). Feature code uses only these tokens and `Oc*` components;
-no hard-coded colors outside `theme/OcColors.kt`.
+The app uses a dense but calm design language inherited from the OpenCode Mobile chassis:
+neutral greys, hairline borders, small radii and a sparing accent. Everything lives in
+`android/core/ui` (`code.xyrus.ytpluckerrebuild.core.ui`). Feature code uses only these tokens
+and `Oc*` components; no hard-coded colors outside `theme/OcColors.kt`. The downloader screens
+are still being rebuilt; this document is the contract for the surviving design system.
 
 ## Theme entry points
 
@@ -146,57 +147,16 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
 
 ## Screen patterns
 
-- **Connect**: hero, "Found on this network" card (LAN scan of port 4096, spinner then a
-  refresh button), inverse "Scan QR code" + outlined "Paste link", pairing hint card with
-  `opencode pair`, manual form (URL, Pairing code | Password, Test connection, Connect),
-  saved servers. Camera permission has a rationale screen and a settings fallback.
-- **Sessions**: top bar with server name and connection dot, project filter chip, search field,
-  Today / Yesterday / This week / Older groups, avatar + title + directory + relative time,
-  pulsing dot while running, Failed / Interrupted badges, swipe-to-delete, long-press actions sheet,
-  inverse "New session" FAB, skeleton / empty / error states.
-- **Chat**: user prompts as accent-tinted bubbles on the right; assistant markdown full width;
-  "Thought for Xs" disclosure; "Used N Read, Shell" tool group expanding to per-tool rows (icon,
-  mono name, primary argument, status) with truncated output; notices between hairlines; turn footer
-  "Build · Model · 3s · $0.002" with copy; "Working…" row while running; permission card pinned above
-  the composer; composer card with agent chip, model chip, send / stop and Steer / Queue choice
-  while the agent runs.
-- **Settings**: List or Preview (segmented control at the top, remembered), "Customize in the
-  demo" (Android) and a search field for every category and option. Both styles share the
-  categories of `SettingsArea` (Servers, Appearance, Chat, Live activity, Message box, Voice
-  input, Sessions, Sharing on Android, Notifications where supported, Terminal, Updates, About and
-  reset); `SettingsCategories.kt` lists each option in exactly one of them. List: one row per
-  category with its icon and current values in one line, opening a page of grouped options where
-  dependent ones are indented under their parent and hidden until it allows them; a search result
-  opens its page scrolled to the option (or the parent that brings it back), briefly highlighted.
-  From 600dp the categories stay on the left with the open one on the right. Preview: cards of the
-  categories that have a preview, with a live miniature (`OcThumbnail`), then servers, usage,
-  reset and versions.
-- **Setting group**: a live preview drawn by the real components of each screen from sample data
-  (`ChatPreview`, `SessionsPreview`, `TerminalPreview`, ... handed to Settings by `:shared`), every
-  part wrapped in `OcCustomizable` (dashed outline, pencil on its corner outside the content, solid
-  when selected; marks can be hidden and stay hidden), and the options of each part below. On
-  phones in portrait the preview takes about 40% of the height and shrinks to a strip while the
-  options scroll; tapping a part scrolls to its options, scrolling the options selects the part
-  being read and scrolls the preview to it. Wide or landscape windows put them side by side.
-  On narrow windows a divider between preview and options can be dragged or set to Hide, Small,
-  Half or Large, and stays where it was left. `SettingsCoverageTest` fails when an `AppSettings`
-  property has no option.
-- **Live demo edit mode**: the offline demo on the user's real settings. Real composables mark
-  their parts with `Modifier.editable(part, LocalEditMode.current)` (no-op outside it); a bottom
-  bar switches Edit and Use and has Done; a tapped part's options dock above the bar, pushing
-  the screen up so the part scrolls into view above them.
-- **Adaptive**: at >= 840dp width Sessions and Chat are shown side by side; single-pane content
-  is limited to 760dp and centered.
+The agent screens (Connect, Sessions, Chat, Terminal, Files) were removed with the OpenCode
+features. New downloader screens should reuse these tokens and components; `:feature:settings`
+is the surviving reference for list/detail layouts and search. Record screen patterns here once
+the rebuilt screens settle.
 
 ## Accessibility and testing
 
-- Every interactive control has a stable `testTag` (`connect_scan_button`, `sessions_new_button`,
-  `session_row_<id>`, `chat_composer_field`, `chat_send_button`, `chat_stop_button`,
-  `chat_agent_selector`, `chat_model_selector`, `permission_allow_once_button`, `settings_theme_dark`, ...);
-  the activity root and every popup expose them as resource IDs.
-- Headings use `semantics { heading() }`; running rows expose a state description; session rows
-  offer rename/delete as custom accessibility actions; probe results and permission cards are
-  polite live regions.
-- Strings are in `res/values` (English) and `res/values-it` (Italian) per module.
-
-Screenshots of the app (taken with sample data) are in `docs/screenshots/`.
+- Every interactive control has a stable, domain-specific `testTag`; the activity root and
+  every popup expose them as resource IDs.
+- Headings use `semantics { heading() }`; state and progress are discoverable without color;
+  transient results are polite live regions.
+- Strings are in Android string resources with an English default; keep every supported locale
+  in sync.

@@ -44,11 +44,11 @@ if (System.getenv("CI") != null && releaseSigning == null &&
 }
 
 android {
-    namespace = "io.github.beppe2880.opencodemobile"
+    namespace = "code.xyrus.ytpluckerrebuild"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.beppe2880.opencodemobile"
+        applicationId = "code.xyrus.ytpluckerrebuild"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
@@ -76,9 +76,8 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
-            // `-PfakeData=true` starts directly in the offline demo.
-            buildConfigField("boolean", "USE_FAKE_DATA", (project.findProperty("fakeData") == "true").toString())
-            resValue("string", "app_name", "OpenCode Mobile Dev")
+            buildConfigField("boolean", "USE_FAKE_DATA", "false")
+            resValue("string", "app_name", "Video Plucker Rebuild Dev")
         }
         release {
             signingConfig = signingConfigs.getByName(if (releaseSigning != null) "release" else "debug")
@@ -89,20 +88,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            resValue("string", "app_name", "OpenCode Mobile")
-        }
-        // What `:benchmark` measures: the release code and R8, signed with the debug key,
-        // installed beside the real app and started in the offline demo so runs need no server.
-        create("benchmark") {
-            initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += "release"
-            applicationIdSuffix = ".benchmark"
-            buildConfigField("boolean", "USE_FAKE_DATA", "true")
+            resValue("string", "app_name", "Video Plucker Rebuild")
         }
     }
-    // The benchmark build type has no sources of its own: it compiles the release ones.
-    sourceSets.getByName("benchmark").kotlin.directories.add("src/release/java")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -119,14 +107,7 @@ dependencies {
     implementation(project(":core:mvi"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
-    implementation(project(":core:api"))
-    implementation(project(":feature:connect"))
-    implementation(project(":feature:sessions"))
-    implementation(project(":feature:chat"))
     implementation(project(":feature:settings"))
-    implementation(project(":shared"))
-    // Link parsing for the in-memory fake data module.
-    implementation(project(":core:network"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

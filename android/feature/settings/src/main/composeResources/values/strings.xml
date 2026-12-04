@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_sharing">Sharing</string>
+    <string name="settings_share_menu">Show in share menu</string>
+    <string name="settings_share_menu_subtitle">Other apps can share text, links and images to this app.</string>
+    <string name="settings_share_opens">What a share opens</string>
+    <string name="settings_share_opens_new">New download</string>
+    <string name="settings_share_opens_choose">Choose where</string>
+
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_subtitle">Show a notification when a download finishes.</string>
+    <string name="settings_notification_permission">Notification permission</string>
+    <string name="settings_notification_permission_granted">Granted</string>
+    <string name="settings_notification_permission_subtitle">The system has not allowed notifications for this app yet.</string>
+    <string name="settings_notification_permission_grant">Allow</string>
+
+    <string name="settings_security">Security</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_subtitle">Ask for the face, a fingerprint or the device passcode before showing the app.</string>
+    <string name="settings_app_lock_on_leave">Lock when leaving the app</string>
+    <string name="settings_app_lock_after">Lock after being away</string>
+    <string name="settings_app_lock_on_screen_off">Lock when the screen turns off</string>
+    <string name="settings_app_lock_screen_off_after">Lock after the screen is off</string>
+    <string name="settings_immediately">Immediately</string>
+    <string name="settings_minutes">%1$d min</string>
+
+    <string name="settings_updates">Updates</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_checking">Checking…</string>
+    <string name="settings_up_to_date">You are on the latest version (%1$s).</string>
+    <string name="settings_update_available">Version %1$s is available.</string>
+    <string name="settings_check_failed">Could not check for updates.</string>
+
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_reset">Reset all settings</string>
+    <string name="settings_reset_subtitle">Restore every setting to its default. Downloads are not affected.</string>
+    <string name="settings_reset_done">Settings reset.</string>
+</resources>

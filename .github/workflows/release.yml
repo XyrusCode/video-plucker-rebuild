@@ -86,7 +86,7 @@ jobs:
           # The version name and code come from version.txt, bumped by the release PR.
           ./gradlew testDebugUnitTest :app:lintRelease :app:assembleRelease --console=plain
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk "../dist/OpenCode-Mobile-$TAG.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../dist/VideoPluckerRebuild-$TAG.apk"
           cp app/build/outputs/mapping/release/mapping.txt "../dist/mapping-$TAG.txt"
           (cd ../dist && sha256sum -- *.apk > SHA256SUMS)
 

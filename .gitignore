@@ -2,6 +2,5 @@
 .idea/
 *.log
 node_modules/
-.maestro/output/
 .playwright-mcp/
 /tmp/

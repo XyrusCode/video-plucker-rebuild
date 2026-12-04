@@ -1,6 +1,6 @@
 ---
 name: ux-flow-audit
-description: Evidence-based audit of an existing or proposed opencode-mobile task flow; diagnoses interaction cost, cognitive load, forms, feedback, state coverage, errors, recovery, and unnecessary steps without assuming fewer clicks are always better.
+description: Evidence-based audit of an existing or proposed Video Plucker Rebuild task flow; diagnoses interaction cost, cognitive load, forms, feedback, state coverage, errors, recovery, and unnecessary steps without assuming fewer clicks are always better.
 ---
 
 # UX Flow Audit

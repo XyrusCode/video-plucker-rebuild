@@ -36,14 +36,11 @@ jobs:
             chore
             revert
           scopes: |
-            chat
-            sessions
-            connect
-            settings
             ui
+            download
+            engine
+            settings
             data
-            network
-            api
             deps
             release
           requireScope: false
@@ -55,4 +52,4 @@ jobs:
           subjectPattern: ^[A-Z].+$
           subjectPatternError: |
             The subject "{subject}" must start with a capital letter,
-            for example "feat(chat): Group thinking and tool rows".
+            for example "feat(settings): Add a new preference".

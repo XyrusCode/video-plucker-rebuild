@@ -2,15 +2,10 @@ name: PR Standards
 
 # Labels pull requests that miss the title format or the template, explains how to fix them
 # in a single comment, and clears the labels once fixed. compliance-close.yml closes the ones
-# still not fixed after 72 hours. For every author, "Platforms tested" sets needs:ios-check or
-# needs:android-check while only one platform is ticked.
+# still not fixed after 72 hours. This is an Android-only project.
 #
-# pull_request_target, because labeling and commenting on pull requests from forks needs a write
-# token. GitHub blocks it on public repositories by default: the repository's Actions policy
-# "Allow pull_request_target for PR Standards" allows it for this workflow only.
-
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
@@ -22,8 +17,7 @@ jobs:
   check:
     name: Check PR standards
     runs-on: ubuntu-latest
-    # pull_request_target runs with write permissions: never check out PR code here.
-    if: ${{ !github.event.repository.fork }}
+      if: ${{ !github.event.repository.fork }}
     timeout-minutes: 2
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -50,22 +44,13 @@ jobs:
               return match ? match[1].trim() : null;
             };
 
-            // "Platforms tested": the boxes ticked, and whether they make sense together.
+            // "Platforms tested": Android, or "Does not affect the app".
             const platforms = section('Platforms tested');
             const ticked = (label) => platforms !== null && new RegExp(`- \\[x\\]\\s*${label}`, 'i').test(platforms);
             const android = ticked('Android');
-            const ios = ticked('iOS');
-            const oneOnly = ticked('Only tested on one platform');
-            const noApps = ticked('Does not affect the apps');
-            const platformsAnswered = android || ios || noApps;
-            const platformsConsistent = !(noApps && (android || ios || oneOnly))
-              && !(oneOnly && android && ios)
-              && !(oneOnly && !android && !ios);
-            // A maintainer ticks the other platform after checking it, which clears the label.
-            if (platforms !== null) {
-              await setLabel('needs:ios-check', platformsConsistent && android && !ios);
-              await setLabel('needs:android-check', platformsConsistent && ios && !android);
-            }
+            const noApp = ticked('Does not affect the app');
+            const platformsAnswered = android || noApp;
+            const platformsConsistent = !(noApp && android);
 
             const exempt = ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association);
             if (exempt) {
@@ -82,13 +67,13 @@ jobs:
             const problems = [];
             if (!titleOk) problems.push(
               '- **Title**: use [Conventional Commits](https://www.conventionalcommits.org) with a capitalized subject, ' +
-              'for example `feat(chat): Group thinking and tool rows` or `fix: Keep the draft after a failed send`.'
+              'for example `feat(settings): Add a new preference` or `fix: Keep the queue after a failed download`.'
             );
             if (!templateOk) problems.push(
               '- **Description**: fill in the pull request template, at least ' +
               '"What does this PR do?", "How did you verify your code works?" and "Platforms tested". ' +
-              'In "Platforms tested" tick the platforms you ran the change on, plus "Only tested on one platform" ' +
-              'if you could not run the other one, or only "Does not affect the apps".'
+              'In "Platforms tested" tick Android if you ran the app, or only "Does not affect the app" ' +
+              'for CI, docs and tooling changes.'
             );
             await setLabel('needs:title', !titleOk);
             await setLabel('needs:template', !templateOk);

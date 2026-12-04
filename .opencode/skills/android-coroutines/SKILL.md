@@ -1,6 +1,6 @@
 ---
 name: android-coroutines
-description: Use for opencode-mobile coroutine scope ownership, the shared /api/event stream and reconnection, suspend APIs, Flow/StateFlow/SharedFlow/Channel, cancellation, dispatchers, background work, runBlocking, or asynchronous error handling.
+description: Use for Video Plucker Rebuild coroutine scope ownership, suspend APIs, Flow/StateFlow/SharedFlow/Channel, cancellation, dispatchers, background work, runBlocking, or asynchronous error handling.
 ---
 
 # Android Coroutines And Flow
@@ -18,11 +18,8 @@ suspending APIs over hidden fire-and-forget work.
   a documented lifecycle, cancellation method, error policy, and restart rules.
 - Android services may own a service scope, but cancel it in the corresponding
   lifecycle callback.
-- The app-scoped `CoroutineScope` registered in `dataModule` owns the shared
-  event stream (`stateIn`/`shareIn` with `WhileSubscribed`). It pauses while the
-  app is in the background and restarts when the active server changes.
-- Reconnection uses bounded exponential backoff and stops when there are no
-  collectors; never reconnect in a tight loop.
+- Long-running download work belongs in a foreground service or WorkManager with an
+  explicit lifecycle, not in an ad-hoc stored scope in a repository or ViewModel.
 - Use WorkManager or a platform service for work that must outlive the current
   UI/process contract; do not simulate durability with an ad-hoc scope.
 
@@ -35,18 +32,16 @@ Never use `GlobalScope`. Never create a new scope per call.
   logging other failures.
 - Do not use `runCatching` around suspend work unless cancellation is explicitly
   preserved.
-- Callbacks from HTTP engines or platform APIs may run in another coroutine or
-  thread: bridge them with `channelFlow { send() }` or `callbackFlow`, never
-  `flow { emit() }` (Ktor's Darwin engine runs `execute {}` in another coroutine).
-- In common code import `kotlinx.coroutines.IO` for `Dispatchers.IO`; Objective-C
-  callbacks hop to the main queue before touching UI state.
+- Callbacks from platform APIs may run on another thread: bridge them with
+  `channelFlow { send() }` or `callbackFlow`, never `flow { emit() }`.
+- Use `kotlinx.coroutines.IO` for `Dispatchers.IO`; hop to the main dispatcher before
+  touching UI state.
 - Catch at the layer that can add meaning: retry, map to a domain result, update
   UI state, or log with useful non-sensitive context.
 - Avoid silently converting unexpected failures to `null` or an empty list.
 - Log a failure once at the owning boundary. Preserve the throwable/cause for
   diagnostics but expose a typed, localized-safe message to UI.
-- Never log passwords, pairing tokens or codes, Authorization headers, prompts,
-  transcripts, tool output, file contents, or raw server bodies.
+- Never log cookies, tokens, URLs with credentials, file contents or private download history.
 
 ## Dispatchers
 

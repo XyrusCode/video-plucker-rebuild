@@ -1,6 +1,6 @@
 ---
 name: ux-runtime-observer
-description: Measures an existing or newly implemented opencode-mobile user flow in the real Android runtime, recording steps, expectations, actions, feedback, timing, failures, screenshots, and evidence without deciding the preferred design.
+description: Measures an existing or newly implemented Video Plucker Rebuild user flow in the real Android runtime, recording steps, expectations, actions, feedback, timing, failures, screenshots, and evidence without deciding the preferred design.
 ---
 
 # UX Runtime Observer
@@ -10,12 +10,10 @@ does not redesign the flow or claim user preferences.
 
 ## Platform Routing
 
-- Android: read `android/AGENTS.md`, load `kmp-master` and
-  `android-runtime-verification`, use an emulator connected to the local OpenCode
-  server, and use
-  Mobile MCP or Maestro.
-- The official OpenCode web UI on the server port is a reference for comparison,
-  not a target to measure.
+- Android: read `android/AGENTS.md`; use Mobile MCP or ADB on an emulator or
+  device running a debug build. On this development machine CI verifies statically;
+  runtime observation requires a device with the app installed.
+- The source site is not a target to measure; observe the app's own flow.
 
 Reuse the tools and credential workflow already documented by the project.
 

@@ -1,0 +1,77 @@
+package code.xyrus.ytpluckerrebuild.feature.settings
+
+import androidx.lifecycle.viewModelScope
+import code.xyrus.ytpluckerrebuild.core.domain.AppSettings
+import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
+import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
+import code.xyrus.ytpluckerrebuild.core.domain.reset
+import code.xyrus.ytpluckerrebuild.core.mvi.BaseViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class SettingsViewModel(
+    private val settings: SettingsRepository,
+    private val updates: UpdateRepository,
+    appInfo: AppInfo,
+) : BaseViewModel<SettingsState, SettingsEvent, SettingsEffect>(SettingsState(appInfo = appInfo)) {
+
+    init {
+        viewModelScope.launch {
+            settings.settings.collectLatest { current ->
+                updateState { it.copy(settings = current) }
+            }
+        }
+    }
+
+    override fun onEvent(event: SettingsEvent) {
+        when (event) {
+            is SettingsEvent.SetTheme -> edit { it.copy(theme = event.mode) }
+            is SettingsEvent.SetShareMenu -> edit { it.copy(showInShareMenu = event.enabled) }
+            is SettingsEvent.SetShareOpens -> edit { it.copy(shareOpens = event.opens) }
+            is SettingsEvent.SetNotifications -> edit { it.copy(notifications = event.enabled) }
+            is SettingsEvent.SetAppLock -> edit { it.copy(appLock = event.enabled) }
+            is SettingsEvent.SetAppLockOnLeave -> edit { it.copy(appLockOnLeave = event.enabled) }
+            is SettingsEvent.SetAppLockAfterMinutes -> edit { it.copy(appLockAfterMinutes = event.minutes) }
+            is SettingsEvent.SetAppLockOnScreenOff -> edit { it.copy(appLockOnScreenOff = event.enabled) }
+            is SettingsEvent.SetAppLockScreenOffMinutes -> edit { it.copy(appLockScreenOffMinutes = event.minutes) }
+            SettingsEvent.CheckForUpdates -> checkForUpdates()
+            SettingsEvent.ResetAll -> resetAll()
+        }
+    }
+
+    private fun edit(transform: (AppSettings) -> AppSettings) {
+        viewModelScope.launch { settings.update(transform) }
+    }
+
+    private fun checkForUpdates() {
+        if (currentState.updateCheck is UpdateCheckState.Checking) return
+        updateState { it.copy(updateCheck = UpdateCheckState.Checking) }
+        viewModelScope.launch {
+            val check = try {
+                updates.checkNow(currentState.appInfo.versionName)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            updateState { state ->
+                val update = check?.getOrNull()
+                state.copy(
+                    updateCheck = when {
+                        check == null || check.isFailure -> UpdateCheckState.Failed
+                        update != null -> UpdateCheckState.Available(update)
+                        else -> UpdateCheckState.UpToDate(state.appInfo.versionName)
+                    },
+                )
+            }
+        }
+    }
+
+    private fun resetAll() {
+        viewModelScope.launch {
+            settings.update { it.reset() }
+            sendEffect(SettingsEffect.ResetDone)
+        }
+    }
+}

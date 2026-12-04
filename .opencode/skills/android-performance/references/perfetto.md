@@ -14,6 +14,6 @@ quantify.
    misses, or startup phases when visual inspection is insufficient.
 7. Record baseline and after measurements from the same scenario/build/device.
 
-Macrobenchmark lives in `android/benchmark` (see the `android-benchmarks` skill); its runs
-save a Perfetto trace per iteration next to the results. No Baseline Profile module is
-configured; introducing one is a dedicated performance task.
+No Macrobenchmark module is configured in this rebuild; use a repeatable device
+capture and Perfetto traces for before/after comparisons. No Baseline Profile module
+is configured; introducing one is a dedicated performance task.

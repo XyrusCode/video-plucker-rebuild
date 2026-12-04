@@ -1,73 +1,51 @@
 ---
 name: android-gradle
-description: Use for opencode-mobile AGP 9, Gradle Kotlin DSL, Kotlin Multiplatform targets and source sets (com.android.kotlin.multiplatform.library), Compose Multiplatform resources configuration, KSP per target, the version catalog, module graph, SDK/toolchains, dependencies, or build types.
+description: Use for Video Plucker Rebuild Android Gradle Kotlin DSL, the version catalog, module graph, SDK/toolchains, dependencies, build types and CI build commands.
 ---
 
-# Android And KMP Gradle
+# Android Gradle
 
-Gradle 9.8.1, AGP 9.4.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2, compile SDK 37,
-target SDK 36, min SDK 26, JVM target 11, Gradle daemon on JDK 21. iOS targets are
-`iosArm64` and `iosSimulatorArm64`. There are no product flavors; app build types are
-`debug` (application ID suffix `.debug`), `release` and `benchmark` (release code, debug
-key, suffix `.benchmark`, offline demo data; measured by the `:benchmark` test module).
+The Gradle build lives in `android/`; `rootProject.name` is `VideoPluckerRebuild` and the app
+package is `code.xyrus.ytpluckerrebuild`. Modules are plain Android application/library modules —
+no Kotlin Multiplatform targets, no Compose Multiplatform resources, no iOS framework and no
+`:benchmark` module.
 
-## Module Shapes
+## Module shapes
 
-- `:app` is the only `com.android.application` (built-in Kotlin, Android only).
-  `:core:testing` stays a plain `com.android.library` for JVM test helpers.
-- Every other module is a KMP library: `kotlin.multiplatform` +
-  `android.kotlin.multiplatform.library`, configured in `kotlin { android { ... } }`
-  (namespace, `compileSdk`, `minSdk`, `compilerOptions.jvmTarget`), plus
-  `iosArm64()` and `iosSimulatorArm64()`. Compose modules add `compose.multiplatform`
-  and `kotlin.compose`. Use `android/core/mvi/build.gradle.kts` as the template.
-- Source sets: `commonMain`, `androidMain`, `iosMain`, `commonTest`,
-  `androidHostTest` (enable with `withHostTest {}`); dependencies go in
-  `sourceSets { xxx.dependencies { } }`, never in a top-level `dependencies {}`
-  except KSP and `androidRuntimeClasspath` tooling.
-- Modules with Compose resources need `androidResources { enable = true }` inside
-  `kotlin { android { } }` (otherwise Android fails at runtime with
-  `MissingResourceException`) and a `compose.resources { packageOfResClass = "<namespace>.resources" }`
-  block; only `core:ui` sets `publicResClass = true`.
-- KSP (Room) is added per target: `add("kspAndroid", ...)`, `add("kspIosArm64", ...)`,
-  `add("kspIosSimulatorArm64", ...)`.
-- KMP libraries have no `BuildConfig` and a single variant: pass build values from
-  the app (`AppInfo`) or use `Platform.isDebugBinary` on iOS.
-- The iOS framework (`Shared`, static) is declared only in `:shared`.
+- `:app` is the only `com.android.application` module; `:core:*` and `:feature:*` are
+  `com.android.library` modules. `:core:testing` holds JVM test helpers.
+- Code lives in `src/main/kotlin`; JVM tests in `src/test/kotlin` and instrumented tests in
+  `src/androidTest/kotlin`. Do not reintroduce `commonMain`, `androidMain`, `iosMain` or
+  `androidHostTest` source sets.
+- Compose resources are normal Android `res/` resources. Keep the namespace and application ID
+  declared in each module's build file.
+- The version name/code come from the repository's `version.txt`. Do not change version numbering
+  during the rebuild.
 
 ## Rules
 
-- Kotlin DSL and `gradle/libs.versions.toml` only. Compose Multiplatform artifacts use
-  the `compose-*`, `jb-lifecycle-*`, `jb-navigation-*` catalog entries; on Android they
-  resolve to the AndroidX artifacts. Material 3 is pinned to the CMP version that maps
-  to the AndroidX release the app used (1.9.0 → 1.4.0) and AndroidX navigation is kept
-  at its own patch level in `:shared` `androidMain`.
-- Do not add `org.jetbrains.kotlin.android`, `androidTarget {}`, legacy
-  `com.android.library` for KMP modules, `kotlinOptions` or legacy variant APIs.
-- Inspect the catalog, the target build file and one similar module before adding
-  dependencies or plugins. Do not bump a major dependency, SDK, Kotlin, AGP, CMP or
-  Gradle during unrelated work.
-- Module build files are explicit; no convention plugins. The only cross-project
-  logic is the root alias that registers `testDebugUnitTest` → `testAndroidHostTest`
-  in KMP modules, so one test command covers every module.
+- Kotlin DSL and `android/gradle/libs.versions.toml` only; no buildSrc or convention plugins.
+- Inspect the catalog, the target build file and a similar module before adding dependencies.
+- Do not bump a major dependency, SDK, Kotlin, AGP or Gradle version during unrelated work.
+- Keep Android framework and engine details out of `core:domain` and feature modules.
 
-## Module Graph
+## Module graph
 
 ```text
-app -> shared -> feature:{connect,sessions,chat,settings,terminal,files} -> core:{ui,mvi,domain}
-app -> core:data -> core:network -> core:api (generated)
-shared (iosMain) -> core:data
+app -> feature:settings -> core:{ui,mvi,domain}
+app -> core:data -> core:domain
 ```
 
-Features never depend on `:app`, `:shared`, other features, `core:network` or `core:api`.
-`core:api` contains only generated sources; its build file is hand-written.
+Features depend only on `core:ui`, `core:mvi` and `core:domain`; never on `:app`, other features
+or `core:data`.
 
 ## Verification
 
-- While iterating: `./gradlew :<module>:compileAndroidMain
-  :<module>:compileKotlinIosSimulatorArm64 :<module>:testDebugUnitTest`.
-- Before finishing broad changes: `./gradlew spotlessCheck testDebugUnitTest
-  :app:lintDebug :app:assembleDebug compileKotlinIosArm64 compileKotlinIosSimulatorArm64`.
-- Release/R8 changes: `./gradlew :app:assembleRelease` and a smoke test of the release
-  APK (pairing, chat, event stream). Libraries ship their own keep rules.
-- iOS framework linking and slow native builds: `kmp-ios`,
-  `kotlin-tooling-native-build-performance`.
+CI is the build authority; do not run Gradle on the development machine. From `android/`, CI runs:
+
+```bash
+./gradlew spotlessCheck
+./gradlew testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+Release builds and signing are handled by `.github/workflows/release.yml`; never commit a keystore.
