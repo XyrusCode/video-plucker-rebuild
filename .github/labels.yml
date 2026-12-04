@@ -64,7 +64,6 @@
   color: "e99695"
   description: Waiting for more information
 
-# release-please (release.yml)
 - name: "autorelease: pending"
   color: "ededed"
   description: Release pull request not merged yet
