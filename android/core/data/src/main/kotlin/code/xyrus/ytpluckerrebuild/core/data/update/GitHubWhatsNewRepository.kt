@@ -4,7 +4,6 @@ import code.xyrus.ytpluckerrebuild.core.domain.AppRelease
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewHistory
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewRepository
 import com.russhwolf.settings.Settings
-import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +15,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlin.time.Clock
 
 /**
  * The release history from [fetchReleases] (the GitHub API, one request for the recent releases),

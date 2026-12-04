@@ -5,13 +5,13 @@ import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarPrompt
 import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarRepository
 import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarState
 import com.russhwolf.settings.Settings
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Clock
 
 /**
  * The answer to the GitHub star invitation and the days the app was used, in app preferences.
