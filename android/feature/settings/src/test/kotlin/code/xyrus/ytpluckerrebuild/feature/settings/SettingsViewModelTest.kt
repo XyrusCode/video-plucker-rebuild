@@ -12,15 +12,15 @@ import code.xyrus.ytpluckerrebuild.core.domain.ThemeMode
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateDownloader
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.testing.MainDispatcherRule
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 class SettingsViewModelTest {
 
     @get:Rule
@@ -75,16 +75,14 @@ class SettingsViewModelTest {
         updateDownloader: UpdateDownloader = FakeUpdateDownloader(Result.success("app.apk")),
         backupService: AppBackupService = FakeBackupService(),
         betaFlags: BetaFlagsRepository = FakeBetaFlagsRepository(),
-    ): SettingsViewModel {
-        return SettingsViewModel(
-            settings = settingsRepository,
-            updates = updateRepository,
-            appInfo = AppInfo(versionName = "7.0.0", versionCode = 70),
-            updateDownloader = updateDownloader,
-            backupService = backupService,
-            betaFlags = betaFlags,
-        )
-    }
+    ): SettingsViewModel = SettingsViewModel(
+        settings = settingsRepository,
+        updates = updateRepository,
+        appInfo = AppInfo(versionName = "7.0.0", versionCode = 70),
+        updateDownloader = updateDownloader,
+        backupService = backupService,
+        betaFlags = betaFlags,
+    )
 }
 
 private class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRepository {
