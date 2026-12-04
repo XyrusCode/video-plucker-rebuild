@@ -2,8 +2,7 @@ package code.xyrus.ytpluckerrebuild.core.domain
 
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * Contracts between presentation and data. Implementations live in `:core:data`; features
+/* Contracts between presentation and data. Implementations live in `:core:data`; features
  * depend only on these interfaces and the domain models.
  */
 
