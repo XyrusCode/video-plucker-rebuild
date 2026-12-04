@@ -2,6 +2,8 @@ package code.xyrus.ytpluckerrebuild.core.data.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import code.xyrus.ytpluckerrebuild.core.data.download.QueueStore
+import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
