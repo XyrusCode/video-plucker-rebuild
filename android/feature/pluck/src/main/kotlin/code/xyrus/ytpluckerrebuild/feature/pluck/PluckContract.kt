@@ -1,0 +1,71 @@
+package code.xyrus.ytpluckerrebuild.feature.pluck
+
+import code.xyrus.ytpluckerrebuild.core.data.download.DuplicateMatch
+import code.xyrus.ytpluckerrebuild.core.domain.model.DownloadProgress
+import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
+import code.xyrus.ytpluckerrebuild.core.domain.model.QueuedItem
+import code.xyrus.ytpluckerrebuild.core.domain.model.VideoMeta
+
+/** Phase of the analyze/probe flow for the current URL. */
+enum class AnalysisPhase {
+    Idle,
+    Probing,
+    Ready,
+    Failure,
+}
+
+/** A pending "already downloaded" decision (single item or bulk start). */
+data class DuplicatePrompt(
+    val count: Int,
+    val title: String?,
+)
+
+data class PluckState(
+    val url: String = "",
+    val quality: Quality = Quality.DEFAULT,
+    val phase: AnalysisPhase = AnalysisPhase.Idle,
+    val meta: VideoMeta? = null,
+    val error: String? = null,
+    val jobs: List<DownloadProgress> = emptyList(),
+    val queued: List<QueuedItem> = emptyList(),
+    val duplicate: DuplicateMatch? = null,
+    val duplicatePrompt: DuplicatePrompt? = null,
+) {
+    val analyzing: Boolean get() = phase == AnalysisPhase.Probing
+
+    /**
+     * Clears the URL and the analyze preview together after a handoff (started or queued), so a
+     * second tap cannot spawn a duplicate download of the same video. Quality is kept.
+     */
+    fun handedOff(): PluckState = copy(
+        url = "",
+        phase = AnalysisPhase.Idle,
+        meta = null,
+        error = null,
+        duplicate = null,
+    )
+}
+
+sealed interface PluckEvent {
+    data class UrlChanged(val value: String) : PluckEvent
+    data class QualitySelected(val quality: Quality) : PluckEvent
+    data object Analyze : PluckEvent
+    data object StartDownload : PluckEvent
+    data object DownloadAnyway : PluckEvent
+    data object AddToQueue : PluckEvent
+    data class StartQueued(val item: QueuedItem) : PluckEvent
+    data object StartAllQueued : PluckEvent
+    data class RemoveQueued(val itemId: String) : PluckEvent
+    data class DismissJob(val jobId: String) : PluckEvent
+    data class PauseJob(val jobId: String) : PluckEvent
+    data class ResumeJob(val jobId: String) : PluckEvent
+    data class CancelJob(val jobId: String) : PluckEvent
+    data class QueueFailedJob(val job: DownloadProgress) : PluckEvent
+    data class ConfirmDuplicate(val skipDuplicates: Boolean) : PluckEvent
+    data object Refresh : PluckEvent
+}
+
+sealed interface PluckEffect {
+    data class ShowMessage(val message: String) : PluckEffect
+    data class OpenUrl(val url: String) : PluckEffect
+}
