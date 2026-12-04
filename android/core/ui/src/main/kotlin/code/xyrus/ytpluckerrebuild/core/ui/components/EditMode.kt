@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -33,12 +33,12 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
-import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_customize
-import io.github.beppe2880.opencodemobile.core.ui.text.label
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.domain.SettingsPart
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_part_customize
+import code.xyrus.ytpluckerrebuild.core.ui.text.label
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 

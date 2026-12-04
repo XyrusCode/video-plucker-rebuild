@@ -1,8 +1,8 @@
-package io.github.beppe2880.opencodemobile.core.ui.text
+package code.xyrus.ytpluckerrebuild.core.ui.text
 
 import androidx.compose.runtime.Composable
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_just_now
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_just_now
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.floor

@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue

@@ -72,7 +72,7 @@
     <string name="oc_part_update">Update-Hinweis</string>
     <string name="oc_part_share">Teilen-Menü</string>
     <string name="oc_part_customize">Anpassen</string>
-    <string name="oc_shared_title">Mit OpenCode geteilt</string>
+    <string name="oc_shared_title">Mit Video Plucker geteilt</string>
     <plurals name="oc_shared_images">
         <item quantity="one">%1$d Bild</item>
         <item quantity="other">%1$d Bilder</item>
@@ -81,7 +81,7 @@
         <item quantity="one">%1$d Element konnte nicht hinzugefügt werden</item>
         <item quantity="other">%1$d Elemente konnten nicht hinzugefügt werden</item>
     </plurals>
-    <string name="oc_share_nothing">Nichts zum Teilen: OpenCode akzeptiert Text, Links und Bilder</string>
+    <string name="oc_share_nothing">Nichts zum Teilen: Video Plucker akzeptiert Text, Links und Bilder</string>
     <string name="oc_shared_truncated">Der Text war zu lang und wurde gekürzt</string>
     <string name="oc_models_done">Fertig</string>
 </resources>

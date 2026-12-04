@@ -1,15 +1,14 @@
-package io.github.beppe2880.opencodemobile.core.ui.text
+package code.xyrus.ytpluckerrebuild.core.ui.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_generic
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_not_found
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_pairing
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_server
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_unauthorized
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_unreachable
+import code.xyrus.ytpluckerrebuild.core.domain.OpenCodeError
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_error_generic
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_error_not_found
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_error_server
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_error_unauthorized
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_error_unreachable
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
@@ -38,7 +37,6 @@ sealed interface UiText {
 fun Throwable.toUiText(): UiText = when (this) {
     is OpenCodeError.Unauthorized -> UiText.Resource(Res.string.oc_error_unauthorized)
     is OpenCodeError.Unreachable -> UiText.Resource(Res.string.oc_error_unreachable)
-    is OpenCodeError.PairingFailed -> UiText.Resource(Res.string.oc_error_pairing)
     is OpenCodeError.NotFound -> UiText.Resource(Res.string.oc_error_not_found)
     is OpenCodeError.Server -> UiText.Resource(Res.string.oc_error_server, listOf(status, message ?: tag ?: ""))
     else -> UiText.Resource(Res.string.oc_error_generic, listOf(message ?: this::class.simpleName ?: ""))

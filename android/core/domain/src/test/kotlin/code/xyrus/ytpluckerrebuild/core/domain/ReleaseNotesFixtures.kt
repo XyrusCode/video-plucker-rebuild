@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.domain
+package code.xyrus.ytpluckerrebuild.core.domain
 
 /** Release notes as published on GitHub (`gh release view <tag> --json body`). */
 internal object ReleaseNotesFixtures {

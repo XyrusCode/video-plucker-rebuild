@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,14 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.beppe2880.opencodemobile.core.domain.SharedContent
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_shared_images
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_shared_skipped
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_shared_title
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_shared_truncated
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.domain.SharedContent
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_shared_images
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_shared_skipped
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_shared_title
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_shared_truncated
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 

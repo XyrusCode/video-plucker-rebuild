@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.domain
+package code.xyrus.ytpluckerrebuild.core.domain
 
 /** What a group of release notes is about, from its heading. */
 enum class ReleaseSectionKind { Breaking, Features, Fixes, Other }

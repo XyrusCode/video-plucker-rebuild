@@ -1,8 +1,8 @@
-package io.github.beppe2880.opencodemobile.core.ui.theme
+package code.xyrus.ytpluckerrebuild.core.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import io.github.beppe2880.opencodemobile.core.ui.theme.generated.generatedOpenCodeThemes
+import code.xyrus.ytpluckerrebuild.core.ui.theme.generated.generatedOpenCodeThemes
 
 /**
  * One mode of an OpenCode terminal app (TUI) theme, resolved by OpenCode's own `@opencode/theme`

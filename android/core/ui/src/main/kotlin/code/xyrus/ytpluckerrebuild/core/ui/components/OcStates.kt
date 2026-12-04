@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +28,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_cancel
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_retry
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import org.jetbrains.compose.resources.stringResource
 
 /** Centered icon + title + message with an optional action. */

@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.platform
+package code.xyrus.ytpluckerrebuild.core.ui.platform
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

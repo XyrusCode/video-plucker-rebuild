@@ -1,7 +1,8 @@
-package io.github.beppe2880.opencodemobile.core.ui.platform
+package code.xyrus.ytpluckerrebuild.core.ui.platform
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 
-/** Intercepts the system back action (Android back, iOS edge swipe) while [enabled]. */
+/** Intercepts the system back action while [enabled]. */
 @Composable
-expect fun OcBackHandler(enabled: Boolean = true, onBack: () -> Unit)
+fun OcBackHandler(enabled: Boolean = true, onBack: () -> Unit) = BackHandler(enabled = enabled, onBack = onBack)

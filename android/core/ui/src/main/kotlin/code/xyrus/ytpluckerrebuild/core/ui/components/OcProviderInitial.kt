@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,8 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 
 /** The first letter of a provider [name] in a small rounded square: the mark of a provider without a logo. Decorative. */
 @Composable

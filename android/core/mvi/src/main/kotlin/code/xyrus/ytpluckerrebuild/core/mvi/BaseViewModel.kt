@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.mvi
+package code.xyrus.ytpluckerrebuild.core.mvi
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -1,6 +1,6 @@
 ---
 name: ui-quality-review
-description: Post-flow visual and interaction-quality review for rendered opencode-mobile Android UI; checks hierarchy, typography, spacing, states, accessibility, responsiveness, platform fit, and design-system consistency without changing approved product behavior for taste.
+description: Post-flow visual and interaction-quality review for rendered Video Plucker Rebuild Android UI; checks hierarchy, typography, spacing, states, accessibility, responsiveness, platform fit, and design-system consistency without changing approved product behavior for taste.
 ---
 
 # UI Quality Review
@@ -11,10 +11,9 @@ must not reopen approved flow decisions merely to create a more fashionable UI.
 
 ## Evidence First
 
-Use screenshots and the actual runtime when possible. Code can prove tokens,
-semantics, and state branches, but not final rendering. Load
-`android-runtime-verification`. Review phone and, when relevant, foldable or
-tablet widths, in light and dark theme.
+Use screenshots and the actual runtime when possible (Mobile MCP or a device).
+Code can prove tokens, semantics, and state branches, but not final rendering.
+Review phone and, when relevant, foldable or tablet widths, in light and dark theme.
 
 ## Review Dimensions
 
@@ -31,9 +30,8 @@ tablet widths, in light and dark theme.
 - visual trust, authentic content, and avoidance of generic card-heavy or
   decorative UI that obscures the task.
 
-Preserve the established `Oc*` Compose design system, which follows the OpenCode
-V2 visual language (`docs/design-system.md`), unless the user explicitly
-requests a redesign.
+Preserve the established `Oc*` Compose design system (`docs/design-system.md`)
+unless the user explicitly requests a redesign.
 
 ## Finding Schema
 

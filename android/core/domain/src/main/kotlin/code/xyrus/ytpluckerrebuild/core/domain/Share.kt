@@ -1,8 +1,17 @@
-package io.github.beppe2880.opencodemobile.core.domain
+package code.xyrus.ytpluckerrebuild.core.domain
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** Text and images another app shared with OpenCode, on their way into a chat's composer. */
+/** A file sent with a prompt: a `data:` URI for uploads, `file://` for files on the device. */
+data class PromptAttachment(
+    val uri: String,
+    val name: String,
+    val mime: String? = null,
+    /** The `@path` text of a file mention inside the prompt, when the file was mentioned. */
+    val mention: String? = null,
+)
+
+/** Text and images another app shared with this app, on their way into a composer. */
 data class SharedContent(
     val text: String = "",
     /** Images as `data:` URI uploads, copied when they were shared. */
@@ -29,7 +38,7 @@ data class PendingShare(
     fun needsChatOn(activeServerId: String?): Boolean = sessionId == null || serverId != activeServerId
 }
 
-/** What sharing to OpenCode from another app opens. */
+/** What sharing to this app from another app opens. */
 enum class ShareOpens {
     /** The new session sheet, with the shared content shown. */
     NewSession,
@@ -41,12 +50,12 @@ enum class ShareOpens {
 /** Longer shared text is cut. */
 const val MAX_SHARED_TEXT = 100_000
 
-/** Images of one share; more are skipped. Matches what the chat's photo picker accepts at once. */
+/** Images of one share; more are skipped. */
 const val MAX_SHARED_IMAGES = 5
 
 /**
  * The share from another app waiting to be used, kept on the device (until it is used or
- * discarded) so it survives a restart of the app and waits for a server to be connected.
+ * discarded) so it survives a restart of the app.
  */
 interface ShareRepository {
     /** The waiting share; null when there is none or while it is read from storage. */

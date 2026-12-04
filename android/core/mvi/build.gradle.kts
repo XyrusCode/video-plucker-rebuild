@@ -1,32 +1,37 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
-    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
 }
 
-kotlin {
-    android {
-        namespace = "code.xyrus.ytpluckerrebuild.core.mvi"
-        compileSdk = 37
-        minSdk = 26
-        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
-        withHostTest {}
-    }
-    iosArm64()
-    iosSimulatorArm64()
+android {
+    namespace = "code.xyrus.ytpluckerrebuild.core.mvi"
+    compileSdk = 37
 
-    sourceSets {
-        commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            api(libs.jb.lifecycle.viewmodel)
-            api(libs.jb.lifecycle.viewmodel.compose)
-            implementation(libs.jb.lifecycle.runtime.compose)
-            api(libs.kotlinx.coroutines.core)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
-        }
+    defaultConfig {
+        minSdk = 26
     }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
+dependencies {
+    implementation(libs.compose.runtime)
+    api(libs.jb.lifecycle.viewmodel)
+    api(libs.jb.lifecycle.viewmodel.compose)
+    implementation(libs.jb.lifecycle.runtime.compose)
+    api(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

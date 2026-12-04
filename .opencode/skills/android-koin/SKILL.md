@@ -1,6 +1,6 @@
 ---
 name: android-koin
-description: Use for opencode-mobile Koin 4.2 dependency registration, constructor injection, scopes, runtime parameters, exact binding types, dataModule and appModule wiring.
+description: Use for Video Plucker Rebuild Koin dependency registration, constructor injection, scopes, runtime parameters, exact binding types, dataModule and appModule wiring.
 ---
 
 # Android Koin
@@ -10,15 +10,11 @@ during unrelated work.
 
 ## Registration Ownership
 
-- `core/data/.../di/DataModule.kt` (`dataModule`) registers repositories, the
-  network client cache, the shared event stream and the app-scoped
-  `CoroutineScope`.
-- `shared/.../SharedModule.kt` (`sharedModule(appInfo)`) registers ViewModels for both
-  apps; `app/.../AppModule.kt` (`appModule`) includes it and adds Android-only
-  notifications. `dataModule` includes the platform bindings of `platformDataModule`
-  (`core/data/src/{android,ios}Main/.../di/`).
-- `OpenCodeApplication` starts Koin with `dataModules() + appModule`; on iOS
-  `MainViewController()` starts it once with `dataModule` and `sharedModule`.
+- `core/data/.../di/DataModule.kt` (`dataModule`) registers repositories and other
+  app-scoped infrastructure.
+- `app/.../AppModule.kt` (`appModule`) registers ViewModels and Android-only bindings,
+  and includes the data module. There is no shared KMP module or iOS entry point.
+- The Android application class starts Koin with `dataModule + appModule`.
 - Use `viewModelOf(::Type)` for ordinary constructor injection and
   `viewModel { params -> Type(params.get(), get()) }` for runtime parameters such
   as a session ID.
@@ -26,7 +22,7 @@ during unrelated work.
   short-lived objects whose caller owns lifetime.
 
 Bind implementations under the exact interface type consumers request, for
-example `single<SessionRepository> { DefaultSessionRepository(get()) }`.
+example `single<ExampleRepository> { DefaultExampleRepository(get()) }`.
 
 ## Consumption
 

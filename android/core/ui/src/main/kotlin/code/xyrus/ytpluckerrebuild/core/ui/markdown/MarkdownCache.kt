@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.markdown
+package code.xyrus.ytpluckerrebuild.core.ui.markdown
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

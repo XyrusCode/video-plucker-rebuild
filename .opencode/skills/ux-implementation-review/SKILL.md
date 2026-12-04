@@ -1,6 +1,6 @@
 ---
 name: ux-implementation-review
-description: Compares an approved Product UX plan with opencode-mobile code, tests and Android runtime evidence; tracks each requirement as implemented, statically verified, runtime verified, divergent, missing, or blocked before declaring completion.
+description: Compares an approved Product UX plan with Video Plucker Rebuild code, tests and Android runtime evidence; tracks each requirement as implemented, statically verified, runtime verified, divergent, missing, or blocked before declaring completion.
 ---
 
 # UX Implementation Review

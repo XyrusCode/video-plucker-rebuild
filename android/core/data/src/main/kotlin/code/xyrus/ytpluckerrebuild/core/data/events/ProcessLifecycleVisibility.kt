@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.data.events
+package code.xyrus.ytpluckerrebuild.core.data.events
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner

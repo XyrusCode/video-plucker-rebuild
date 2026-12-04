@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.markdown
+package code.xyrus.ytpluckerrebuild.core.ui.markdown
 
 /**
  * A [display] formula is drawn as a block of its own; [raw] is the formula as written, delimiters

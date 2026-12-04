@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.components
+package code.xyrus.ytpluckerrebuild.core.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -33,12 +33,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_clear
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_hide_password
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_show_password
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_clear
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_hide_password
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_show_password
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 

@@ -1,6 +1,6 @@
 ---
 name: android-localization-accessibility
-description: Use when changing opencode-mobile user-visible strings (Compose Multiplatform resources, English default, Italian values-it), plurals, dates, numbers, units, content descriptions, semantics, TalkBack, focus, RTL, font scale, adaptive layout, window sizes, or accessibility tests.
+description: Use when changing Video Plucker Rebuild user-visible strings (Android string resources, English default, translated locales), plurals, dates, numbers, units, content descriptions, semantics, TalkBack, focus, RTL, font scale, adaptive layout, window sizes, or accessibility tests.
 ---
 
 # Android Localization, Accessibility, And Adaptive UI
@@ -11,21 +11,16 @@ the window sizes relevant to the feature.
 
 ## Localized Content
 
-- Put new user-visible static strings in the owning module's Compose Multiplatform
-  resources (`src/commonMain/composeResources/values*/strings.xml`) and use
-  `org.jetbrains.compose.resources.stringResource`/`pluralStringResource` with the
-  module's generated `Res` (`core:ui` strings via `...core.ui.resources.Res as UiRes`).
-  Outside composition (effects, snackbars) use `UiText.Resource` and the suspend
-  `asString()`/`getString`. Only `:app` notification text stays in Android `res/`.
-- Compose resources differ from Android: placeholders must be positional (`%1$s`,
-  `%2$d`; `$s` and `$d` are interchangeable and nothing else is substituted, so
-  pre-format decimals in code); write `'`, `"`, `@`, `?` and `%` unescaped; `\n`,
-  `\t` and `\uXXXX` still work. Locale folders keep Android names (`values-pt-rBR`,
-  `values-b+zh+Hans`).
+- Put new user-visible static strings in the owning module's Android string resources
+  (`src/main/res/values*/strings.xml`) and use `stringResource`/`pluralStringResource`.
+  An English default in `values/` is required; keep the other supported locales in sync.
+- Placeholders must be positional (`%1$s`, `%2$d`); pre-format decimals in code and
+  escape apostrophes and percent signs as Android resources require. Locale folders
+  keep Android names (`values-pt-rBR`, `values-b+zh+Hans`).
 - Do not localize `testTag`, route identifiers, server enum values, agent or
   model IDs, tool names, storage keys, or protocol fields.
 - Every new string gets an English default and an Italian translation.
-- Map server/exception details to safe user-facing resource messages; keep the
+- Map engine/exception details to safe user-facing resource messages; keep the
   diagnostic cause separate.
 - Use locale-aware date, time, number, decimal, percentage, currency, and unit
   formatting through the `core:ui` helpers (`formatInteger`, `relativeTime`, platform
@@ -69,9 +64,9 @@ still receives a stable `testTag`, while tests assert semantics and behavior.
 
 ## Verification
 
-`bun test tools/locales.test.ts` (repository root) checks keys, placeholders and
-escaping in every locale. On iOS, VoiceOver uses accessibility labels (test tags are
-not exposed); check shared UI changes on the simulator as well (`kmp-ios`).
+Keep all locales in sync; `tools/locales.test.ts` at the repository root checks keys,
+placeholders and escaping where it covers the affected resources. Check TalkBack
+semantics on a device; test tags are not exposed to accessibility services.
 
 Check the affected UI with TalkBack semantics, 1.5x font scale, RTL where layout
 direction matters, compact and expanded widths, keyboard/focus behavior, and

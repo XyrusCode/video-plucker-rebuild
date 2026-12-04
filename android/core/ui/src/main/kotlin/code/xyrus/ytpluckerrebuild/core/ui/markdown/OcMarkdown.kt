@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.markdown
+package code.xyrus.ytpluckerrebuild.core.ui.markdown
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -32,10 +32,10 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcMarkdownPalette
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcMonoTypography
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcColors
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMarkdownPalette
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMonoTypography
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import org.intellij.markdown.MarkdownElementTypes
 
 /**

@@ -1,6 +1,6 @@
 ---
 name: ux-user-panel
-description: Predicts and compares user preferences for a opencode-mobile flow from explicitly approved personas; use only after the user selects one target persona or approves multi-persona simulation, never as a substitute for real user research.
+description: Predicts and compares user preferences for a Video Plucker Rebuild flow from explicitly approved personas; use only after the user selects one target persona or approves multi-persona simulation, never as a substitute for real user research.
 ---
 
 # UX User Panel

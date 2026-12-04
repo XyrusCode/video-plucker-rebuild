@@ -3,7 +3,9 @@
 ## Scope
 
 This directory contains repository-local OpenCode skills. Keep skills focused,
-version-aware, and subordinate to the nearest subsystem `AGENTS.md`.
+version-aware, and subordinate to the nearest subsystem `AGENTS.md`. The app is Android-only:
+skills must not reference the removed iOS/KMP targets, the OpenCode agent/server features,
+the generated API client, `:shared` or `:benchmark`.
 
 ## Structure
 
@@ -32,7 +34,8 @@ version-aware, and subordinate to the nearest subsystem `AGENTS.md`.
 ## Maintenance
 
 - Update routing and the owning subsystem skill catalog when adding/removing a
-  specialist.
+  specialist. Skills for the removed iOS/KMP targets, agent/server features,
+  benchmarks and Maestro flows have been dropped; consult git history for the old catalog.
 - Search all local skills for stale names, commands, credentials, serials, and
   duplicate ownership after edits.
 - Never put credentials, tokens, private URLs, personal data, or hard-coded
@@ -53,6 +56,7 @@ git diff --check
 ```
 
 Also verify that every skill named by a router exists, every linked local
-reference resolves, and the commands match their current scripts. Restart
+reference resolves, and the commands match their current scripts. CI, not a
+local Gradle invocation, is the build authority for this repository. Restart
 OpenCode from this repository root after changing skills so local discovery is
 refreshed.

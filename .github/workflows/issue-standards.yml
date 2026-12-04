@@ -3,7 +3,7 @@ name: Issue Standards
 # Issues must come from a template (bug report, feature request or question) with the main
 # field filled in. Others get the needs:compliance label and one explanatory comment;
 # compliance-close.yml closes them after 72 hours. The Platform field of the forms sets the
-# platform:android and platform:ios labels.
+# platform:android label.
 
 on:
   issues:
@@ -31,13 +31,9 @@ jobs:
               return value === '_No response_' ? '' : value;
             };
 
-            // Bug reports answer "Android, iOS"; feature requests "Both", "Android only" or "iOS only".
             const platform = field('Platform');
-            if (platform) {
-              const labels = [];
-              if (/android|both/i.test(platform)) labels.push('platform:android');
-              if (/ios|both/i.test(platform)) labels.push('platform:ios');
-              if (labels.length) await github.rest.issues.addLabels({ ...repo, labels });
+            if (/android/i.test(platform)) {
+              await github.rest.issues.addLabels({ ...repo, labels: ['platform:android'] });
             }
 
             if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(issue.author_association) || issue.user.type === 'Bot') {

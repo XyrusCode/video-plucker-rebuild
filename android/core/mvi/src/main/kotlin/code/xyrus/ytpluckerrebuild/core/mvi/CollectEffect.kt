@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.mvi
+package code.xyrus.ytpluckerrebuild.core.mvi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

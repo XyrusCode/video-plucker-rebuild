@@ -1,6 +1,6 @@
 ---
 name: product-ux-orchestrator
-description: Entry skill for planning, optimizing, or reviewing user flows across the opencode-mobile Android app; asks how the user wants personas handled, routes to the smallest UX specialist set, and tracks plan versus implementation and runtime evidence.
+description: Entry skill for planning, optimizing, or reviewing user flows across the Video Plucker Rebuild Android app; asks how the user wants personas handled, routes to the smallest UX specialist set, and tracks plan versus implementation and runtime evidence.
 ---
 
 # Product UX Orchestrator
@@ -55,9 +55,10 @@ the plan so later verification uses the same criterion.
   is in scope.
 - Load `ux-implementation-review` during delivery and before completion.
 
-For implementation, also load the owning project skills: `kmp-master` and its
-specialists for `android/`. The OpenCode server is external; flows that need a
-server change are out of scope and must be reported as constraints.
+For implementation, also load the owning project skills under `android/`
+(`android-compose-mvi`, `android-navigation`, `android-gradle`). The download
+engine is external; flows that need an engine change are out of scope and must be
+reported as constraints.
 
 ## Workflow For A New Flow
 

@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.mvi
+package code.xyrus.ytpluckerrebuild.core.mvi
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,6 +1,6 @@
 ---
 name: ux-information-architecture
-description: Conditional Product UX specialist for opencode-mobile navigation, sidebar placement, route hierarchy, labels, grouping, taxonomy, search, and first-click findability; use only when the problem is where users expect to find something.
+description: Conditional Product UX specialist for Video Plucker Rebuild navigation, sidebar placement, route hierarchy, labels, grouping, taxonomy, search, and first-click findability; use only when the problem is where users expect to find something.
 ---
 
 # UX Information Architecture

@@ -2,31 +2,24 @@
 
 | Change | Minimum focused evidence |
 |---|---|
-| Generated API regeneration | `bun run check` (tools/api-gen), `:core:network` fixture tests |
-| Pure logic (reducer, parser, formatting) | `commonTest` with `kotlin.test` |
-| Mapping / error mapping | `core:network` unit test with fixture or MockWebServer |
-| Event handling / transcript | `TranscriptReducer` replay of a recorded `.sse` log |
-| Repository behavior | `core:data` test with fake client or MockWebServer |
-| ViewModel / business rule | deterministic test with fake repositories |
-| Coroutine race / reconnect | `runTest` with virtual time and cancellation assertion |
+| Pure logic (parser, formatter, reducer) | JVM test in `src/test` with `kotlin.test`/JUnit |
+| Engine output mapping / error mapping | unit test with sanitized fixtures |
+| Download state, progress and cancellation | ViewModel/repository test with fakes and `runTest` |
+| Repository behavior | `core:data` test with a fake data source or store |
+| ViewModel / business rule | deterministic State/Effect test with fake repositories |
+| Coroutine race | `runTest` with virtual time and cancellation assertion |
 | Navigation / back | route behavior test or runtime traversal |
-| Koin wiring | `:app:assembleDebug` + runtime start; module verification when configured |
+| Koin wiring | `:app:assembleDebug` plus runtime start; module verification if configured |
 | Semantics / accessibility | Compose behavior test plus runtime inspection |
-| Camera / clipboard / permission | device verification on the emulator and the iOS simulator |
-| iOS-only actual | `compileKotlinIosSimulatorArm64` plus simulator run (`kmp-ios`) |
+| Permission / file access | device verification on the emulator or a phone |
 
-Commands (from `android/`):
+Commands (from `android/`, where a toolchain is configured):
 
 ```bash
-./gradlew :core:network:testDebugUnitTest
-./gradlew :core:data:testDebugUnitTest
-./gradlew :feature:chat:testDebugUnitTest
-./gradlew testDebugUnitTest            # all modules (KMP: alias of testAndroidHostTest)
-./gradlew :core:domain:iosSimulatorArm64Test   # commonTest on the iOS simulator, macOS only
+./gradlew :<module>:testDebugUnitTest
+./gradlew testDebugUnitTest            # all modules
 ```
 
-CI runs all unit tests, `:app:lintDebug`, `:app:assembleDebug`, the iOS klib compilation,
-an Xcode simulator build on macOS (pull requests only when they touch `iosApp/`, `iosMain`
-or the Gradle setup; always on `main`), plus the API freshness check (`bun run check` in
-`tools/api-gen`). `commonTest` runs on the JVM in CI; run it on the simulator locally after
-iOS-specific changes.
+CI runs all unit tests, `:app:lintDebug` and `:app:assembleDebug`. It is the build authority for
+this repository; the development machine does not build locally. Record unavailable states
+instead of inventing them, and never commit cookies, tokens, private URLs or personal history.

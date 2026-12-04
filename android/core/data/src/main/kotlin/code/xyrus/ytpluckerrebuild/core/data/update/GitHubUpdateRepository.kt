@@ -1,10 +1,10 @@
-package io.github.beppe2880.opencodemobile.core.data.update
+package code.xyrus.ytpluckerrebuild.core.data.update
 
 import com.russhwolf.settings.Settings
-import io.github.beppe2880.opencodemobile.core.domain.AppRelease
-import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
-import io.github.beppe2880.opencodemobile.core.domain.AppVersion
-import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
+import code.xyrus.ytpluckerrebuild.core.domain.AppRelease
+import code.xyrus.ytpluckerrebuild.core.domain.AppUpdate
+import code.xyrus.ytpluckerrebuild.core.domain.AppVersion
+import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -1,42 +1,27 @@
 # Privacy Policy
 
-OpenCode Mobile is an open-source client for an OpenCode server that you run yourself.
-This policy covers the Android and iOS apps, including TestFlight builds.
+Video Plucker Rebuild is an open-source Android app. This policy covers builds of this app.
 
 ## Data we collect
 
-None. The app has no analytics, advertising, crash reporting or tracking, and the
-developers run no server that receives your data.
+None. The app has no analytics, advertising, crash reporting or tracking, and the developers
+run no service that receives your download history.
 
 ## Data the app handles
 
-- **Your OpenCode server.** The app connects only to the servers you add. Sessions,
-  prompts, files and attachments travel directly between your device and your server.
-- **Credentials.** Server addresses, passwords, pairing tokens and optional
-  speech-to-text API keys are stored only on your device (Android encrypted storage,
-  iOS Keychain).
-- **Local cache and settings.** Conversations may be cached on the device to load
-  faster; settings and drafts are stored on the device. Uninstalling the app deletes them.
-- **Camera.** Used only to scan the pairing QR code; images are not stored or sent.
-- **Microphone and speech recognition.** Used only when you dictate a prompt. Speech is
-  converted to text by the speech recognition service of your operating system (Apple or
-  Google) or, if you configure one, by the speech-to-text provider you choose with your
-  own API key. These services process audio under their own privacy policies.
-- **Photos and files.** Only the items you pick are read and sent to your server as
-  attachments.
-- **Local network.** Used to find and connect to OpenCode servers on your network.
+- **URLs and downloads.** URLs you enter and the resulting video files stay on your device.
+  The yt-dlp engine fetches from the sites you ask it to; the app does not upload your history.
+- **Cookies and settings.** If you provide cookies or credentials for a site you are allowed
+  to access, they are stored only on your device. Uninstalling the app deletes them.
+- **Local storage.** Downloaded files and app settings live on the device until you remove them.
+- **Network.** The app uses the network only to resolve and download the URLs you provide and
+  to check for app updates.
 
 ## Third parties
 
-The app sells or shares nothing for advertising or tracking. Besides your server, it
-contacts only:
-
-- GitHub (`api.github.com`), to check for new app releases and show release notes;
-- services you choose to sign in to or configure, such as AI provider logins started
-  from the app or a speech-to-text provider.
-
-Your OpenCode server and the AI model providers it is configured to use process your
-prompts under their own policies.
+The app sells or shares nothing for advertising or tracking. It contacts the video sites you
+choose, and GitHub to check for new releases. Those sites process your requests under their own
+privacy policies.
 
 ## Children
 
@@ -45,6 +30,6 @@ The app is not directed to children under 13.
 ## Changes and contact
 
 Changes to this policy are published in this repository. For questions, open an issue at
-https://github.com/beppe2880/opencode-mobile/issues or write to beppenucara28@gmail.com.
+https://github.com/XyrusCode/video-plucker-rebuild/issues.
 
-Last updated: November 16, 2026.
+Last updated: 2026-12-04.

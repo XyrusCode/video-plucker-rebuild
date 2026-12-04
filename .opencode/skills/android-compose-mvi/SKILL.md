@@ -1,6 +1,6 @@
 ---
 name: android-compose-mvi
-description: Use when writing or reviewing opencode-mobile Jetpack Compose UI, MVI State/Event/Effect contracts, BaseViewModel, route/screen ownership, navigation effects, the Oc* design system and OcTheme tokens, streaming chat rendering, insets, or IME.
+description: Use when writing or reviewing Video Plucker Rebuild Jetpack Compose UI, MVI State/Event/Effect contracts, BaseViewModel, route/screen ownership, navigation effects, the Oc* design system and OcTheme tokens, progress UI, insets, or IME.
 ---
 
 # Android Compose And MVI
@@ -23,22 +23,20 @@ needed. It may own genuinely local framework state such as scroll, focus,
 animation, sheet state, or an interaction source.
 
 ```kotlin
-val viewModel: SessionsViewModel = koinViewModel()
+val viewModel: DownloadViewModel = koinViewModel()
 val state by viewModel.state.collectAsStateWithLifecycle()
 
 CollectEffect(viewModel.effect) { effect -> /* navigation or transient UI */ }
-SessionsScreen(state = state, onEvent = viewModel::onEvent)
+DownloadScreen(state = state, onEvent = viewModel::onEvent)
 ```
 
 Do not pass ViewModels, repositories, network clients, NavController, or Koin
 through the rendering tree.
 
-Screens are Compose Multiplatform code in `commonMain`: `koinViewModel()` comes from
-`org.koin.compose.viewmodel`, `collectAsStateWithLifecycle`/`LocalLifecycleOwner` from
-`androidx.lifecycle.compose`, back handling from `OcBackHandler`, clipboard from
-`rememberTextClipboard()`. `LocalContext`, Activity result launchers and other
-platform APIs stay behind `expect` composables or interfaces
-(`kmp-platform-boundaries`).
+Screens are Jetpack Compose code in `src/main/kotlin`: `koinViewModel()` comes from
+`org.koin.compose.viewmodel`, `collectAsStateWithLifecycle` from
+`androidx.lifecycle.compose`. Keep platform APIs (Activity result launchers, context,
+clipboard) at the route/host boundary, out of stateless screen composables.
 
 ## MVI Contract
 
@@ -71,9 +69,8 @@ platform APIs stay behind `expect` composables or interfaces
 - Prefer existing `Oc*` components from `core:ui`; inspect their APIs before
   rebuilding a Material equivalent. `docs/design-system.md` lists tokens and
   components.
-- Colors come from `OcTheme` (OpenCode V2 tokens: backgrounds, text, borders,
-  state and agent colors) or the derived `MaterialTheme.colorScheme`; never
-  hard-code colors in features.
+- Colors come from `OcTheme` (backgrounds, text, borders and state tokens) or the
+  derived `MaterialTheme.colorScheme`; never hard-code colors in features.
 - Typography: Inter for UI text, IBM Plex Mono for code, tool names, paths and
   commands.
 - Use the `OcSpacing` scale. Hard-coded dimensions are acceptable for intrinsic
@@ -98,8 +95,8 @@ platform APIs stay behind `expect` composables or interfaces
 
 ## Text Input Visibility
 
-- Use the `Oc*` text field components for single-line and multiline input; the
-  chat composer is the reference multiline field.
+- Use the `Oc*` text field components for single-line and multiline input; give
+  every editable field a finite visible height.
 - Every editable multiline field must have a finite visible height. Keep
   `maxLines` finite and greater than or equal to `minLines` so the field scrolls
   internally and Compose keeps the cursor and newly entered text visible.
@@ -113,14 +110,12 @@ platform APIs stay behind `expect` composables or interfaces
 - When `minLines` exceeds the default maximum, set an explicit finite
   `maxLines` at least as large as `minLines`.
 
-## Streaming Transcript
+## Progress And Long-Running Work
 
-- Live events are applied to State with `TranscriptReducer`; composables only
-  render the resulting `Message`/`Part` list.
-- Key transcript items by message ID and parts by `Part.key`.
-- Parse Markdown through the shared parse cache so finished messages are parsed
-  once and only the streaming message re-parses.
-- Auto-scroll only while the user is at the bottom; otherwise show a
+- Download progress and state come from ViewModel State; composables render that state.
+- Key list rows by a stable ID (for example the download ID) so progress updates do
+  not reshuffle or lose row state.
+- Auto-scroll a log or queue only while the user is at the bottom; otherwise show a
   "jump to latest" control.
 
 ## Performance Handoff

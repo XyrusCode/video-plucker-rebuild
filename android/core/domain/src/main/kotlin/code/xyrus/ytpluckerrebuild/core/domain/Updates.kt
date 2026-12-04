@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.domain
+package code.xyrus.ytpluckerrebuild.core.domain
 
 /**
  * A published release of the app: its version (tag), the page to download it from and its

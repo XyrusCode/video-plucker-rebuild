@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.domain
+package code.xyrus.ytpluckerrebuild.core.domain
 
 import kotlinx.coroutines.flow.StateFlow
 

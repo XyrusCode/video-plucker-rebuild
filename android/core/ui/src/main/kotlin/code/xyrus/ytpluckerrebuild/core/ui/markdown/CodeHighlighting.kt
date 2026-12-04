@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.markdown
+package code.xyrus.ytpluckerrebuild.core.ui.markdown
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -12,7 +12,7 @@ import dev.snipme.highlights.model.ColorHighlight
 import dev.snipme.highlights.model.SyntaxLanguage
 import dev.snipme.highlights.model.SyntaxTheme
 import dev.snipme.highlights.model.SyntaxThemes
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcSyntaxColors
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSyntaxColors
 
 /**
  * [code] with syntax colors for the language of [fileName], in the theme of the chat's code

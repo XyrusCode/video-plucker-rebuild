@@ -22,11 +22,9 @@ body:
     id: platform
     attributes:
       label: Platform
-      description: Which app the request is about. Most features are shared by both.
+      description: This project builds an Android app only.
       options:
-        - Both
-        - Android only
-        - iOS only
+        - Android
     validations:
       required: true
 
@@ -34,7 +32,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: How you would like it to work. Sketches or screenshots of the OpenCode TUI or web UI help.
+      description: How you would like it to work. Sketches or screenshots help.
     validations:
       required: false
 

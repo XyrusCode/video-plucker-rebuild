@@ -1,6 +1,6 @@
-package io.github.beppe2880.opencodemobile.core.data.share
+package code.xyrus.ytpluckerrebuild.core.data.share
 
-import io.github.beppe2880.opencodemobile.core.domain.PendingShare
+import code.xyrus.ytpluckerrebuild.core.domain.PendingShare
 import java.io.File
 import java.io.IOException
 

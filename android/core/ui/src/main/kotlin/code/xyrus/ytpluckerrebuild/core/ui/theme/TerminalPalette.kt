@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.theme
+package code.xyrus.ytpluckerrebuild.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

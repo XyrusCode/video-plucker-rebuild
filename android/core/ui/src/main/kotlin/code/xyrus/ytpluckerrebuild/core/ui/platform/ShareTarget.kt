@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.platform
+package code.xyrus.ytpluckerrebuild.core.ui.platform
 
-/** Other apps can share to this app: Android's share menu; iOS has no share extension yet. */
-expect val shareTargetSupported: Boolean
+/** Other apps can share text, links and images to this app through Android's share menu. */
+val shareTargetSupported: Boolean = true

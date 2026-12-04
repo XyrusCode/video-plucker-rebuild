@@ -1,6 +1,6 @@
 ---
 name: android-performance
-description: Use only for evidenced opencode-mobile startup, streaming-chat jank, recomposition, memory, APK size, R8, baseline profile, or Perfetto trace work; requires measurement before optimization.
+description: Use only for evidenced Video Plucker Rebuild startup, list jank, recomposition, memory, APK size, R8, baseline profile, or Perfetto trace work; requires measurement before optimization.
 ---
 
 # Android Performance
@@ -16,7 +16,7 @@ transition, change one axis, and measure the same transition again.
 - Release shrinking, missing classes, or APK size: R8 mapping/usage/configuration
   analysis.
 - Critical startup/journey regression, or a screen that keeps drawing while idle:
-  the Macrobenchmark module (`android-benchmarks` skill) for the before and after;
+  Perfetto traces and a repeatable on-device scenario for the before and after;
   Baseline Profiles when justified.
 - Memory/resource lifetime: profiler/heap evidence plus explicit lifecycle
   ownership review.
@@ -35,12 +35,11 @@ Use `references/compose-diagnostics.md` for Compose-specific diagnosis and
   wrong phase, and cross-phase back-writing.
 - False stability annotations can produce stale UI.
 
-## Compose Multiplatform Resources
+## String Resources
 
-`stringResource`/`Font` from Compose resources resolve synchronously on first
-composition; many distinct strings in a lazy list item can cost frame time. Measure
-(trace or macrobenchmark against the previous build) before restructuring; hoist
-repeated lookups out of list items only with evidence.
+String lookups resolve synchronously on first composition; many distinct strings
+in a lazy list item can cost frame time. Measure (trace against the previous build)
+before restructuring; hoist repeated lookups out of list items only with evidence.
 
 ## Startup
 
@@ -57,8 +56,7 @@ the initialized dependency and how failures/retries behave.
 - AGP 9.4.1 includes the standalone R8 analyzer task (added in AGP 9.3); verify
   its output against the release build before acting on it.
 - Remove or narrow keep rules only with release-build and runtime evidence.
-- Validate kotlinx-serialization (generated API models and union serializers),
-  Ktor and kotlinx-serialization, Koin, CameraX and the markdown renderer after R8 changes.
+- Validate kotlinx-serialization, Koin and the Compose/engine libraries after R8 changes.
 
 ## Report
 

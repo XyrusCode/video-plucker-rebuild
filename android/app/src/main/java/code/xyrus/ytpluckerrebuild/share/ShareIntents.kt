@@ -1,7 +1,7 @@
-package io.github.beppe2880.opencodemobile.share
+package code.xyrus.ytpluckerrebuild.share
 
-import io.github.beppe2880.opencodemobile.core.domain.MAX_SHARED_IMAGES
-import io.github.beppe2880.opencodemobile.core.domain.MAX_SHARED_TEXT
+import code.xyrus.ytpluckerrebuild.core.domain.MAX_SHARED_IMAGES
+import code.xyrus.ytpluckerrebuild.core.domain.MAX_SHARED_TEXT
 
 /** What a share intent asks for, checked; the images still have to be read. */
 data class ShareRequest(

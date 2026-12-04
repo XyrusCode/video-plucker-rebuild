@@ -1,10 +1,10 @@
-package io.github.beppe2880.opencodemobile.core.data.star
+package code.xyrus.ytpluckerrebuild.core.data.star
 
 import com.russhwolf.settings.Settings
-import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
-import io.github.beppe2880.opencodemobile.core.domain.GitHubStarPrompt
-import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
-import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
+import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarChoice
+import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarPrompt
+import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarRepository
+import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

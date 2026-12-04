@@ -2,20 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Session notifications (off by default, enabled in Settings). -->
+    <!-- Download notifications (off by default, enabled in Settings). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- A voice recording goes on with the app in the background. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- The name of the Wi-Fi network for the app lock's trusted networks; asked only when one is added. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
     <application
-        android:name=".OpenCodeApplication"
+        android:name=".VideoPluckerApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -23,8 +14,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.OpenCode">
+        android:theme="@style/Theme.VideoPlucker">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -36,7 +26,7 @@
             </intent-filter>
         </activity>
         <!--
-            Android's share menu; shown or hidden by the Settings switch (ShareMenuSwitch).
+            Android's share menu; shown or hidden by the Settings switch.
             No task affinity: it never resumes the app's task, so every share is read.
         -->
         <activity
@@ -45,7 +35,7 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:theme="@style/Theme.OpenCode.Share">
+            android:theme="@style/Theme.VideoPlucker.Share">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -58,36 +48,5 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-        <service
-            android:name=".notifications.SessionMonitorService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <receiver
-            android:name=".notifications.PermissionActionReceiver"
-            android:exported="false" />
-        <service
-            android:name=".voice.VoiceRecordingService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
-        <receiver
-            android:name=".voice.VoiceRecordingService$StopReceiver"
-            android:exported="false" />
-        <receiver
-            android:name=".notifications.NotificationReplyReceiver"
-            android:exported="false" />
-        <receiver
-            android:name=".notifications.FormAnswerReceiver"
-            android:exported="false" />
-        <receiver
-            android:name=".widget.SessionsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/sessions_widget_info" />
-        </receiver>
     </application>
 </manifest>

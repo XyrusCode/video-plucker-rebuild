@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.ui.theme
+package code.xyrus.ytpluckerrebuild.core.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import code.xyrus.ytpluckerrebuild.core.domain.ThemeMode
 
 /** 4dp based spacing scale. */
 @Immutable

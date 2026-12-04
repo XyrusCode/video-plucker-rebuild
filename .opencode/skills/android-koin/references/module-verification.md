@@ -14,8 +14,8 @@ risk.
 Declare runtime-provided types explicitly:
 
 - Android `Context`/`Application`.
-- ViewModel injected parameters (for example the chat session ID) through
+- ViewModel injected parameters (for example a download ID) through
   verification's injected-parameter declarations.
 
 Keep a runtime smoke check too: verification cannot prove encrypted storage
-initialization, camera availability or route-specific parameter values.
+initialization or route-specific parameter values.

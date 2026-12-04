@@ -1,20 +1,22 @@
-package io.github.beppe2880.opencodemobile.share
+package code.xyrus.ytpluckerrebuild.share
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.util.Base64
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
-import io.github.beppe2880.opencodemobile.MainActivity
-import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
-import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
-import io.github.beppe2880.opencodemobile.core.domain.SharedContent
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_share_nothing
-import io.github.beppe2880.opencodemobile.feature.chat.readSharedImage
+import code.xyrus.ytpluckerrebuild.MainActivity
+import code.xyrus.ytpluckerrebuild.core.domain.PromptAttachment
+import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
+import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
+import code.xyrus.ytpluckerrebuild.core.domain.SharedContent
+import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
+import code.xyrus.ytpluckerrebuild.core.ui.resources.oc_share_nothing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,8 +26,7 @@ import org.koin.android.ext.android.inject
 /**
  * The entry of Android's share menu (enabled by the Settings switch). Without UI: it reads the
  * shared text and copies the images at once, while the sender's read permission lasts, keeps
- * them as the waiting share and brings the app forward, which opens the new session sheet.
- * Nothing shared is logged.
+ * them as the waiting share and brings the app forward.
  */
 class ShareActivity : ComponentActivity() {
 
@@ -54,8 +55,7 @@ class ShareActivity : ComponentActivity() {
             shares.offer(content)
             startActivity(
                 Intent(this@ShareActivity, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    .putExtra(MainActivity.EXTRA_SHARED, true),
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             )
             finish()
         }
@@ -103,4 +103,22 @@ class ShareActivity : ComponentActivity() {
         }
         return uris.map { (it as? Uri)?.toString() }
     }
+}
+
+/** Largest shared image kept, as bytes. */
+private const val MAX_SHARED_IMAGE_BYTES = 10 * 1024 * 1024
+
+/** Copies a shared image into a `data:` URI; null when it cannot be read or is too large. */
+private fun readSharedImage(resolver: ContentResolver, uri: Uri): PromptAttachment? = try {
+    val mime = resolver.getType(uri) ?: return null
+    if (!mime.startsWith("image/")) return null
+    val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+    if (bytes.size > MAX_SHARED_IMAGE_BYTES) return null
+    PromptAttachment(
+        uri = "data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP),
+        name = "shared-image",
+        mime = mime,
+    )
+} catch (_: Exception) {
+    null
 }

@@ -1,8 +1,8 @@
-package io.github.beppe2880.opencodemobile.core.data.lock
+package code.xyrus.ytpluckerrebuild.core.data.lock
 
-import io.github.beppe2880.opencodemobile.core.domain.AppLock
-import io.github.beppe2880.opencodemobile.core.domain.AppSettings
-import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import code.xyrus.ytpluckerrebuild.core.domain.AppLock
+import code.xyrus.ytpluckerrebuild.core.domain.AppSettings
+import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException

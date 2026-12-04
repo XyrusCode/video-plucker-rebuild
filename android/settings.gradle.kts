@@ -25,18 +25,9 @@ dependencyResolutionManagement {
 rootProject.name = "VideoPluckerRebuild"
 
 include(":app")
-include(":benchmark")
 include(":core:ui")
 include(":core:mvi")
 include(":core:domain")
-include(":core:api")
-include(":core:network")
 include(":core:data")
 include(":core:testing")
-include(":feature:connect")
-include(":feature:sessions")
-include(":feature:chat")
 include(":feature:settings")
-include(":shared")
-include(":feature:terminal")
-include(":feature:files")

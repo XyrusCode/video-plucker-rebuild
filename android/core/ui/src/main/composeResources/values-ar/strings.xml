@@ -72,7 +72,7 @@
     <string name="oc_part_update">إشعار التحديث</string>
     <string name="oc_part_share">قائمة المشاركة</string>
     <string name="oc_part_customize">تخصيص</string>
-    <string name="oc_shared_title">تمت مشاركته مع OpenCode</string>
+    <string name="oc_shared_title">تمت مشاركته مع Video Plucker</string>
     <plurals name="oc_shared_images">
         <item quantity="zero">%1$d صورة</item>
         <item quantity="one">%1$d صورة</item>
@@ -89,7 +89,7 @@
         <item quantity="many">تعذّرت إضافة %1$d عنصرًا</item>
         <item quantity="other">تعذّرت إضافة %1$d عنصرًا</item>
     </plurals>
-    <string name="oc_share_nothing">لا يوجد ما يمكن مشاركته: يقبل OpenCode النصوص والروابط والصور</string>
+    <string name="oc_share_nothing">لا يوجد ما يمكن مشاركته: يقبل Video Plucker النصوص والروابط والصور</string>
     <string name="oc_shared_truncated">كان النص طويلًا جدًا فاختُصر</string>
     <string name="oc_models_done">تم</string>
 </resources>

@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.core.data.lock
+package code.xyrus.ytpluckerrebuild.core.data.lock
 
 import android.content.BroadcastReceiver
 import android.content.Context

@@ -1,9 +1,9 @@
-package io.github.beppe2880.opencodemobile.core.data.share
+package code.xyrus.ytpluckerrebuild.core.data.share
 
-import io.github.beppe2880.opencodemobile.core.domain.PendingShare
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
-import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
-import io.github.beppe2880.opencodemobile.core.domain.SharedContent
+import code.xyrus.ytpluckerrebuild.core.domain.PendingShare
+import code.xyrus.ytpluckerrebuild.core.domain.PromptAttachment
+import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
+import code.xyrus.ytpluckerrebuild.core.domain.SharedContent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
