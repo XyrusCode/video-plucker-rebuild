@@ -9,7 +9,7 @@ name: PR Standards
 # "Allow pull_request_target for PR Standards" allows it for this workflow only.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
@@ -21,8 +21,7 @@ jobs:
   check:
     name: Check PR standards
     runs-on: ubuntu-latest
-    # pull_request_target runs with write permissions: never check out PR code here.
-    if: ${{ !github.event.repository.fork }}
+      if: ${{ !github.event.repository.fork }}
     timeout-minutes: 2
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

@@ -1,10 +1,11 @@
 package code.xyrus.ytpluckerrebuild.core.data.update
 
-import com.russhwolf.settings.Settings
 import code.xyrus.ytpluckerrebuild.core.domain.AppRelease
 import code.xyrus.ytpluckerrebuild.core.domain.AppUpdate
 import code.xyrus.ytpluckerrebuild.core.domain.AppVersion
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
+import com.russhwolf.settings.Settings
+import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -12,7 +13,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 
 /**
  * Checks [fetchReleases] (the GitHub API, one request for the recent releases) at most once

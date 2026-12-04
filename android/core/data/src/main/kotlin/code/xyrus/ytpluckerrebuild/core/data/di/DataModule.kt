@@ -1,8 +1,6 @@
 package code.xyrus.ytpluckerrebuild.core.data.di
 
 import android.content.Context
-import com.russhwolf.settings.Settings
-import com.russhwolf.settings.SharedPreferencesSettings
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
 import code.xyrus.ytpluckerrebuild.core.data.events.ProcessLifecycleVisibility
 import code.xyrus.ytpluckerrebuild.core.data.lock.AndroidLockNetworks
@@ -25,13 +23,15 @@ import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WifiNetworks
+import com.russhwolf.settings.Settings
+import com.russhwolf.settings.SharedPreferencesSettings
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
-import java.io.File
 
 /** Qualifier of the process-wide [CoroutineScope] that owns shared work. */
 val AppScope = named("AppScope")

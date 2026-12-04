@@ -1,6 +1,5 @@
 package code.xyrus.ytpluckerrebuild.core.data.settings
 
-import com.russhwolf.settings.Settings
 import code.xyrus.ytpluckerrebuild.core.domain.APP_LOCK_MAX_MINUTES
 import code.xyrus.ytpluckerrebuild.core.domain.AppSettings
 import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
@@ -8,6 +7,7 @@ import code.xyrus.ytpluckerrebuild.core.domain.SettingsStyle
 import code.xyrus.ytpluckerrebuild.core.domain.ShareOpens
 import code.xyrus.ytpluckerrebuild.core.domain.ThemeMode
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateNoticeStyle
+import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

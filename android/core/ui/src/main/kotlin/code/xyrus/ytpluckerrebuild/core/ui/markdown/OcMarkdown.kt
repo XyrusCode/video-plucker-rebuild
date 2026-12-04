@@ -15,6 +15,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcColors
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMarkdownPalette
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMonoTypography
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import com.mikepenz.markdown.compose.LocalMarkdownTypography
 import com.mikepenz.markdown.compose.components.CurrentComponentsBridge
 import com.mikepenz.markdown.compose.components.markdownComponents
@@ -32,10 +36,6 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcColors
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMarkdownPalette
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMonoTypography
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import org.intellij.markdown.MarkdownElementTypes
 
 /**

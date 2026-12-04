@@ -6,13 +6,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSyntaxColors
 import dev.snipme.highlights.Highlights
 import dev.snipme.highlights.model.BoldHighlight
 import dev.snipme.highlights.model.ColorHighlight
 import dev.snipme.highlights.model.SyntaxLanguage
 import dev.snipme.highlights.model.SyntaxTheme
 import dev.snipme.highlights.model.SyntaxThemes
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSyntaxColors
 
 /**
  * [code] with syntax colors for the language of [fileName], in the theme of the chat's code

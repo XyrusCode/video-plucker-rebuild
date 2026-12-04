@@ -5,11 +5,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
-import dev.snipme.highlights.model.SyntaxThemes
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcDarkColors
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcLightColors
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcMonoTypography
 import code.xyrus.ytpluckerrebuild.core.ui.theme.ocColors
+import dev.snipme.highlights.model.SyntaxThemes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
