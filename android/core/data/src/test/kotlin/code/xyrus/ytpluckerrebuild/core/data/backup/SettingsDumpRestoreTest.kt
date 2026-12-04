@@ -2,6 +2,9 @@ package code.xyrus.ytpluckerrebuild.core.data.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import code.xyrus.ytpluckerrebuild.core.data.download.DownloadLedger
+import code.xyrus.ytpluckerrebuild.core.data.download.LedgerCodec
+import code.xyrus.ytpluckerrebuild.core.data.download.LedgerEntry
 import code.xyrus.ytpluckerrebuild.core.data.download.QueueStore
 import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import org.json.JSONArray
