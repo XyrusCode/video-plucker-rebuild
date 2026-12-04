@@ -23,7 +23,7 @@ import java.io.File
  *   "dumpVersion": 1,
  *   "appVersion": "6.4.2",
  *   "exportedAt": <epoch ms>,
- *   "prefs": { prefKey: value, ... },          // whitelisted keys only
+ *   "prefs": { prefKey: value, ... }, // whitelisted keys only
  *   "cookieFiles": { "youtube.txt": "...", ... },
  *   "queue": [ QueuedItem... ]
  * }
