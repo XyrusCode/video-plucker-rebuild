@@ -102,7 +102,5 @@ class UpdateCheckerTest {
             "published_at":"2026-12-04T00:00:00Z","assets":[$assetsJson]}"""
     }
 
-    private fun asset(name: String, url: String): String {
-        return """{"name":"$name","browser_download_url":"$url"}"""
-    }
+    private fun asset(name: String, url: String): String = """{"name":"$name","browser_download_url":"$url"}"""
 }
