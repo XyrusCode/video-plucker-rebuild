@@ -34,7 +34,7 @@ internal object YoutubeDLUpdater {
         val downloadUrl = getDownloadUrl(json)
         val file = download(appContext, downloadUrl)
         val ytdlpDir = getYoutubeDLDir(
-            appContext,
+            appContext
         )
         val binary = File(ytdlpDir, dlpBinaryName)
         try {
