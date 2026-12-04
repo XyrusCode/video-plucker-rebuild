@@ -53,6 +53,9 @@ dependencies {
     testImplementation(libs.multiplatform.settings.test)
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit)
+    // Plain-JSON tests hit the android.jar stub where every method throws; the real org.json
+    // artifact overrides it (same pattern the old app used).
+    testImplementation(libs.json)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
