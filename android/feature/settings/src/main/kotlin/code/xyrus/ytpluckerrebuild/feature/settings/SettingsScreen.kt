@@ -1,8 +1,10 @@
 package code.xyrus.ytpluckerrebuild.feature.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -35,6 +39,8 @@ import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.Res
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_about
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_anime_beta
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_anime_beta_desc
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_app_lock
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_app_lock_after
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_app_lock_on_leave
@@ -43,10 +49,25 @@ import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_app_lock_
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_app_lock_subtitle
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_appearance
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_back
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_backup
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_backup_subtitle
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_beta
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_beta_subtitle
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_bookmarks_beta
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_bookmarks_beta_desc
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_browser_beta
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_browser_beta_desc
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_browser_beta_forced
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_check_failed
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_check_updates
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_checking
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_export_dump
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_immediately
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_import_cancel
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_import_confirm
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_import_confirm_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_import_confirm_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_import_dump
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_minutes
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notification_permission
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notification_permission_grant
@@ -54,6 +75,7 @@ import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notificat
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notification_permission_subtitle
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notifications
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_notifications_subtitle
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_release_notes
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_reset
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_reset_subtitle
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_security
@@ -63,6 +85,8 @@ import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_share_ope
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_share_opens_choose
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_share_opens_new
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_sharing
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_terms
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_terms_subtitle
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_theme
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_theme_dark
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_theme_light
@@ -70,10 +94,16 @@ import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_theme_sys
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_title
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_up_to_date
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_update_available
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_update_download
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_update_download_failed
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_update_download_started
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_update_downloading
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_updates
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_updates_current
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_version
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_walkthrough
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_walkthrough_subtitle
 import org.jetbrains.compose.resources.stringResource
-
 @Composable
 fun SettingsScreen(
     state: SettingsState,
@@ -81,8 +111,25 @@ fun SettingsScreen(
     onBack: () -> Unit,
     notificationPermission: NotificationPermissionState,
     snackbarHostState: SnackbarHostState,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (state.showTerms) {
+        TermsScreen(
+            onAccept = { onEvent(SettingsEvent.HideTerms) },
+            reviewMode = true,
+        )
+        return
+    }
+    if (state.showWalkthrough) {
+        WalkthroughScreen(
+            onFinish = { onEvent(SettingsEvent.HideWalkthrough) },
+            reviewMode = true,
+        )
+        return
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = OcTheme.colors.bgBase,
@@ -111,8 +158,28 @@ fun SettingsScreen(
             item { NotificationsSection(state, onEvent, notificationPermission) }
             item { SecuritySection(state, onEvent) }
             item { UpdatesSection(state, onEvent) }
+            item { BackupSection(state, onExport, onImport) }
+            item { BetaSection(state, onEvent) }
             item { AboutSection(state, onEvent) }
         }
+    }
+
+    if (state.pendingImportJson != null) {
+        AlertDialog(
+            onDismissRequest = { onEvent(SettingsEvent.DismissImport) },
+            title = { Text(stringResource(Res.string.settings_import_confirm_title)) },
+            text = { Text(stringResource(Res.string.settings_import_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = { onEvent(SettingsEvent.ConfirmImport) }) {
+                    Text(stringResource(Res.string.settings_import_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onEvent(SettingsEvent.DismissImport) }) {
+                    Text(stringResource(Res.string.settings_import_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -272,6 +339,11 @@ private fun MinutesRow(title: String, minutes: Int, onSelect: (Int) -> Unit) {
 private fun UpdatesSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
     Section(stringResource(Res.string.settings_updates)) {
         OcListRow(
+            title = stringResource(Res.string.settings_updates_current),
+            subtitle = state.appInfo.versionName,
+        )
+        OcDivider()
+        OcListRow(
             title = stringResource(Res.string.settings_check_updates),
             subtitle = updateStatusText(state.updateCheck),
             trailing = {
@@ -283,6 +355,38 @@ private fun UpdatesSection(state: SettingsState, onEvent: (SettingsEvent) -> Uni
                 )
             },
         )
+        if (state.updateCheck is UpdateCheckState.Available) {
+            OcDivider()
+            val notes = state.updateCheck.update.latest.notes
+            if (notes.isNotBlank()) {
+                Column(modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)) {
+                    Text(
+                        stringResource(Res.string.settings_release_notes),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = OcTheme.colors.textMuted,
+                    )
+                    Text(
+                        notes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OcTheme.colors.textBase,
+                        modifier = Modifier.padding(top = OcSpacing.xs),
+                    )
+                }
+                OcDivider()
+            }
+            OcListRow(
+                title = stringResource(Res.string.settings_update_download),
+                subtitle = downloadStatusText(state.downloadState),
+                trailing = {
+                    OcButton(
+                        text = stringResource(Res.string.settings_update_download),
+                        onClick = { onEvent(SettingsEvent.DownloadUpdate) },
+                        compact = true,
+                        loading = state.downloadState is UpdateDownloadState.Starting,
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -296,11 +400,108 @@ private fun updateStatusText(check: UpdateCheckState): String? = when (check) {
 }
 
 @Composable
+private fun downloadStatusText(state: UpdateDownloadState): String? = when (state) {
+    UpdateDownloadState.Idle -> null
+    UpdateDownloadState.Starting -> stringResource(Res.string.settings_update_downloading)
+    is UpdateDownloadState.Started -> stringResource(Res.string.settings_update_download_started, state.fileName)
+    is UpdateDownloadState.Failed -> state.message ?: stringResource(Res.string.settings_update_download_failed)
+}
+
+@Composable
+private fun BackupSection(state: SettingsState, onExport: () -> Unit, onImport: () -> Unit) {
+    Section(stringResource(Res.string.settings_backup)) {
+        OcListRow(
+            title = stringResource(Res.string.settings_backup),
+            subtitle = stringResource(Res.string.settings_backup_subtitle),
+        )
+        OcDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        ) {
+            OcButton(
+                text = stringResource(Res.string.settings_export_dump),
+                onClick = onExport,
+                compact = true,
+                modifier = Modifier.weight(1f),
+            )
+            OcButton(
+                text = stringResource(Res.string.settings_import_dump),
+                onClick = onImport,
+                compact = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    val flags = state.betaFlags
+    val showBrowser = flags.browserForceEnabled || flags.browserOptInAllowed
+    val showAnime = flags.animeOptInAllowed
+    val showBookmarks = true
+    if (!showBrowser && !showAnime && !showBookmarks) return
+
+    Section(stringResource(Res.string.settings_beta)) {
+        OcListRow(
+            title = stringResource(Res.string.settings_beta),
+            subtitle = stringResource(Res.string.settings_beta_subtitle),
+        )
+        if (showBrowser) {
+            OcDivider()
+            val adminForced = !flags.browserOptInAllowed
+            OcSwitchRow(
+                title = stringResource(Res.string.settings_browser_beta),
+                subtitle = if (adminForced) {
+                    stringResource(Res.string.settings_browser_beta_forced)
+                } else {
+                    stringResource(Res.string.settings_browser_beta_desc)
+                },
+                checked = flags.browserOptIn || adminForced,
+                onCheckedChange = { onEvent(SettingsEvent.SetBrowserOptIn(it)) },
+                enabled = !adminForced,
+            )
+        }
+        if (showAnime) {
+            OcDivider()
+            OcSwitchRow(
+                title = stringResource(Res.string.settings_anime_beta),
+                subtitle = stringResource(Res.string.settings_anime_beta_desc),
+                checked = flags.animeOptIn,
+                onCheckedChange = { onEvent(SettingsEvent.SetAnimeOptIn(it)) },
+            )
+        }
+        if (showBookmarks) {
+            OcDivider()
+            OcSwitchRow(
+                title = stringResource(Res.string.settings_bookmarks_beta),
+                subtitle = stringResource(Res.string.settings_bookmarks_beta_desc),
+                checked = flags.bookmarksOptIn,
+                onCheckedChange = { onEvent(SettingsEvent.SetBookmarksOptIn(it)) },
+            )
+        }
+    }
+}
+
+@Composable
 private fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
     Section(stringResource(Res.string.settings_about)) {
         OcListRow(
             title = stringResource(Res.string.settings_version),
             subtitle = state.appInfo.versionName,
+        )
+        OcDivider()
+        OcListRow(
+            title = stringResource(Res.string.settings_terms),
+            subtitle = stringResource(Res.string.settings_terms_subtitle),
+            onClick = { onEvent(SettingsEvent.ShowTerms) },
+        )
+        OcDivider()
+        OcListRow(
+            title = stringResource(Res.string.settings_walkthrough),
+            subtitle = stringResource(Res.string.settings_walkthrough_subtitle),
+            onClick = { onEvent(SettingsEvent.ShowWalkthrough) },
         )
         OcDivider()
         OcListRow(

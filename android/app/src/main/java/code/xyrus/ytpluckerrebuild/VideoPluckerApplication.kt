@@ -3,6 +3,7 @@ package code.xyrus.ytpluckerrebuild
 import android.app.Application
 import android.util.Log
 import code.xyrus.ytpluckerrebuild.core.data.service.DownloadNotifications
+import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.engine.EngineFetcher
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
@@ -17,7 +18,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
-
 class VideoPluckerApplication : Application(), KoinComponent {
 
     /**
@@ -38,6 +38,7 @@ class VideoPluckerApplication : Application(), KoinComponent {
 
     private val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val engineFetcher: EngineFetcher by inject()
+    private val updateRepository: UpdateRepository by inject()
 
     /** Re-run engine prep after a failure (partial files are re-copied by size check). */
     fun retryEngine() = launchEnginePrep()
@@ -50,6 +51,10 @@ class VideoPluckerApplication : Application(), KoinComponent {
         }
         DownloadNotifications.createChannel(this)
         launchEnginePrep()
+        engineScope.launch {
+            runCatching { updateRepository.availableUpdate(BuildConfig.VERSION_NAME) }
+                .onFailure { Log.w(TAG, "Update check skipped", it) }
+        }
     }
 
     /**

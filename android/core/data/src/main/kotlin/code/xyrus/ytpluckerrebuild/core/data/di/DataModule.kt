@@ -3,6 +3,7 @@ package code.xyrus.ytpluckerrebuild.core.data.di
 import android.content.Context
 import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeRepository
 import code.xyrus.ytpluckerrebuild.core.data.anime.DefaultAnimeRepository
+import code.xyrus.ytpluckerrebuild.core.data.backup.AppBackupServiceImpl
 import code.xyrus.ytpluckerrebuild.core.data.bookmarks.BookmarksRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.download.DownloadRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
@@ -15,6 +16,7 @@ import code.xyrus.ytpluckerrebuild.core.data.lock.ScreenState
 import code.xyrus.ytpluckerrebuild.core.data.lock.VisibilityAppLock
 import code.xyrus.ytpluckerrebuild.core.data.network.NetworkMonitor
 import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
+import code.xyrus.ytpluckerrebuild.core.data.prefs.BetaFlagsRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.prefs.FeatureFlags
 import code.xyrus.ytpluckerrebuild.core.data.settings.PreferencesSettingsRepository
 import code.xyrus.ytpluckerrebuild.core.data.share.FileShareStore
@@ -23,11 +25,15 @@ import code.xyrus.ytpluckerrebuild.core.data.share.StoredShareRepository
 import code.xyrus.ytpluckerrebuild.core.data.star.PreferencesGitHubStarRepository
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubUpdateRepository
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubWhatsNewRepository
+import code.xyrus.ytpluckerrebuild.core.data.update.UpdateChecker
+import code.xyrus.ytpluckerrebuild.core.domain.AppBackupService
 import code.xyrus.ytpluckerrebuild.core.domain.AppLock
+import code.xyrus.ytpluckerrebuild.core.domain.BetaFlagsRepository
 import code.xyrus.ytpluckerrebuild.core.domain.DownloadRepository
 import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarRepository
 import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
 import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
+import code.xyrus.ytpluckerrebuild.core.domain.UpdateDownloader
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WifiNetworks
@@ -71,9 +77,11 @@ val dataModule = module {
     single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore)) }
     single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
 
-    // GitHub is not reachable yet: the check reports the installed version as current.
+    single { UpdateChecker(androidContext()) }
+    single<UpdateDownloader> { get<UpdateChecker>() }
     single<UpdateRepository> {
-        GitHubUpdateRepository(fetchReleases = { emptyList() }, prefs = get(SettingsStore))
+        val checker = get<UpdateChecker>()
+        GitHubUpdateRepository(fetchReleases = { checker.fetchReleases() }, prefs = get(SettingsStore))
     }
     single<WhatsNewRepository> {
         GitHubWhatsNewRepository(fetchReleases = { emptyList() }, prefs = get(SettingsStore))
@@ -86,6 +94,8 @@ val dataModule = module {
     single<DownloadRepository> { DownloadRepositoryImpl(get()) }
     single { AppPreferences(androidContext()) }
     single { FeatureFlags() }
+    single<BetaFlagsRepository> { BetaFlagsRepositoryImpl(get(), get(), get(AppScope)) }
+    single<AppBackupService> { AppBackupServiceImpl(androidContext()) }
     single<BookmarksRepository> { BookmarksRepositoryImpl(get()) }
     single { NetworkMonitor(androidContext()) }
     single<AnimeRepository> { DefaultAnimeRepository() }

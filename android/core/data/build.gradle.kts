@@ -46,6 +46,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.lifecycle.process)
+    // FileProvider + NotificationCompat for the update-install flow (UpdateChecker/UpdateDownloadReceiver).
+    implementation(libs.androidx.core.ktx)
 
     ksp(libs.androidx.room.compiler)
 
