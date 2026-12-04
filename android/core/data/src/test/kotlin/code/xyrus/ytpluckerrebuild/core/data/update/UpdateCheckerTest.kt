@@ -97,7 +97,9 @@ class UpdateCheckerTest {
 
     private fun releaseJson(tag: String, body: String, assets: List<String>): String {
         val assetsJson = assets.joinToString(",")
-        return """{"tag_name":"$tag","body":"$body","html_url":"https://github.com/XyrusCode/video-plucker-rebuild/releases/tag/$tag","published_at":"2026-12-04T00:00:00Z","assets":[$assetsJson]}"""
+        return """{"tag_name":"$tag","body":"$body",
+            "html_url":"https://github.com/XyrusCode/video-plucker-rebuild/releases/tag/$tag",
+            "published_at":"2026-12-04T00:00:00Z","assets":[$assetsJson]}"""
     }
 
     private fun asset(name: String, url: String): String {

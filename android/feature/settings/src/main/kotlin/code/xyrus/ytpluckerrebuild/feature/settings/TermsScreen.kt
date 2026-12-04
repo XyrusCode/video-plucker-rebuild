@@ -71,7 +71,9 @@ fun TermsScreen(
                             )
                             TermSection(
                                 title = "2. Description of Service",
-                                body = "Video Plucker is a media download tool that allows users to download videos, images, and audio from websites that make such content publicly available. The App uses open-source tools (yt-dlp and ffmpeg) to facilitate downloads.",
+                                body = "Video Plucker is a media download tool that allows users to download videos, images, and " +
+                                    "audio from websites that make such content publicly available. The App uses open-source " +
+                                    "tools (yt-dlp and ffmpeg) to facilitate downloads.",
                             )
                             TermSection(
                                 title = "3. User Responsibilities",
