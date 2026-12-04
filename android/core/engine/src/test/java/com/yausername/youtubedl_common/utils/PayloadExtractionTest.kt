@@ -173,7 +173,7 @@ class PayloadExtractionTest {
     /** The repo root, found by walking up from wherever the JVM started. */
     private val repoRoot: File by lazy {
         generateSequence(File("").absoluteFile) { it.parentFile }
-            .firstOrNull { File(it, "youtubedl-android/src/main/jniLibs").isDirectory }
+            .firstOrNull { File(it, "android/core/engine/src/main/jniLibs").isDirectory }
             ?: error(
                 "could not locate the repo root from " + File("").absolutePath,
             )
