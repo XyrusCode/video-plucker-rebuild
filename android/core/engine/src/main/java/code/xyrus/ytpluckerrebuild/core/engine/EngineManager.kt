@@ -66,6 +66,7 @@ class EngineManager {
         cookiesPath: String? = null,
         archivePath: String? = null,
         namePrefix: String = "",
+        tiktokWebFallback: Boolean = false,
         onProgress: (Float, Long, String) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val request = YoutubeDLRequest(url).apply {
@@ -117,12 +118,15 @@ class EngineManager {
             // extractor try the API path first, which needs no impersonation.
             // For photo/slideshow posts, declare media_type so the extractor selects the
             // image pipeline rather than falling back to the generic extractor.
+            // web_fallback is an opt-in toggle (Settings/Cookies) for regions where the
+            // mobile API path is blocked.
             if (url.contains("tiktok.com", ignoreCase = true)) {
                 addOption("--extractor-retries", "5")
+                val fallback = if (tiktokWebFallback) ";web_fallback=true" else ""
                 if (isTikTokPhotoUrl(url)) {
-                    addOption("--extractor-args", "tiktok:app_info=musical_ly;media_type=image")
+                    addOption("--extractor-args", "tiktok:app_info=musical_ly;media_type=image$fallback")
                 } else {
-                    addOption("--extractor-args", "tiktok:app_info=musical_ly")
+                    addOption("--extractor-args", "tiktok:app_info=musical_ly$fallback")
                 }
             }
             applyFormat(quality)

@@ -2,6 +2,7 @@ package code.xyrus.ytpluckerrebuild
 
 import android.app.Application
 import code.xyrus.ytpluckerrebuild.core.data.di.dataModule
+import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesViewModel
 import code.xyrus.ytpluckerrebuild.feature.pluck.PluckViewModel
 import code.xyrus.ytpluckerrebuild.feature.settings.AppInfo
 import code.xyrus.ytpluckerrebuild.feature.settings.SettingsViewModel
@@ -17,4 +18,5 @@ val appModule = module {
 
     viewModelOf(::SettingsViewModel)
     viewModel { PluckViewModel(androidApplication(), get(), get(), get()) }
+    viewModel { CookiesViewModel(androidApplication(), get()) }
 }

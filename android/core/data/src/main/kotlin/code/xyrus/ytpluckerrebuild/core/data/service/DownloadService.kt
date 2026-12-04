@@ -453,6 +453,7 @@ class DownloadService : Service(), KoinComponent {
                     cookiesPath = cookiesPath,
                     archivePath = archivePath,
                     namePrefix = namePrefix,
+                    tiktokWebFallback = prefs.tiktokWebFallback.value,
                     onProgress = onProgress,
                 )
                 persist(p, JobStatus.RUNNING, last.percent)
