@@ -15,11 +15,14 @@ data class HistoryItem(
 data class HistoryState(
     val items: List<HistoryItem> = emptyList(),
     val loading: Boolean = true,
+    val showClearConfirm: Boolean = false,
 )
 
 sealed interface HistoryEvent {
     data object Refresh : HistoryEvent
     data class Remove(val id: String) : HistoryEvent
+    data object RequestClear : HistoryEvent
+    data object DismissClear : HistoryEvent
     data object Clear : HistoryEvent
     data class PluckAgain(val item: HistoryItem) : HistoryEvent
     data class OpenSourceUrl(val url: String) : HistoryEvent

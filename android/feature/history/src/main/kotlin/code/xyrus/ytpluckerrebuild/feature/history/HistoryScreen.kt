@@ -32,10 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +56,6 @@ fun HistoryScreen(
 ) {
     val c = OcTheme.colors
     val context = LocalContext.current
-    var showClearConfirm by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -100,7 +95,7 @@ fun HistoryScreen(
                 OcIconButton(
                     icon = Icons.Outlined.Delete,
                     contentDescription = "Clear history",
-                    onClick = { showClearConfirm = true },
+                    onClick = { onEvent(HistoryEvent.RequestClear) },
                     tint = c.iconMuted,
                 )
             }
@@ -158,6 +153,24 @@ fun HistoryScreen(
                 )
             }
         }
+    }
+
+    if (state.showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { onEvent(HistoryEvent.DismissClear) },
+            title = { Text("Clear history?") },
+            text = { Text("This removes the download log from this device.") },
+            confirmButton = {
+                TextButton(onClick = { onEvent(HistoryEvent.Clear) }) {
+                    Text("Clear")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onEvent(HistoryEvent.DismissClear) }) {
+                    Text("Cancel")
+                }
+            },
+        )
     }
 }
 
@@ -225,7 +238,7 @@ private fun HistoryRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.textBase,
                 )
-                val detail = listOfNotNull(
+                val detail = listOfNotNull<String>(
                     entry.platform.takeIf { it.isNotBlank() },
                     if (item.isCompleted) "Completed" else "Failed",
                     if (!item.isCompleted) entry.failureKind?.takeIf { it.isNotBlank() } else null,
@@ -280,27 +293,18 @@ private fun HistoryRow(
             )
         }
     }
+}
 
-    if (showClearConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirm = false },
-            title = { Text("Clear history?") },
-            text = { Text("This removes the download log from this device.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showClearConfirm = false
-                        onEvent(HistoryEvent.Clear)
-                    },
-                ) {
-                    Text("Clear")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) {
-                    Text("Cancel")
-                }
-            },
-        )
-    }
+private fun formatSize(bytes: Long?): String? {
+    if (bytes == null || bytes <= 0) return null
+    val mb = bytes / (1024.0 * 1024.0)
+    return if (mb >= 1024) String.format(Locale.US, "%.2f GB", mb / 1024)
+    else String.format(Locale.US, "%.1f MB", mb)
+}
+
+private fun formatDate(epochMs: Long): String? {
+    if (epochMs <= 0) return null
+    return runCatching {
+        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(epochMs))
+    }.getOrNull()
 }

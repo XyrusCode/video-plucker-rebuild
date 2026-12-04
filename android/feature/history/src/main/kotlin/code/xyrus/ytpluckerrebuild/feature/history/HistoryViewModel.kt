@@ -23,6 +23,8 @@ class HistoryViewModel(
         when (event) {
             HistoryEvent.Refresh -> refresh()
             is HistoryEvent.Remove -> remove(event.id)
+            HistoryEvent.RequestClear -> updateState { it.copy(showClearConfirm = true) }
+            HistoryEvent.DismissClear -> updateState { it.copy(showClearConfirm = false) }
             HistoryEvent.Clear -> clear()
             is HistoryEvent.PluckAgain -> pluckAgain(event.item)
             is HistoryEvent.OpenSourceUrl -> sendEffect(HistoryEffect.OpenUrl(event.url))
@@ -57,7 +59,7 @@ class HistoryViewModel(
     private fun clear() {
         viewModelScope.launch {
             withContext(ioDispatcher) { DownloadHistory.clear(app) }
-            updateState { it.copy(items = emptyList()) }
+            updateState { it.copy(items = emptyList(), showClearConfirm = false) }
         }
     }
 

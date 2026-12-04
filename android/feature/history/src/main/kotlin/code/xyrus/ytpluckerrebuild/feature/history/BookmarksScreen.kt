@@ -97,13 +97,13 @@ fun BookmarksScreen(
                     icon = Icons.Outlined.Download,
                     contentDescription = "Pluck all visible",
                     onClick = { onEvent(BookmarksEvent.PluckAllVisible) },
-                    tint = if (state.loading || state.items.isEmpty()) c.iconMuted else c.iconAccent,
+                    tint = if (state.loading || state.items.isEmpty()) c.iconMuted else c.textAccent,
                 )
                 OcIconButton(
                     icon = Icons.Outlined.Refresh,
                     contentDescription = "Refresh",
                     onClick = { onEvent(BookmarksEvent.Refresh) },
-                    tint = if (state.loading) c.iconMuted else c.iconAccent,
+                    tint = if (state.loading) c.iconMuted else c.textAccent,
                 )
             }
 
@@ -183,7 +183,7 @@ fun BookmarksScreen(
             when {
                 state.loading && state.items.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = c.iconAccent)
+                        CircularProgressIndicator(color = c.bgAccent)
                     }
                 }
                 state.noCredentials -> {
@@ -262,7 +262,7 @@ private fun BookmarkRow(
                     Text(
                         text = item.site.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = c.iconAccent,
+                        color = c.textAccent,
                     )
                 }
                 Text(
@@ -308,7 +308,7 @@ private fun BookmarkRow(
                 icon = Icons.Outlined.Download,
                 contentDescription = "Pluck",
                 onClick = onPluck,
-                tint = c.iconAccent,
+                tint = c.textAccent,
             )
         }
     }
