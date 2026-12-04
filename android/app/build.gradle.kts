@@ -100,6 +100,35 @@ android {
         buildConfig = true
         resValues = true
     }
+
+    // Split by ABI so a device installs only its native slice. youtubedl-android
+    // bundles a Python runtime + yt-dlp + ffmpeg per ABI, so a universal APK is large.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true // also emit a universal APK for convenience
+        }
+    }
+
+    // Only the loader stubs (~1.4 MB total: libpython/ffmpeg/qjs/fprobe) ship as native
+    // libs. They are exec'd ELF binaries that must land in nativeLibraryDir (SELinux
+    // blocks exec from app data), so extractNativeLibs=true is required.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    // Keep native libs uncompressed in the APK — with extractNativeLibs=true AGP
+    // would otherwise deflate them. STORED also lets the linker map them directly.
+    androidResources {
+        noCompress.add("so")
+    }
 }
 
 dependencies {
@@ -107,6 +136,7 @@ dependencies {
     implementation(project(":core:mvi"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
+    implementation(project(":core:engine"))
     implementation(project(":feature:settings"))
 
     implementation(platform(libs.androidx.compose.bom))
