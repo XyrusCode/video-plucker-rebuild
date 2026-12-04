@@ -105,7 +105,7 @@ class LuciferDonghuaClient : AnimeExtractor {
         // Try servers best-first, find iframe in #pembed
         var iframe: String? = null
         for ((rank, value) in servers) {
-            if (hostRank(rank) == u8MAX) continue
+            if (hostRank(rank) == U8_MAX) continue
             try {
                 val pageHtml = get(value)
                 val src = pembedIframe(pageHtml)
@@ -158,14 +158,14 @@ class LuciferDonghuaClient : AnimeExtractor {
         private const val BASE = "https://luciferdonghua.in"
         private const val REFERER = "$BASE/"
         private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0"
-        private const val u8MAX = 255
+        private const val U8_MAX = 255
 
         private fun hostRank(label: String): Int = when {
             label.contains("RUMBLE") -> 0
             label.contains("OK.RU") || label.contains("OKRU") -> 1
             label.contains("DAILYMOTION") -> 2
             label.contains("VID HIDE") || label.contains("VIDHIDE") -> 3
-            label.contains("STREAM SB") || label.contains("STREAMSB") -> u8MAX
+            label.contains("STREAM SB") || label.contains("STREAMSB") -> U8_MAX
             else -> 4
         }
 
