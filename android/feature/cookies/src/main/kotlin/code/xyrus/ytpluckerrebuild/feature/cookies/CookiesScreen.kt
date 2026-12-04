@@ -124,7 +124,8 @@ fun CookiesScreen(
         if (!state.browserOptIn) {
             OcCard(modifier = Modifier.fillMaxWidth(), borderColor = c.warning.border) {
                 Text(
-                    text = "Browser is disabled — WebView logins are unavailable. Enable the browser in Settings to log in, or use Import with a cookies.txt file.",
+                    text = "Browser is disabled — WebView logins are unavailable. " +
+                        "Enable the browser in Settings to log in, or use Import with a cookies.txt file.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.warning.fg,
                     modifier = Modifier.padding(OcSpacing.lg),
