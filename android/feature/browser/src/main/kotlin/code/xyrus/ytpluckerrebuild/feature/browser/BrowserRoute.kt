@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import code.xyrus.ytpluckerrebuild.core.mvi.CollectEffect
 import org.koin.androidx.compose.koinViewModel
 
-internal class BrowserWebViewHandle {
+class BrowserWebViewHandle {
     val webViewState = mutableStateOf<WebView?>(null)
     val webView: WebView? get() = webViewState.value
     var pendingUrl: String? = null
