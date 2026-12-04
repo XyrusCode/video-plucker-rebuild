@@ -30,13 +30,15 @@ import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.core.ui.theme.isDark
 import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesRoute
+import code.xyrus.ytpluckerrebuild.feature.history.BookmarksRoute
+import code.xyrus.ytpluckerrebuild.feature.history.HistoryRoute
 import code.xyrus.ytpluckerrebuild.feature.pluck.PluckRoute
 import code.xyrus.ytpluckerrebuild.feature.settings.SettingsRoute
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /** The destinations of the minimal shell. */
-private enum class Route { Home, Settings, Cookies }
+private enum class Route { Home, Settings, Cookies, History, Bookmarks }
 
 /**
  * Root of the app: applies the theme, gates the content behind the app lock and switches between
@@ -52,13 +54,32 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
     OcTheme(darkTheme = settings.theme.isDark()) {
         Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase)) {
             var route by rememberSaveable { mutableStateOf(Route.Home) }
+            var prefillUrl by rememberSaveable { mutableStateOf<String?>(null) }
+            var prefillQualityId by rememberSaveable { mutableStateOf<String?>(null) }
             when (route) {
                 Route.Home -> PluckRoute(
                     onOpenSettings = { route = Route.Settings },
                     onOpenCookies = { route = Route.Cookies },
+                    onOpenHistory = { route = Route.History },
+                    onOpenBookmarks = { route = Route.Bookmarks },
+                    prefillUrl = prefillUrl,
+                    prefillQualityId = prefillQualityId,
+                    onPrefillConsumed = {
+                        prefillUrl = null
+                        prefillQualityId = null
+                    },
                 )
                 Route.Settings -> SettingsRoute(onBack = { route = Route.Home })
                 Route.Cookies -> CookiesRoute(onBack = { route = Route.Home })
+                Route.History -> HistoryRoute(
+                    onBack = { route = Route.Home },
+                    onPrefillPluck = { url, qualityId ->
+                        prefillUrl = url
+                        prefillQualityId = qualityId
+                        route = Route.Home
+                    },
+                )
+                Route.Bookmarks -> BookmarksRoute(onBack = { route = Route.Home })
             }
             if (locked) LockOverlay(appLock)
         }

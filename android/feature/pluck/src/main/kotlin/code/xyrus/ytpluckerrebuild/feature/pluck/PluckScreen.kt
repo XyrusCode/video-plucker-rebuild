@@ -17,9 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -66,6 +68,8 @@ fun PluckScreen(
     snackbarHostState: SnackbarHostState,
     onOpenSettings: () -> Unit,
     onOpenCookies: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -99,6 +103,18 @@ fun PluckScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+                OcIconButton(
+                    icon = Icons.Outlined.History,
+                    contentDescription = "History",
+                    onClick = onOpenHistory,
+                    tint = c.iconMuted,
+                )
+                OcIconButton(
+                    icon = Icons.Outlined.BookmarkBorder,
+                    contentDescription = "Bookmarks",
+                    onClick = onOpenBookmarks,
+                    tint = c.iconMuted,
+                )
                 OcIconButton(
                     icon = Icons.Outlined.Cookie,
                     contentDescription = "Cookies",

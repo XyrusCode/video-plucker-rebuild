@@ -2,6 +2,7 @@ package code.xyrus.ytpluckerrebuild.core.data.di
 
 import android.content.Context
 import code.xyrus.ytpluckerrebuild.core.data.download.DownloadRepositoryImpl
+import code.xyrus.ytpluckerrebuild.core.data.bookmarks.BookmarksRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
 import code.xyrus.ytpluckerrebuild.core.data.events.ProcessLifecycleVisibility
 import code.xyrus.ytpluckerrebuild.core.data.lock.AndroidLockNetworks
@@ -21,6 +22,7 @@ import code.xyrus.ytpluckerrebuild.core.data.star.PreferencesGitHubStarRepositor
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubUpdateRepository
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubWhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.AppLock
+import code.xyrus.ytpluckerrebuild.core.domain.repository.BookmarksRepository
 import code.xyrus.ytpluckerrebuild.core.domain.DownloadRepository
 import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarRepository
 import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
@@ -82,6 +84,7 @@ val dataModule = module {
     single<DownloadRepository> { DownloadRepositoryImpl(get()) }
     single { AppPreferences(androidContext()) }
     single { FeatureFlags() }
+    single<BookmarksRepository> { BookmarksRepositoryImpl(get()) }
     single { NetworkMonitor(androidContext()) }
 
     single<WifiNetworks> { get<LockNetworks>() }

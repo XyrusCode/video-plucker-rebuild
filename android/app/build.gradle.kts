@@ -140,6 +140,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:pluck"))
     implementation(project(":feature:cookies"))
+    implementation(project(":feature:history"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

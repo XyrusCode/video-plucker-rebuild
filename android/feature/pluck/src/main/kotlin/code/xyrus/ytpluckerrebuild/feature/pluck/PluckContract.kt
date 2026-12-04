@@ -62,6 +62,7 @@ sealed interface PluckEvent {
     data class CancelJob(val jobId: String) : PluckEvent
     data class QueueFailedJob(val job: DownloadProgress) : PluckEvent
     data class ConfirmDuplicate(val skipDuplicates: Boolean) : PluckEvent
+    data class Prefill(val url: String, val qualityId: String) : PluckEvent
     data object Refresh : PluckEvent
 }
 
