@@ -218,7 +218,6 @@ class AnimePaheClient(
 
             // Try POST token flow
             extractM3u8WithPostToken(html, kwikUrl)
-
         } catch (e: Exception) {
             Log.e(TAG, "Kwik extraction failed", e)
             null
@@ -239,9 +238,7 @@ class AnimePaheClient(
         return match3?.value
     }
 
-    private fun fixM3u8Url(url: String): String {
-        return url.replace(".cache.", ".files.")
-    }
+    private fun fixM3u8Url(url: String): String = url.replace(".cache.", ".files.")
 
     private suspend fun extractM3u8WithPostToken(html: String, kwikUrl: String): String? {
         val tokenRegex = Regex("""const\s+_\d*[tT]oken\s*=\s*"([^"]+)""")

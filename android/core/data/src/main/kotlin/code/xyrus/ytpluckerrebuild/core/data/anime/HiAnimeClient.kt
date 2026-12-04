@@ -237,7 +237,7 @@ class HiAnimeClient(
                     ServerInfo(
                         type = match.groupValues[1],
                         sourceId = match.groupValues[2],
-                        serverId = match.groupValues[3]
+                        serverId = match.groupValues[3],
                     ),
                 )
             }
