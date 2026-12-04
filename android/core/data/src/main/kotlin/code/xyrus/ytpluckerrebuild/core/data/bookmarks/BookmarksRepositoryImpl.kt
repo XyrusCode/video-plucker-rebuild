@@ -307,14 +307,20 @@ class BookmarksRepositoryImpl(
             .header("referer", referer)
             .post(
                 JSONObject().apply {
-                    put("context", JSONObject().apply {
-                        put("client", JSONObject().apply {
-                            put("clientName", "WEB")
-                            put("clientVersion", INNERTUBE_CLIENT_VERSION)
-                            put("hl", "en")
-                            put("gl", "US")
-                        })
-                    })
+                    put(
+                        "context",
+                        JSONObject().apply {
+                            put(
+                                "client",
+                                JSONObject().apply {
+                                    put("clientName", "WEB")
+                                    put("clientVersion", INNERTUBE_CLIENT_VERSION)
+                                    put("hl", "en")
+                                    put("gl", "US")
+                                },
+                            ),
+                        },
+                    )
                     payload.keys().forEach { key ->
                         when (val value = payload.opt(key)) {
                             is JSONObject -> put(key, value)

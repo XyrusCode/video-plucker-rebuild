@@ -1,10 +1,10 @@
 package code.xyrus.ytpluckerrebuild.core.data.bookmarks
 
+import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkSite
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkSite
 
 /**
  * Pins the response shapes each site actually returns, so a markup or field change shows up here
