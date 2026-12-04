@@ -32,7 +32,7 @@ class AnimeViewModel(
     }
 
     private fun onSelectSource(source: AnimeSite) {
-        if (source == AnimeSite.ALL_ANIME) return
+        if (source == AnimeSite.ALLANIME) return
         updateState { it.copy(selectedSource = source, searchError = null) }
     }
 
@@ -40,7 +40,7 @@ class AnimeViewModel(
         val query = currentState.query.trim()
         if (query.isEmpty()) return
         val source = currentState.selectedSource
-        if (source == AnimeSite.ALL_ANIME) return
+        if (source == AnimeSite.ALLANIME) return
         viewModelScope.launch {
             updateState { it.copy(isSearching = true, searchError = null, results = emptyList()) }
             runCatching {

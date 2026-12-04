@@ -128,7 +128,7 @@ class AnimeViewModelTest {
     fun allAnimeSourceCannotBeSelected() = runTest {
         val vm = AnimeViewModel(app, FakeAnimeRepository(), mainDispatcherRule.testDispatcher)
 
-        vm.onEvent(AnimeEvent.SelectSource(AnimeSite.ALL_ANIME))
+        vm.onEvent(AnimeEvent.SelectSource(AnimeSite.ALLANIME))
 
         assertEquals(AnimeSite.ANIME_PAHE, vm.state.value.selectedSource)
     }

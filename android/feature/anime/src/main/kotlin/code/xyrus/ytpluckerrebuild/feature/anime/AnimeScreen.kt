@@ -142,7 +142,7 @@ private fun SourceRow(
             verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
             sources.forEach { source ->
-                val enabled = source != AnimeSite.ALL_ANIME
+                val enabled = source != AnimeSite.ALLANIME
                 OcChip(
                     text = source.label,
                     onClick = { if (enabled) onSelect(source) },

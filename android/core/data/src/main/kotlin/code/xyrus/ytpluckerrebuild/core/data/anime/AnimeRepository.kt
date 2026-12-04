@@ -40,7 +40,7 @@ class DefaultAnimeRepository(
             AnimeSite.ANIME_HEAVEN to AnimeHeavenClient(),
             AnimeSite.ANIME_CUBE to AnimeCubeClient(),
             AnimeSite.ANIMEXIN to AnimeXinClient(),
-            AnimeSite.ALL_ANIME to AllAnimeClient(),
+            AnimeSite.ALLANIME to AllAnimeClient(),
         )
     }
 }
