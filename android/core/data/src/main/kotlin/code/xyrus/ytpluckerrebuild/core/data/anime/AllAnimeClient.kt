@@ -25,17 +25,23 @@ class AllAnimeClient : AnimeExtractor {
     override suspend fun search(query: String, translation: String): List<AnimeSearchResult> =
         withContext(Dispatchers.IO) {
             val body = JSONObject().apply {
-                put("variables", JSONObject().apply {
-                    put("search", JSONObject().apply {
-                        put("allowAdult", false)
-                        put("allowUnknown", false)
-                        put("query", query)
-                    })
-                    put("limit", 40)
-                    put("page", 1)
-                    put("translationType", translation)
-                    put("countryOrigin", "ALL")
-                })
+                put(
+                    "variables",
+                    JSONObject().apply {
+                        put(
+                            "search",
+                            JSONObject().apply {
+                                put("allowAdult", false)
+                                put("allowUnknown", false)
+                                put("query", query)
+                            },
+                        )
+                        put("limit", 40)
+                        put("page", 1)
+                        put("translationType", translation)
+                        put("countryOrigin", "ALL")
+                    },
+                )
                 put("query", SEARCH_GQL)
             }
             val text = post(body)
@@ -67,9 +73,12 @@ class AllAnimeClient : AnimeExtractor {
     override suspend fun detail(id: String, translation: String): SeriesDetail =
         withContext(Dispatchers.IO) {
             val body = JSONObject().apply {
-                put("variables", JSONObject().apply {
-                    put("showId", id)
-                })
+                put(
+                    "variables",
+                    JSONObject().apply {
+                        put("showId", id)
+                    },
+                )
                 put("query", EPISODES_GQL)
             }
             val text = post(body)
@@ -102,11 +111,14 @@ class AllAnimeClient : AnimeExtractor {
         translation: String,
     ): List<StreamOption> = withContext(Dispatchers.IO) {
         val body = JSONObject().apply {
-            put("variables", JSONObject().apply {
-                put("showId", showId)
-                put("translationType", translation)
-                put("episodeString", episode.number)
-            })
+            put(
+                "variables",
+                JSONObject().apply {
+                    put("showId", showId)
+                    put("translationType", translation)
+                    put("episodeString", episode.number)
+                },
+            )
             put("query", SOURCES_GQL)
         }
         val text = post(body)
@@ -278,7 +290,10 @@ class AllAnimeClient : AnimeExtractor {
                 // IV = raw[1..12] (12 bytes) + counter = 0x00000002
                 val iv = ByteArray(16)
                 System.arraycopy(raw, 1, iv, 0, 12)
-                iv[12] = 0; iv[13] = 0; iv[14] = 0; iv[15] = 2
+                iv[12] = 0
+                iv[13] = 0
+                iv[14] = 0
+                iv[15] = 2
 
                 // Ciphertext = raw[13 .. len-16]
                 val ciphertext = raw.copyOfRange(13, raw.size - 16)

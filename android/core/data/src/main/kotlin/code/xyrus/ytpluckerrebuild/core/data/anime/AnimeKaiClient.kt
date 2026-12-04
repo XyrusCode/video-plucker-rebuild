@@ -178,7 +178,7 @@ class AnimeKaiClient(
             val episodes = mutableListOf<Episode>()
 
             val epRegex = Regex(
-                """<a[^>]+num="(\d+)"[^>]+token="([^"]+)"[^>]+data-number="(\d+)" """
+                """<a[^>]+num="(\d+)"[^>]+token="([^"]+)"[^>]+data-number="(\d+)" """,
             )
             epRegex.findAll(html).forEach { match ->
                 episodes.add(
@@ -233,14 +233,14 @@ class AnimeKaiClient(
             val links = mutableListOf<LinkInfo>()
 
             val serverRegex = Regex(
-                """data-sid="(\d+)"[^>]*data-eid="(\d+)"[^>]*data-lid="([^"]+)""""
+                """data-sid="(\d+)"[^>]*data-eid="(\d+)"[^>]*data-lid="([^"]+)"""",
             )
             serverRegex.findAll(html).forEach { match ->
                 links.add(
                     LinkInfo(
                         serverId = match.groupValues[1],
                         episodeId = match.groupValues[2],
-                        linkId = match.groupValues[3]
+                        linkId = match.groupValues[3],
                     )
                 )
             }
@@ -381,5 +381,5 @@ class AnimeKaiClient(
 data class LinkInfo(
     val serverId: String,
     val episodeId: String,
-    val linkId: String
+    val linkId: String,
 )

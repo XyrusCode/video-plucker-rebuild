@@ -33,10 +33,13 @@ class AnikotoClient : AnimeExtractor {
             // Search via AniList GraphQL
             val body = JSONObject().apply {
                 put("query", SEARCH_GQL)
-                put("variables", JSONObject().apply {
-                    put("search", query)
-                    put("limit", 10)
-                })
+                put(
+                    "variables",
+                    JSONObject().apply {
+                        put("search", query)
+                        put("limit", 10)
+                    },
+                )
             }
 
             val request = Request.Builder()

@@ -141,7 +141,7 @@ class AnimePaheClient(
 
             // Pattern 1: <button data-src="kwik_url" data-resolution="1080" data-audio="jpn">
             val buttonRegex = Regex(
-                """data-src="(https://kwik\.[^"]+)"[^>]*data-fansub="([^"]*)"[^>]*data-resolution="(\d+)"[^>]*data-audio="([^"]*)"""
+                """data-src="(https://kwik\.[^"]+)"[^>]*data-fansub="([^"]*)"[^>]*data-resolution="(\d+)"[^>]*data-audio="([^"]*)""",
             )
             buttonRegex.findAll(html).forEach { match ->
                 sources.add(
@@ -199,7 +199,7 @@ class AnimePaheClient(
             // Try to find packed JavaScript
             val packedRegex = Regex(
                 """eval\(function\(p,a,c,k,e,[dr]\).*?\('(.*?)',(\d+),(\d+),'(.*?)'\.split\('\|'\)""",
-                RegexOption.DOT_MATCHES_ALL
+                RegexOption.DOT_MATCHES_ALL,
             )
             val packedMatch = packedRegex.find(html)
             if (packedMatch != null) {

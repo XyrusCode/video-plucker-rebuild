@@ -176,7 +176,7 @@ class HiAnimeClient(
             val episodes = mutableListOf<Episode>()
 
             val epRegex = Regex(
-                """data-id="(\d+)"[^>]*data-number="(\d+)"[^>]*title="([^"]*)" """
+                """data-id="(\d+)"[^>]*data-number="(\d+)"[^>]*title="([^"]*)" """,
             )
             epRegex.findAll(html).forEach { match ->
                 episodes.add(
@@ -230,7 +230,7 @@ class HiAnimeClient(
             val servers = mutableListOf<ServerInfo>()
 
             val serverRegex = Regex(
-                """data-type="([^"]+)"[^>]*data-id="(\d+)"[^>]*data-server-id="(\d+)""""
+                """data-type="([^"]+)"[^>]*data-id="(\d+)"[^>]*data-server-id="(\d+)"""",
             )
             serverRegex.findAll(html).forEach { match ->
                 servers.add(
@@ -386,5 +386,5 @@ class HiAnimeClient(
 data class ServerInfo(
     val type: String,
     val sourceId: String,
-    val serverId: String
+    val serverId: String,
 )

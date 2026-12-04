@@ -29,8 +29,8 @@ import code.xyrus.ytpluckerrebuild.core.ui.platform.rememberDeviceAuthenticator
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.core.ui.theme.isDark
-import code.xyrus.ytpluckerrebuild.feature.browser.BrowserRoute
 import code.xyrus.ytpluckerrebuild.feature.anime.AnimeRoute
+import code.xyrus.ytpluckerrebuild.feature.browser.BrowserRoute
 import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesRoute
 import code.xyrus.ytpluckerrebuild.feature.history.BookmarksRoute
 import code.xyrus.ytpluckerrebuild.feature.history.HistoryRoute
