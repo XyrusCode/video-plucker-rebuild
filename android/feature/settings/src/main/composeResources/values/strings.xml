@@ -45,4 +45,37 @@
     <string name="settings_reset">Reset all settings</string>
     <string name="settings_reset_subtitle">Restore every setting to its default. Downloads are not affected.</string>
     <string name="settings_reset_done">Settings reset.</string>
+
+    <string name="settings_updates_current">Current version</string>
+    <string name="settings_update_download">Download update</string>
+    <string name="settings_update_downloading">Starting download…</string>
+    <string name="settings_update_download_started">Download started: %1$s</string>
+    <string name="settings_update_download_failed">Could not start download.</string>
+    <string name="settings_release_notes">Release notes</string>
+
+    <string name="settings_backup">Backup &amp; Restore</string>
+    <string name="settings_backup_subtitle">Export your settings, site logins (cookies), and download queue to a file — then import it after reinstalling. The dump contains live login cookies; keep the file private.</string>
+    <string name="settings_export_dump">Export dump</string>
+    <string name="settings_import_dump">Import dump</string>
+    <string name="settings_import_confirm_title">Import backup?</string>
+    <string name="settings_import_confirm_body">This merges the backup into this device. Settings, cookie files, and queued items from the dump will be restored. Downloads are not deleted.</string>
+    <string name="settings_import_confirm">Import</string>
+    <string name="settings_import_cancel">Cancel</string>
+    <string name="settings_export_done">Backup exported.</string>
+    <string name="settings_import_done">Import complete.</string>
+
+    <string name="settings_beta">Beta Features</string>
+    <string name="settings_beta_subtitle">Experimental features.</string>
+    <string name="settings_browser_beta">Enable experimental browser</string>
+    <string name="settings_browser_beta_desc">The built-in browser is a work in progress. Some sites may not render correctly, and video detection may not work on all pages.</string>
+    <string name="settings_browser_beta_forced">The built-in browser is enabled by your administrator.</string>
+    <string name="settings_anime_beta">Enable anime</string>
+    <string name="settings_anime_beta_desc">Adds the anime tab for downloading from multiple anime sources. Off by default.</string>
+    <string name="settings_bookmarks_beta">Enable experimental bookmarks tab</string>
+    <string name="settings_bookmarks_beta_desc">Adds a Bookmarks tab that lists saved videos from supported sites, so you can Pluck or Queue them in one tap.</string>
+
+    <string name="settings_terms">Terms of Use</string>
+    <string name="settings_terms_subtitle">Review the terms you accepted.</string>
+    <string name="settings_walkthrough">Show walkthrough</string>
+    <string name="settings_walkthrough_subtitle">See the quick guide again.</string>
 </resources>
