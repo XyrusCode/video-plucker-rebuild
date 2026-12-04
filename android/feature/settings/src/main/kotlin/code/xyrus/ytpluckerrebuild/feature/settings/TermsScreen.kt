@@ -40,7 +40,7 @@ fun TermsScreen(
                 leading = if (reviewMode) {
                     {
                         OcIconButton(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = "Back",
                             onClick = onAccept,
                         )
