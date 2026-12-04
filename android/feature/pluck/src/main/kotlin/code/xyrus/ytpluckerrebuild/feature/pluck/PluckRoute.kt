@@ -19,6 +19,7 @@ fun PluckRoute(
     onOpenCookies: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenBrowser: () -> Unit,
     prefillUrl: String? = null,
     prefillQualityId: String? = null,
     onPrefillConsumed: () -> Unit = {},
@@ -64,6 +65,7 @@ fun PluckRoute(
         onOpenCookies = onOpenCookies,
         onOpenHistory = onOpenHistory,
         onOpenBookmarks = onOpenBookmarks,
+        onOpenBrowser = onOpenBrowser,
         modifier = modifier.testTag("pluck_screen"),
     )
 }

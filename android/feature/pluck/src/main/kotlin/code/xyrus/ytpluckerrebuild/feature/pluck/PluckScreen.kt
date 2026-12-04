@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -70,6 +71,7 @@ fun PluckScreen(
     onOpenCookies: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenBrowser: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -103,6 +105,12 @@ fun PluckScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+                OcIconButton(
+                    icon = Icons.Outlined.Language,
+                    contentDescription = "Browser",
+                    onClick = onOpenBrowser,
+                    tint = c.iconMuted,
+                )
                 OcIconButton(
                     icon = Icons.Outlined.History,
                     contentDescription = "History",

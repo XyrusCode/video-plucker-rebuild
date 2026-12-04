@@ -141,6 +141,7 @@ dependencies {
     implementation(project(":feature:pluck"))
     implementation(project(":feature:cookies"))
     implementation(project(":feature:history"))
+    implementation(project(":feature:browser"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
