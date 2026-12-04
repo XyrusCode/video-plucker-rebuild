@@ -299,20 +299,18 @@ query(${'$'}search: String, ${'$'}limit: Int) {
             return Base64.encodeToString(json.toString().toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
         }
 
-        private fun decodeAnikotoId(id: String): Map<String, Any> {
-            return try {
-                val bytes = Base64.decode(id, Base64.URL_SAFE or Base64.NO_WRAP)
-                val json = JSONObject(String(bytes))
-                mapOf(
-                    "anilistId" to json.optInt("anilistId", 0),
-                    "malId" to json.optInt("malId", 0),
-                    "anikotoId" to json.optInt("anikotoId", 0),
-                    "title" to json.optString("title", ""),
-                    "episodes" to json.optInt("episodes", 0),
-                )
-            } catch (e: Exception) {
-                mapOf("title" to id, "anilistId" to 0)
-            }
+        private fun decodeAnikotoId(id: String): Map<String, Any> = try {
+            val bytes = Base64.decode(id, Base64.URL_SAFE or Base64.NO_WRAP)
+            val json = JSONObject(String(bytes))
+            mapOf(
+                "anilistId" to json.optInt("anilistId", 0),
+                "malId" to json.optInt("malId", 0),
+                "anikotoId" to json.optInt("anikotoId", 0),
+                "title" to json.optString("title", ""),
+                "episodes" to json.optInt("episodes", 0),
+            )
+        } catch (e: Exception) {
+            mapOf("title" to id, "anilistId" to 0)
         }
     }
 }

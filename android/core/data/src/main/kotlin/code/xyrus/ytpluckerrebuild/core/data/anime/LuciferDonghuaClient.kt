@@ -135,7 +135,7 @@ class LuciferDonghuaClient : AnimeExtractor {
                 isHls = false,
                 referer = REFERER,
                 headers = mapOf("User-Agent" to USER_AGENT),
-            )
+            ),
         )
     }
 

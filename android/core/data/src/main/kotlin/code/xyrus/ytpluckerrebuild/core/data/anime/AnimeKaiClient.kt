@@ -14,7 +14,7 @@ class AnimeKaiClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+        .build(),
 ) : AnimeExtractor {
 
     companion object {
@@ -68,7 +68,7 @@ class AnimeKaiClient(
                             poster = poster,
                             kind = "",
                             site = AnimeSite.ANIME_KAI,
-                        )
+                        ),
                     )
                 }
                 results
@@ -115,7 +115,7 @@ class AnimeKaiClient(
                         isHls = true,
                         referer = "$BASE_URL/",
                         headers = emptyMap(),
-                    )
+                    ),
                 )
                 break
             }
@@ -186,7 +186,7 @@ class AnimeKaiClient(
                         number = match.groupValues[3],
                         id = match.groupValues[2],
                         title = "Episode ${match.groupValues[1]}",
-                    )
+                    ),
                 )
             }
 
@@ -198,7 +198,7 @@ class AnimeKaiClient(
                             number = match.groupValues[1],
                             id = match.groupValues[3],
                             title = "Episode ${match.groupValues[2]}",
-                        )
+                        ),
                     )
                 }
             }
@@ -241,7 +241,7 @@ class AnimeKaiClient(
                         serverId = match.groupValues[1],
                         episodeId = match.groupValues[2],
                         linkId = match.groupValues[3],
-                    )
+                    ),
                 )
             }
 

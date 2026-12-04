@@ -17,7 +17,7 @@ class HiAnimeClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+        .build(),
 ) : AnimeExtractor {
 
     companion object {
@@ -68,7 +68,7 @@ class HiAnimeClient(
                             poster = poster,
                             kind = "",
                             site = AnimeSite.HI_ANIME,
-                        )
+                        ),
                     )
                 }
                 results
@@ -118,7 +118,7 @@ class HiAnimeClient(
                         isHls = true,
                         referer = "$BASE_URL/",
                         headers = emptyMap(),
-                    )
+                    ),
                 )
                 break // Use first working server
             }
@@ -184,7 +184,7 @@ class HiAnimeClient(
                         number = match.groupValues[2],
                         id = match.groupValues[1],
                         title = match.groupValues[3],
-                    )
+                    ),
                 )
             }
 
@@ -196,7 +196,7 @@ class HiAnimeClient(
                             number = match.groupValues[2],
                             id = match.groupValues[1],
                             title = "Episode ${match.groupValues[2]}",
-                        )
+                        ),
                     )
                 }
             }
@@ -238,7 +238,7 @@ class HiAnimeClient(
                         type = match.groupValues[1],
                         sourceId = match.groupValues[2],
                         serverId = match.groupValues[3]
-                    )
+                    ),
                 )
             }
 

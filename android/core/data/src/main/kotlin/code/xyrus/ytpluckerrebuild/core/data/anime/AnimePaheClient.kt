@@ -13,7 +13,7 @@ class AnimePaheClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+        .build(),
 ) : AnimeExtractor {
 
     companion object {
@@ -55,7 +55,7 @@ class AnimePaheClient(
                             poster = item.optString("poster", null),
                             kind = item.optString("type", ""),
                             site = AnimeSite.ANIME_PAHE,
-                        )
+                        ),
                     )
                 }
                 results
@@ -98,7 +98,7 @@ class AnimePaheClient(
                                 number = item.optInt("episode", i + 1).toString(),
                                 id = item.getString("session"),
                                 title = item.optString("title", null),
-                            )
+                            ),
                         )
                     }
 
@@ -151,7 +151,7 @@ class AnimePaheClient(
                         isHls = true,
                         referer = "$BASE_URL/",
                         headers = emptyMap(),
-                    )
+                    ),
                 )
             }
 
@@ -170,7 +170,7 @@ class AnimePaheClient(
                                 isHls = true,
                                 referer = "$BASE_URL/",
                                 headers = emptyMap(),
-                            )
+                            ),
                         )
                     }
                 }
