@@ -49,7 +49,7 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
 
-    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.multiplatform.settings.test)
     testImplementation(project(":core:testing"))

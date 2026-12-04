@@ -1,6 +1,8 @@
 package code.xyrus.ytpluckerrebuild.core.data.di
 
 import android.content.Context
+import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeRepository
+import code.xyrus.ytpluckerrebuild.core.data.anime.DefaultAnimeRepository
 import code.xyrus.ytpluckerrebuild.core.data.bookmarks.BookmarksRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.download.DownloadRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
@@ -86,6 +88,7 @@ val dataModule = module {
     single { FeatureFlags() }
     single<BookmarksRepository> { BookmarksRepositoryImpl(get()) }
     single { NetworkMonitor(androidContext()) }
+    single<AnimeRepository> { DefaultAnimeRepository() }
 
     single<WifiNetworks> { get<LockNetworks>() }
     single<AppLock> {

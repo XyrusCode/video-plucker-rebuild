@@ -29,6 +29,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.platform.rememberDeviceAuthenticator
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.core.ui.theme.isDark
+import code.xyrus.ytpluckerrebuild.feature.anime.AnimeRoute
 import code.xyrus.ytpluckerrebuild.feature.browser.BrowserRoute
 import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesRoute
 import code.xyrus.ytpluckerrebuild.feature.history.BookmarksRoute
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /** The destinations of the minimal shell. */
-private enum class Route { Home, Settings, Cookies, History, Bookmarks, Browser }
+private enum class Route { Home, Settings, Cookies, History, Bookmarks, Browser, Anime }
 
 /**
  * Root of the app: applies the theme, gates the content behind the app lock and switches between
@@ -64,6 +65,7 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
                     onOpenHistory = { route = Route.History },
                     onOpenBookmarks = { route = Route.Bookmarks },
                     onOpenBrowser = { route = Route.Browser },
+                    onOpenAnime = { route = Route.Anime },
                     prefillUrl = prefillUrl,
                     prefillQualityId = prefillQualityId,
                     onPrefillConsumed = {
@@ -91,6 +93,7 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
                         route = Route.Home
                     },
                 )
+                Route.Anime -> AnimeRoute(onBack = { route = Route.Home })
             }
             if (locked) LockOverlay(appLock)
         }
