@@ -54,13 +54,15 @@ fun OcMarkdown(
     val mono = OcTheme.mono
     val highlights = remember(colors.isDark, colors.syntax) {
         Highlights.Builder().theme(syntaxTheme(colors.syntax, colors.isDark))
-    } // The active OpenCode theme's markdown colors; the app's own themes have none.
+    }
+    // The active OpenCode theme's markdown colors; the app's own themes have none.
     val palette = colors.markdown
     val mdColors = remember(colors) { markdownColors(colors) }
     val parsed = cache.parsedFor(id, content)
     val formulas = parsed.formulas
     val growLines = formulas.any { !it.display }
-    val mdTypography = remember(typography, colors, mono, growLines) { markdownTypography(typography, mono, colors, palette, growLines = growLines) } // The renderer lays out the paragraphs of a quote like any other, with the paragraph style of
+    val mdTypography = remember(typography, colors, mono, growLines) { markdownTypography(typography, mono, colors, palette, growLines = growLines) }
+    // The renderer lays out the paragraphs of a quote like any other, with the paragraph style of
     // the current typography: colored quotes provide one whose text is the quote style.
     val quoteTypography = remember(typography, colors, mono, growLines) {
         palette?.let { markdownTypography(typography, mono, colors, it, quoteText = true, growLines = growLines) }
@@ -105,7 +107,8 @@ fun OcMarkdown(
                     highlightsBuilder = highlights,
                     showHeader = true,
                 )
-            }, // Cells wrap instead of being cut to one line: on a phone a cut cell cannot be read
+            },
+            // Cells wrap instead of being cut to one line: on a phone a cut cell cannot be read
             // even by scrolling the table sideways.
             table = {
                 MarkdownTable(
@@ -143,7 +146,8 @@ private fun markdownColors(c: OcColors): MarkdownColors = DefaultMarkdownColors(
     codeBackground = if (c.isDark) c.layer01 else c.layer02,
     inlineCodeBackground = c.layer02,
     dividerColor = c.markdown?.horizontalRule ?: c.borderBase,
-    tableBackground = if (c.isDark) c.layer01 else c.layer02, // Search matches in the text; the app does not highlight any yet.
+    tableBackground = if (c.isDark) c.layer01 else c.layer02,
+    // Search matches in the text; the app does not highlight any yet.
     highlightText = c.warning.fg,
     highlightBackground = c.warning.bg,
 )
@@ -161,7 +165,8 @@ internal fun markdownTypography(
     palette: OcMarkdownPalette?,
     quoteText: Boolean = false,
     growLines: Boolean = false,
-): MarkdownTypography { // A line with a tall formula (a fraction, a root) grows instead of being drawn over its neighbors.
+): MarkdownTypography {
+    // A line with a tall formula (a fraction, a root) grows instead of being drawn over its neighbors.
     fun TextStyle.growing() = if (growLines) {
         copy(lineHeight = TextUnit.Unspecified)
     } else {
@@ -206,7 +211,8 @@ internal fun markdownTypography(
         code = mono.codeSmall.copy(color = palette.codeBlock),
         inlineCode = inlineCode.copy(color = palette.inlineCode),
         quote = quote,
-        paragraph = text, // The list renderers draw their marker (number or bullet) with these styles and the
+        paragraph = text,
+        // The list renderers draw their marker (number or bullet) with these styles and the
         // item content as paragraphs.
         ordered = paragraph.copy(color = palette.listNumber),
         bullet = paragraph.copy(color = palette.listBullet),
@@ -231,7 +237,8 @@ private fun coloredAnnotator(palette: OcMarkdownPalette): MarkdownAnnotator = ma
             val parent = child.parent
             if (parent != null && parent.type in COLORED_SPANS && child === parent.children.lastOrNull()) pop()
         }
-    } // The renderer still handles every node: it appends the text and its own bold or italic.
+    }
+    // The renderer still handles every node: it appends the text and its own bold or italic.
     false
 }
 

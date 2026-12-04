@@ -76,7 +76,8 @@ private fun editableMarks(part: SettingsPart, mode: EditMode): Modifier = Modifi
     val onEdit by rememberUpdatedState(mode.onEdit)
     val bringIntoView = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) {
-        if (!selected) return@LaunchedEffect // The options panel first takes its room (it slides in), then the screen scrolls the
+        if (!selected) return@LaunchedEffect
+        // The options panel first takes its room (it slides in), then the screen scrolls the
         // element above it; once more when the panel has settled.
         repeat(2) { withFrameNanos { } }
         bringIntoView.bringIntoView()
@@ -87,11 +88,13 @@ private fun editableMarks(part: SettingsPart, mode: EditMode): Modifier = Modifi
     Modifier
         .bringIntoViewRequester(bringIntoView)
         .pointerInput(part) {
-            awaitEachGesture { // Taken before the element sees it: its click and long press never start.
+            awaitEachGesture {
+                // Taken before the element sees it: its click and long press never start.
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 down.consume()
                 var tap = true
-                while (true) { // Inner elements see the release first: the innermost marked element wins.
+                while (true) {
+                    // Inner elements see the release first: the innermost marked element wins.
                     val change = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: break
                     if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) tap = false
                     if (!change.pressed) {
@@ -122,7 +125,8 @@ private fun editableMarks(part: SettingsPart, mode: EditMode): Modifier = Modifi
                 topLeft = Offset(width / 2, width / 2),
                 size = Size(size.width - width, size.height - width),
                 style = Stroke(width, pathEffect = if (selected) null else PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-            ) // On the top edge, inset from the corner, over the element's padding; a single line
+            )
+            // On the top edge, inset from the corner, over the element's padding; a single line
             // (header line, chips) has none, so its pencil sits just past its end instead.
             val radius = 8.dp.toPx()
             val center = if (size.height < 40.dp.toPx()) Offset(size.width + radius + 2.dp.toPx(), size.height / 2) else Offset(size.width - 3 * radius, 0f)

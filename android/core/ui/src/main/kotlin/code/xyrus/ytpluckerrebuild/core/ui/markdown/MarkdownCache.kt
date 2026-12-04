@@ -17,7 +17,9 @@ internal class ParsedMarkdown(val state: State, val formulas: List<MathFormula>)
 class MarkdownCache {
     private val parser = MarkdownParser(GFMFlavourDescriptor())
 
-    private data class Entry(val content: String, val parsed: ParsedMarkdown) // Least recently used first: hits are moved to the end, the head is evicted.
+    private data class Entry(val content: String, val parsed: ParsedMarkdown)
+
+    // Least recently used first: hits are moved to the end, the head is evicted.
     private val cache = LinkedHashMap<String, Entry>()
 
     internal fun parsedFor(id: String, content: String): ParsedMarkdown {

@@ -32,7 +32,8 @@ fun rememberLocationPermission(): LocationPermission {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 onResult(true)
             } else {
-                pending[0] = onResult // Android 12 and later grant the precise location only when the approximate one is asked too.
+                pending[0] = onResult
+                // Android 12 and later grant the precise location only when the approximate one is asked too.
                 launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
         }

@@ -85,8 +85,10 @@ object QueueStore {
         }
     }
 
-    private fun update(context: Context, transform: (List<QueuedItem>) -> List<QueuedItem>) { // Read the disk first: a notification action can start the service in a process where no
-        // ViewModel was ever built, and transforming an empty in-memory list would persist only // the new item, silently discarding everything the user had queued.
+    private fun update(context: Context, transform: (List<QueuedItem>) -> List<QueuedItem>) {
+        // Read the disk first: a notification action can start the service in a process where no
+        // ViewModel was ever built, and transforming an empty in-memory list would persist only
+        // the new item, silently discarding everything the user had queued.
         init(context)
         synchronized(this) {
             val updated = transform(_items.value)

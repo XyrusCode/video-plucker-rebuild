@@ -48,7 +48,8 @@ class OpenCodeThemesTest {
         assertEquals(Color(0xFF1E1E1E), c.layer02)
         assertEquals(Color(0xFF4C4C4C), c.layer03)
         assertEquals(Color(0xFFEEEEEE), c.textBase)
-        assertEquals(Color(0xFF808080), c.textMuted) // Primary is the interactive hue (orange in dark), with the TUI's focused text on it.
+        assertEquals(Color(0xFF808080), c.textMuted)
+        // Primary is the interactive hue (orange in dark), with the TUI's focused text on it.
         assertEquals(Color(0xFFFAB283), c.bgAccent)
         assertEquals(Color(0xFFFAB283), c.textAccent)
         assertEquals(Color(0xFF0A0A0A), c.onAccent)
@@ -57,7 +58,8 @@ class OpenCodeThemesTest {
         assertEquals(Color(0xFF7FD88F), c.textCodePath)
         assertEquals(Color(0xFFE06C75), c.danger.fg)
         assertEquals(Color(0xFFE06C75).copy(alpha = 0.15f).compositeOver(c.bgBase), c.danger.bg)
-        assertEquals(Color(0xFFF5A742), c.warning.fg) // Agents: the categorical hues at step 200 in order (blue, purple, green, orange, red).
+        assertEquals(Color(0xFFF5A742), c.warning.fg)
+        // Agents: the categorical hues at step 200 in order (blue, purple, green, orange, red).
         assertEquals(Color(0xFF5C9CF5), c.agents.build)
         assertEquals(Color(0xFF9D7CD8), c.agents.plan)
         assertEquals(Color(0xFF7FD88F), c.agents.explore)
@@ -106,7 +108,8 @@ class OpenCodeThemesTest {
     fun `the terminal takes the theme hues`() {
         val ansi = ocColors("opencode", dark = true).terminalAnsi
         assertEquals(Color(0xFFE06C75), ansi[1])
-        assertEquals(Color(0xFF7FD88F), ansi[2]) // The default theme has no yellow hue: yellow is its orange.
+        assertEquals(Color(0xFF7FD88F), ansi[2])
+        // The default theme has no yellow hue: yellow is its orange.
         assertEquals(Color(0xFFFAB283), ansi[3])
         assertEquals(Color(0xFF5C9CF5), ansi[4])
         assertEquals(Color(0xFF9D7CD8), ansi[5])

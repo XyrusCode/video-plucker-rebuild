@@ -72,7 +72,8 @@ abstract class BaseViewModel<State, Event, Effect>(
         request: suspend () -> ((State) -> State)?,
     ) {
         if (!pendingMutations.add(key)) return
-        val change = optimisticUpdate(transform) // Enter try/finally even when the scope is cancelled before dispatch.
+        val change = optimisticUpdate(transform)
+        // Enter try/finally even when the scope is cancelled before dispatch.
         viewModelScope.launch(start = CoroutineStart.ATOMIC) {
             try {
                 coroutineContext.ensureActive()

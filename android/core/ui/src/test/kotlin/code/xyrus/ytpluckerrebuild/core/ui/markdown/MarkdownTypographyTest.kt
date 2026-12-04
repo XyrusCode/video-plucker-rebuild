@@ -71,13 +71,15 @@ class MarkdownTypographyTest {
         assertEquals(TextDecoration.Underline, t.h1.textDecoration)
         assertEquals(p.heading, t.h2.color)
         assertNull(t.h2.textDecoration)
-        assertEquals(p.inlineCode, t.inlineCode.color) // The link text is cyan and underlined, not the link (URL) color.
+        assertEquals(p.inlineCode, t.inlineCode.color)
+        // The link text is cyan and underlined, not the link (URL) color.
         assertEquals(p.linkText, t.textLink.style?.color)
         assertEquals(TextDecoration.Underline, t.textLink.style?.textDecoration)
         assertEquals(p.blockQuote, t.quote.color)
         assertEquals(FontStyle.Italic, t.quote.fontStyle)
         assertEquals(p.listBullet, t.bullet.color)
-        assertEquals(p.listNumber, t.ordered.color) // Outside quotes the text is the markdown text; code blocks take the code block color.
+        assertEquals(p.listNumber, t.ordered.color)
+        // Outside quotes the text is the markdown text; code blocks take the code block color.
         assertEquals(p.text, t.paragraph.color)
         assertNull(t.paragraph.fontStyle)
         assertEquals(p.codeBlock, t.code.color)

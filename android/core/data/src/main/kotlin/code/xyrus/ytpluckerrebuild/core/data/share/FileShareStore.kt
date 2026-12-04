@@ -22,7 +22,8 @@ class FileShareStore(private val dir: File) : ShareStore {
             ShareCodec.decode(description.readText(), uris)
         } catch (_: IOException) {
             null
-        } ?: run { // Unreadable: dropped rather than offered again at every start.
+        } ?: run {
+            // Unreadable: dropped rather than offered again at every start.
             dir.deleteRecursively()
             null
         }
@@ -42,7 +43,8 @@ class FileShareStore(private val dir: File) : ShareStore {
             File(next, DESCRIPTION).writeText(description)
             dir.deleteRecursively()
             if (!next.renameTo(dir)) throw IOException("Cannot store the share")
-        } catch (_: IOException) { // Kept in memory for this run only.
+        } catch (_: IOException) {
+            // Kept in memory for this run only.
             next.deleteRecursively()
         }
     }

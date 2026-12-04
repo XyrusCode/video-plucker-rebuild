@@ -55,7 +55,8 @@ fun rememberDeviceAuthenticator(): DeviceAuthenticator {
 private class BiometricDeviceAuthenticator(private val context: Context) : DeviceAuthenticator {
 
     override fun isAvailable(): Boolean {
-        if (BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS) return true // Before Android 11 the check does not count the device credential alone.
+        if (BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS) return true
+        // Before Android 11 the check does not count the device credential alone.
         return context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
     }
 
@@ -70,7 +71,8 @@ private class BiometricDeviceAuthenticator(private val context: Context) : Devic
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     if (continuation.isActive) continuation.resume(errorCode.toResult())
-                } // A single failed attempt keeps the prompt open: the system lets the user retry.
+                }
+                // A single failed attempt keeps the prompt open: the system lets the user retry.
             }
             val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), callback)
             val info = BiometricPrompt.PromptInfo.Builder()

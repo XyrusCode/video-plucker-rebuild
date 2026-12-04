@@ -61,7 +61,8 @@ class DuplicateGuardTest {
     }
 
     @Test
-    fun `matches on the id token, so a title the other platform sanitised still counts`() { // Windows strips ':' and '?' from titles; the id survives both sanitisers.
+    fun `matches on the id token, so a title the other platform sanitised still counts`() {
+        // Windows strips ':' and '?' from titles; the id survives both sanitisers.
         val match = DuplicateGuard.find("dQw4w9WgXcQ", emptyList(), listOf("Video Title [dQw4w9WgXcQ].mp4"))
         assertNotNull(match)
     }

@@ -86,7 +86,8 @@ private fun languageOf(fileName: String): SyntaxLanguage? {
         "sh", "bash", "zsh", "fish" -> SyntaxLanguage.SHELL
         "swift" -> SyntaxLanguage.SWIFT
         "go" -> SyntaxLanguage.GO
-        "php" -> SyntaxLanguage.PHP // Strings, numbers and comments still stand out in data and markup files.
+        "php" -> SyntaxLanguage.PHP
+        // Strings, numbers and comments still stand out in data and markup files.
         "json", "jsonc", "yaml", "yml", "toml", "xml", "html", "css", "scss", "sql", "nix", "lua", "vue", "svelte", "proto" ->
             SyntaxLanguage.DEFAULT
         else -> null

@@ -57,7 +57,8 @@ internal fun latexNestingDepth(latex: String): Int {
             c == '\\' -> {
                 var end = i + 1
                 while (end < latex.length && latex[end].isLetter()) end++
-                if (end == i + 1) { // A control symbol such as `\{`, `\\` or `\,`.
+                if (end == i + 1) {
+                    // A control symbol such as `\{`, `\\` or `\,`.
                     i = minOf(end + 1, latex.length)
                     chain = 0
                     continue
@@ -224,7 +225,8 @@ private fun emit(
         val lineStart = source.lastIndexOf('\n', start - 1) + 1
         var lineEnd = source.indexOf('\n', end)
         if (lineEnd < 0) lineEnd = source.length
-        if (source.substring(lineStart, start).isBlank() && source.substring(end, lineEnd).isBlank()) { // Alone on its lines: a paragraph of its own, so it is drawn as a block.
+        if (source.substring(lineStart, start).isBlank() && source.substring(end, lineEnd).isBlank()) {
+            // Alone on its lines: a paragraph of its own, so it is drawn as a block.
             val indent = source.substring(lineStart, start)
             out.setLength(out.length - indent.length)
             out.append('\n').append(indent).append(placeholder)

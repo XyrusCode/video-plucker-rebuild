@@ -61,9 +61,12 @@ val SUPPORTED_PLATFORMS: List<SitePlatform> = listOf(
         videoPatterns = listOf(Regex("""(?:x|twitter)\.\w+/\w+/status/\d+""")),
         extractorKeys = listOf("twitter", "x"),
         loginUrl = "https://x.com/login",
-        cookieDomain = "https://x.com", // X serves the same account on x.com and twitter.com/mobile.twitter.com:
-        // collect WebView cookies from every host and write the Netscape file under // each domain, so a twitter.com/.../status/... URL gets matching cookies too.
-        // [platformForHost] strips the leading label before comparing, so all three of // them resolve to this profile.
+        cookieDomain = "https://x.com",
+        // X serves the same account on x.com and twitter.com/mobile.twitter.com:
+        // collect WebView cookies from every host and write the Netscape file under
+        // each domain, so a twitter.com/.../status/... URL gets matching cookies too.
+        // [platformForHost] strips the leading label before comparing, so all three of
+        // them resolve to this profile.
         cookieDomains = listOf("https://twitter.com", "https://mobile.twitter.com"),
     ),
     SitePlatform(
@@ -127,7 +130,8 @@ val SUPPORTED_PLATFORMS: List<SitePlatform> = listOf(
             Regex("""vkvideo\.ru/video-?\d+_\d+"""),
             Regex("""vk\.com/clip-?\d+_\d+"""),
             Regex("""vk\.ru/clip-?\d+_\d+"""),
-            Regex("""vkvideo\.ru/clip-?\d+_\d+"""), // Any other vkvideo.ru page is still VK content — needed so cookie/gallery
+            Regex("""vkvideo\.ru/clip-?\d+_\d+"""),
+            // Any other vkvideo.ru page is still VK content — needed so cookie/gallery
             // lookups and failure guidance apply to unusual URL shapes too.
             Regex("""vkvideo\.ru/"""),
         ),
@@ -250,11 +254,15 @@ fun isTikTokPhotoUrl(url: String): Boolean = TIKTOK_PHOTO_PATH.containsMatchIn(u
 fun unsupportedContentReason(url: String): String? = null
 
 /** Thrown when a URL is recognisably something the engine cannot download. */
-class UnsupportedContentException(message: String) : Exception(message) // --- In-app browser URL handling ------------------------------------------------------------
+class UnsupportedContentException(message: String) : Exception(message)
+
+// --- In-app browser URL handling ------------------------------------------------------------
 
 /** True for schemes a WebView can actually load. Anything else needs intercepting. */
 fun isWebUrl(url: String): Boolean =
-    url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true) // `;` belongs in both halves: intent:// packs its extras as `#Intent;a=1;b=2;end`, so the
+    url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+
+// `;` belongs in both halves: intent:// packs its extras as `#Intent;a=1;b=2;end`, so the
 // parameter is semicolon-delimited on the left and semicolon-terminated on the right. Omitting
 // it both misses the match and swallows the trailing `;end` into the URL.
 private val APP_LINK_FALLBACK = Regex(
@@ -275,7 +283,9 @@ fun webFallbackFromAppLink(url: String): String? {
     val encoded = APP_LINK_FALLBACK.find(url)?.groupValues?.get(1) ?: return null
     val decoded = runCatching { URLDecoder.decode(encoded, "UTF-8") }.getOrNull() ?: return null
     return decoded.takeIf { isWebUrl(it) }
-} // --- Export folders ------------------------------------------------------------
+}
+
+// --- Export folders ------------------------------------------------------------
 
 /**
  * Folder-safe rendering of any export bucket name: alphanumerics, dash, underscore, spaces.

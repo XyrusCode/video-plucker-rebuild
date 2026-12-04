@@ -76,7 +76,8 @@ object ActiveJobStore {
         return runCatching {
             val arr = JSONArray(raw)
             buildList {
-                for (i in 0 until arr.length()) { // Skip a malformed record rather than losing every other job to one bad line.
+                for (i in 0 until arr.length()) {
+                    // Skip a malformed record rather than losing every other job to one bad line.
                     val o = arr.optJSONObject(i) ?: continue
                     val jobId = o.optString("jobId").takeIf { it.isNotEmpty() } ?: continue
                     val url = o.optString("url").takeIf { it.isNotEmpty() } ?: continue

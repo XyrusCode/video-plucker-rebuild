@@ -28,7 +28,9 @@ data class DuplicateMatch(
 )
 
 /** Pure rules for the download ledger and duplicate check. No Android types, so they run on the JVM. */
-object DuplicateGuard { // The last bracket before the extension. Titles may contain brackets of their own.
+object DuplicateGuard {
+
+    // The last bracket before the extension. Titles may contain brackets of their own.
     private val ID_TOKEN = Regex("""\[([^\[\]]+)]\.[A-Za-z0-9]+$""")
 
     fun idFromFileName(fileName: String): String? =

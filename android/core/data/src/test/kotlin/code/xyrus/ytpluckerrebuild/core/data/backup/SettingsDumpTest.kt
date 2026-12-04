@@ -25,15 +25,19 @@ import org.junit.Test
 class SettingsDumpTest {
 
     private fun prefsJson(vararg pairs: Pair<String, Any>): JSONObject =
-        JSONObject().apply { pairs.forEach { (k, v) -> put(k, v) } } // ---------------------------------------------------------------- cookieKeyForFileName
+        JSONObject().apply { pairs.forEach { (k, v) -> put(k, v) } }
+
+    // ---------------------------------------------------------------- cookieKeyForFileName
 
     @Test
-    fun `maps the X cookie file to the twitter platform key`() { // The mismatch is the trap: the platform key is "twitter", the filename is "x.txt".
+    fun `maps the X cookie file to the twitter platform key`() {
+        // The mismatch is the trap: the platform key is "twitter", the filename is "x.txt".
         assertEquals("twitter", SettingsDump.cookieKeyForFileName("x.txt"))
     }
 
     @Test
-    fun `cookie file lookup ignores case`() { // The desktop app lowercases profile names on import, but a user-supplied file can
+    fun `cookie file lookup ignores case`() {
+        // The desktop app lowercases profile names on import, but a user-supplied file can
         // arrive as "YouTube.txt" from anywhere.
         assertEquals("youtube", SettingsDump.cookieKeyForFileName("YouTube.txt"))
         assertEquals("twitter", SettingsDump.cookieKeyForFileName("X.TXT"))
@@ -48,7 +52,8 @@ class SettingsDumpTest {
     }
 
     @Test
-    fun `returns null for a file that belongs to no built-in platform`() { // Custom platforms keep whatever filename the user typed, so there is no key to infer.
+    fun `returns null for a file that belongs to no built-in platform`() {
+        // Custom platforms keep whatever filename the user typed, so there is no key to infer.
         // The caller must leave their existing pref alone rather than guess.
         assertNull(SettingsDump.cookieKeyForFileName("my-side-project.txt"))
     }
@@ -57,10 +62,13 @@ class SettingsDumpTest {
     fun `returns null for a traversing filename`() {
         assertNull(SettingsDump.cookieKeyForFileName("../../etc/passwd"))
         assertNull(SettingsDump.cookieKeyForFileName("sub/dir/x.txt"))
-    } // ---------------------------------------------------------------- restorablePrefs
+    }
+
+    // ---------------------------------------------------------------- restorablePrefs
 
     @Test
-    fun `carries the bookmarks and auto-resume toggles`() { // Both are live user settings that the whitelist used to omit, so they silently reset
+    fun `carries the bookmarks and auto-resume toggles`() {
+        // Both are live user settings that the whitelist used to omit, so they silently reset
         // to default on every restore.
         val result = SettingsDump.restorablePrefs(
             prefsJson(
@@ -82,7 +90,8 @@ class SettingsDumpTest {
     }
 
     @Test
-    fun `drops a key outside the whitelist`() { // cookie_original_name_* is bookkeeping, not user intent, and an unknown key from a
+    fun `drops a key outside the whitelist`() {
+        // cookie_original_name_* is bookkeeping, not user intent, and an unknown key from a
         // newer app must not be blindly written into prefs.
         val result = SettingsDump.restorablePrefs(
             prefsJson("cookie_original_name_twitter" to "x.txt", "something_new" to 1),
@@ -91,14 +100,16 @@ class SettingsDumpTest {
     }
 
     @Test
-    fun `does not report a rejected value as restored`() { // The old loop incremented its counter after a `when` that could silently fall through
+    fun `does not report a rejected value as restored`() {
+        // The old loop incremented its counter after a `when` that could silently fall through
         // to `else -> continue`, so the summary claimed writes that never happened.
         val json = JSONObject().put("auto_update", JSONObject().put("nested", "object"))
         assertTrue(SettingsDump.restorablePrefs(json).isEmpty())
     }
 
     @Test
-    fun `coerces a double last_update_check to a long`() { // A dump written by a JS implementation may carry every integer as a double.
+    fun `coerces a double last_update_check to a long`() {
+        // A dump written by a JS implementation may carry every integer as a double.
         val result = SettingsDump.restorablePrefs(JSONObject().put("last_update_check", 1.5E9))
         assertEquals(1_500_000_000L, result["last_update_check"])
     }

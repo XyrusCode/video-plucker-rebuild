@@ -19,10 +19,12 @@ class WhatsNewTest {
     }
 
     @Test
-    fun theDotShowsUntilTheNewestReleaseWasSeen() { // Never opened: every release is new.
+    fun theDotShowsUntilTheNewestReleaseWasSeen() {
+        // Never opened: every release is new.
         assertTrue(WhatsNew.hasUnseen(latest = "1.0.0", seen = null))
         assertFalse(WhatsNew.hasUnseen(latest = "1.0.0", seen = "1.0.0"))
-        assertTrue(WhatsNew.hasUnseen(latest = "1.0.1", seen = "1.0.0")) // Numbers are compared, not text.
+        assertTrue(WhatsNew.hasUnseen(latest = "1.0.1", seen = "1.0.0"))
+        // Numbers are compared, not text.
         assertTrue(WhatsNew.hasUnseen(latest = "0.10.0", seen = "0.9.0"))
         assertFalse(WhatsNew.hasUnseen(latest = "0.9.0", seen = "0.10.0"))
     }
@@ -45,15 +47,18 @@ class WhatsNewTest {
     fun aHiddenButtonComesBackWithANewerRelease() {
         assertFalse(WhatsNew.buttonVisible(latest = "1.0.0", hidden = "1.0.0"))
         assertTrue(WhatsNew.buttonVisible(latest = "1.0.1", hidden = "1.0.0"))
-        assertTrue(WhatsNew.buttonVisible(latest = "0.10.0", hidden = "0.9.0")) // Fewer releases known than when it was hidden (an older cache): still hidden.
+        assertTrue(WhatsNew.buttonVisible(latest = "0.10.0", hidden = "0.9.0"))
+        // Fewer releases known than when it was hidden (an older cache): still hidden.
         assertFalse(WhatsNew.buttonVisible(latest = "0.9.0", hidden = "1.0.0"))
     }
 
     @Test
-    fun hiddenWithoutAKnownReleaseItWaitsForOne() { // Hidden offline on 0.9.0: nothing is known yet.
+    fun hiddenWithoutAKnownReleaseItWaitsForOne() {
+        // Hidden offline on 0.9.0: nothing is known yet.
         assertFalse(WhatsNew.buttonVisible(latest = null, hidden = "0.9.0"))
         assertFalse(WhatsNew.buttonVisible(latest = "0.9.0", hidden = "0.9.0"))
-        assertTrue(WhatsNew.buttonVisible(latest = "0.9.1", hidden = "0.9.0")) // Hidden on a build without a version: the first release found brings it back.
+        assertTrue(WhatsNew.buttonVisible(latest = "0.9.1", hidden = "0.9.0"))
+        // Hidden on a build without a version: the first release found brings it back.
         assertFalse(WhatsNew.buttonVisible(latest = null, hidden = "dev"))
         assertTrue(WhatsNew.buttonVisible(latest = "0.9.0", hidden = "dev"))
     }
@@ -62,7 +67,8 @@ class WhatsNewTest {
     fun aHiddenButtonComesBackAfterAnUpdate() {
         val hidden = WhatsNewHistory(releases = listOf(release("1.1.0")), hiddenVersion = "1.1.0", hiddenInstalledVersion = "1.0.0")
         assertFalse(hidden.buttonVisible("1.0.0"))
-        assertTrue(hidden.buttonVisible("1.1.0")) // Hidden by a version that did not keep the installed one: the newest release then stands in.
+        assertTrue(hidden.buttonVisible("1.1.0"))
+        // Hidden by a version that did not keep the installed one: the newest release then stands in.
         val older = WhatsNewHistory(releases = listOf(release("1.1.0")), hiddenVersion = "1.1.0")
         assertFalse(older.buttonVisible("1.1.0"))
         assertTrue(older.buttonVisible("1.2.0"))
