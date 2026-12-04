@@ -44,8 +44,7 @@ class NetworkMonitor(context: Context) {
         if (callback != null) return
         _status.value = probe()
         val cb = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                // A network arriving is not yet a usable one; wait for capabilities to be validated.
+            override fun onAvailable(network: Network) { // A network arriving is not yet a usable one; wait for capabilities to be validated.
                 _status.value = probe()
             }
 
@@ -58,8 +57,7 @@ class NetworkMonitor(context: Context) {
                 networkCapabilities: NetworkCapabilities,
             ) {
                 _status.value = classify(networkCapabilities)
-            }
-            // onUnavailable is deliberately not overridden: it only exists from API 26, and
+            } // onUnavailable is deliberately not overridden: it only exists from API 26, and
             // onCapabilitiesChanged already covers every transition we care about.
         }
         callback = cb

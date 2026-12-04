@@ -34,7 +34,7 @@ data class VideoMeta(
     val thumbnailUrl: String?,
     val durationSeconds: Int?,
     val uploader: String?,
-    val source: String? = null,          // yt-dlp extractor key, e.g. "Youtube", "Twitter"
+    val source: String? = null, // yt-dlp extractor key, e.g. "Youtube", "Twitter"
     val availableHeights: List<Int> = emptyList(),
     /** yt-dlp video id: the `[id]` token in the output name, used for the duplicate check. */
     val id: String? = null,
@@ -82,9 +82,9 @@ data class DownloadedFile(
 data class DownloadProgress(
     val jobId: String,
     val title: String,
-    val percent: Float,          // 0..100
+    val percent: Float, // 0..100
     val speedBytesPerSec: Float, // bytes/s, -1 when unknown
-    val etaSeconds: Long,        // -1 when unknown
+    val etaSeconds: Long, // -1 when unknown
     val status: JobStatus,
     val error: String? = null,
     val url: String = "",

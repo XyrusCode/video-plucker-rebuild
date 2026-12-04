@@ -31,11 +31,8 @@ class AppPreferences(context: Context) {
     fun setBookmarksOptIn(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_BOOKMARKS_OPT_IN, enabled).apply()
         _bookmarksOptIn.value = enabled
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Terms of Use acceptance
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Terms of Use acceptance // -----------------------------------------------------------------------------------
 
     private val _termsAccepted = MutableStateFlow(
         prefs.getBoolean(KEY_TERMS_ACCEPTED, false),
@@ -45,11 +42,8 @@ class AppPreferences(context: Context) {
     fun acceptTerms() {
         prefs.edit().putBoolean(KEY_TERMS_ACCEPTED, true).apply()
         _termsAccepted.value = true
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Walkthrough (first-launch guide)
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Walkthrough (first-launch guide) // -----------------------------------------------------------------------------------
 
     // Existing users (terms already accepted) skip the walkthrough; new users see it once.
     private val _walkthroughSeen = MutableStateFlow(
@@ -60,11 +54,8 @@ class AppPreferences(context: Context) {
     fun markWalkthroughSeen() {
         prefs.edit().putBoolean(KEY_WALKTHROUGH_SEEN, true).apply()
         _walkthroughSeen.value = true
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Dynamic platform keys — built-in + user-added custom sites
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Dynamic platform keys — built-in + user-added custom sites // -----------------------------------------------------------------------------------
 
     /** All platform keys the user has active: built-in plus any custom additions. */
     private val _allPlatformKeys = MutableStateFlow(loadAllPlatformKeys())
@@ -96,11 +87,8 @@ class AppPreferences(context: Context) {
         _allPlatformKeys.value = updated
         _loggedInPlatforms.value = _loggedInPlatforms.value - key
         _cookieFilePlatforms.value = _cookieFilePlatforms.value - key
-    }
-
-    // -----------------------------------------------------------------------------------
-    // WebView login cookies per platform
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // WebView login cookies per platform // -----------------------------------------------------------------------------------
 
     private val _loggedInPlatforms = MutableStateFlow(
         (BUILT_IN_PLATFORM_KEYS + loadCustomKeys()).associateWith { key ->
@@ -126,11 +114,8 @@ class AppPreferences(context: Context) {
     }
 
     fun isLoggedIn(platformKey: String): Boolean =
-        prefs.getString(cookiesKey(platformKey), null) != null
-
-    // -----------------------------------------------------------------------------------
-    // Cookie file import (cookies.txt files saved to internal storage)
-    // -----------------------------------------------------------------------------------
+        prefs.getString(cookiesKey(platformKey), null) != null // -----------------------------------------------------------------------------------
+    // Cookie file import (cookies.txt files saved to internal storage) // -----------------------------------------------------------------------------------
 
     /** Reactive map of platformKey → has imported cookie file, so UI updates instantly on import/clear. */
     private val _cookieFilePlatforms = MutableStateFlow(
@@ -169,11 +154,8 @@ class AppPreferences(context: Context) {
         _cookieFilePlatforms.value = _allPlatformKeys.value.associateWith { false }
     }
 
-    private fun cookieFilePrefKey(platformKey: String): String = cookieFileKey(platformKey)
-
-    // -----------------------------------------------------------------------------------
-    // Auto-update settings
-    // -----------------------------------------------------------------------------------
+    private fun cookieFilePrefKey(platformKey: String): String = cookieFileKey(platformKey) // -----------------------------------------------------------------------------------
+    // Auto-update settings // -----------------------------------------------------------------------------------
 
     private val _autoUpdate = MutableStateFlow(
         prefs.getBoolean(KEY_AUTO_UPDATE, true),
@@ -183,11 +165,8 @@ class AppPreferences(context: Context) {
     fun setAutoUpdate(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
         _autoUpdate.value = enabled
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Auto-download updates
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Auto-download updates // -----------------------------------------------------------------------------------
 
     private val _autoDownload = MutableStateFlow(
         prefs.getBoolean(KEY_AUTO_DOWNLOAD, true),
@@ -197,11 +176,8 @@ class AppPreferences(context: Context) {
     fun setAutoDownload(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_AUTO_DOWNLOAD, enabled).apply()
         _autoDownload.value = enabled
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Theme mode: "default" or "night_owl"
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Theme mode: "default" or "night_owl" // -----------------------------------------------------------------------------------
 
     private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME_MODE, "default") ?: "default")
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
@@ -209,11 +185,8 @@ class AppPreferences(context: Context) {
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME_MODE, mode).apply()
         _themeMode.value = mode
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Default download quality
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Default download quality // -----------------------------------------------------------------------------------
 
     /**
      * The quality every download starts from, stored as a [Quality] id.
@@ -238,11 +211,8 @@ class AppPreferences(context: Context) {
 
     fun setLastUpdateCheckMs(timestamp: Long) {
         prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, timestamp).apply()
-    }
-
-    // -----------------------------------------------------------------------------------
-    // Download resilience
-    // -----------------------------------------------------------------------------------
+    } // -----------------------------------------------------------------------------------
+    // Download resilience // -----------------------------------------------------------------------------------
 
     /**
      * Hold a download whose transfer died because the network went away and pick it back up once

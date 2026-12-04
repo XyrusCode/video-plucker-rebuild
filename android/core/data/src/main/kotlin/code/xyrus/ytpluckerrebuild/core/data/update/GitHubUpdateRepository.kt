@@ -28,8 +28,7 @@ internal class GitHubUpdateRepository(
 
     private val mutex = Mutex()
 
-    override suspend fun availableUpdate(installedVersion: String): AppUpdate? = mutex.withLock {
-        // Builds without a release version (local or CI builds) never look for updates.
+    override suspend fun availableUpdate(installedVersion: String): AppUpdate? = mutex.withLock { // Builds without a release version (local or CI builds) never look for updates.
         if (AppVersion.parse(installedVersion) == null) return null
         val known = if (checkDue()) check() else stored()
         val newer = newer(known, installedVersion)
@@ -46,8 +45,7 @@ internal class GitHubUpdateRepository(
         } catch (e: Exception) {
             return Result.failure(e)
         }
-        save(releases)
-        // A skipped version is offered again: the user asked.
+        save(releases) // A skipped version is offered again: the user asked.
         val newer = newer(releases, installedVersion)
         Result.success(newer.firstOrNull()?.let { AppUpdate(it, newer) })
     }
@@ -62,8 +60,7 @@ internal class GitHubUpdateRepository(
 
     private fun checkDue(): Boolean {
         val last = prefs.getLongOrNull(KEY_CHECKED_AT) ?: return true
-        val elapsed = now() - last
-        // A clock moved back counts as due rather than postponing checks indefinitely.
+        val elapsed = now() - last // A clock moved back counts as due rather than postponing checks indefinitely.
         return elapsed !in 0 until CHECK_INTERVAL_MS
     }
 
@@ -94,8 +91,7 @@ internal class GitHubUpdateRepository(
 
     private fun stored(): List<AppRelease> {
         val json = prefs.getStringOrNull(KEY_RELEASES)
-        if (json == null) {
-            // Saved by versions that only kept the latest release, without its notes.
+        if (json == null) { // Saved by versions that only kept the latest release, without its notes.
             val version = prefs.getStringOrNull(KEY_VERSION) ?: return emptyList()
             val url = prefs.getStringOrNull(KEY_URL) ?: return emptyList()
             return listOf(AppRelease(version, url))

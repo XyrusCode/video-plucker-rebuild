@@ -77,8 +77,7 @@ class ShareActivity : ComponentActivity() {
                 streams = streams(intent),
                 ownPackage = packageName,
             )
-        } catch (_: RuntimeException) {
-            // Malformed extras (wrong types, unparcelable values) from the other app.
+        } catch (_: RuntimeException) { // Malformed extras (wrong types, unparcelable values) from the other app.
             null
         }
     }

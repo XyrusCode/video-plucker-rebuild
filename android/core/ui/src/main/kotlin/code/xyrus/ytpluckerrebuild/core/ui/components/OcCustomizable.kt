@@ -117,8 +117,7 @@ fun OcCustomizable(
                 )
             },
     ) {
-        Box(Modifier.padding(PartInset)) { content() }
-        // On top of the content, so the controls under it never get the tap.
+        Box(Modifier.padding(PartInset)) { content() } // On top of the content, so the controls under it never get the tap.
         Box(
             Modifier
                 .matchParentSize()
@@ -153,8 +152,7 @@ val PartInset = OcSpacing.sm
 @Composable
 fun OcThumbnail(scale: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.clipToBounds().clearAndSetSemantics { }) {
-        Miniature(scale, content)
-        // Above the miniature, so its controls never get a touch; it does not consume them either.
+        Miniature(scale, content) // Above the miniature, so its controls never get a touch; it does not consume them either.
         Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
     }
 }

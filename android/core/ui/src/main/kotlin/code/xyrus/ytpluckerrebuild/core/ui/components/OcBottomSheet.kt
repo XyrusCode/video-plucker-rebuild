@@ -38,8 +38,7 @@ fun OcBottomSheet(
         containerColor = c.bgBase,
         contentColor = c.textBase,
         scrimColor = c.scrim,
-        dragHandle = {
-            // Visual-only pill: no focus tooltip or large touch highlight above the sheet.
+        dragHandle = { // Visual-only pill: no focus tooltip or large touch highlight above the sheet.
             Box(
                 Modifier
                     .padding(vertical = 22.dp)

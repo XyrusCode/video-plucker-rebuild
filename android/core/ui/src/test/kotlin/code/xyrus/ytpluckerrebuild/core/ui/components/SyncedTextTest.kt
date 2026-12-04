@@ -14,8 +14,7 @@ class SyncedTextTest {
     @Test
     fun `the cursor stays after the typed text when the caller catches up late`() {
         val text = SyncedText("")
-        text.type("a")
-        // Recomposition before the caller's state arrives (iOS sheets).
+        text.type("a") // Recomposition before the caller's state arrives (iOS sheets).
         assertEquals(TextFieldValue("a", TextRange(1)), text.sync(""))
         assertEquals(TextFieldValue("a", TextRange(1)), text.sync("a"))
     }

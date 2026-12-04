@@ -18,8 +18,7 @@ import kotlinx.coroutines.flow.Flow
  */
 @Composable
 fun <T> CollectEffect(flow: Flow<T>, onEffect: suspend (T) -> Unit) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    // The latest handler: callbacks and state it reads may change while collection keeps running.
+    val lifecycleOwner = LocalLifecycleOwner.current // The latest handler: callbacks and state it reads may change while collection keeps running.
     val currentOnEffect by rememberUpdatedState(onEffect)
     LaunchedEffect(flow, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

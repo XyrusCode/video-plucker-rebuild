@@ -53,8 +53,7 @@ private val platformDataModule = module {
     single<LockNetworks> { AndroidLockNetworks(androidContext()) }
     single<Settings>(SettingsStore) {
         SharedPreferencesSettings(androidContext().getSharedPreferences("settings", Context.MODE_PRIVATE))
-    }
-    // What another app shared, until it is used: private and never backed up.
+    } // What another app shared, until it is used: private and never backed up.
     single<ShareStore> { FileShareStore(File(androidContext().noBackupFilesDir, "share")) }
 }
 
@@ -63,18 +62,14 @@ val dataModule = module {
     single(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
     single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore)) }
-    single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
-
-    // GitHub is not reachable yet: the check reports the installed version as current.
+    single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) } // GitHub is not reachable yet: the check reports the installed version as current.
     single<UpdateRepository> {
         GitHubUpdateRepository(fetchReleases = { emptyList() }, prefs = get(SettingsStore))
     }
     single<WhatsNewRepository> {
         GitHubWhatsNewRepository(fetchReleases = { emptyList() }, prefs = get(SettingsStore))
     }
-    single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
-
-    // Download / engine (stores are objects; bindings here for stateful/DI-managed pieces).
+    single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) } // Download / engine (stores are objects; bindings here for stateful/DI-managed pieces).
     single<DownloadRepository> { DownloadRepositoryImpl() }
     single { AppPreferences(androidContext()) }
     single { FeatureFlags() }
@@ -82,8 +77,7 @@ val dataModule = module {
 
     single<WifiNetworks> { get<LockNetworks>() }
     single<AppLock> {
-        val trust = LockTrust(get(), get())
-        // The screen apart: some phones only pause the app when the screen turns off.
+        val trust = LockTrust(get(), get()) // The screen apart: some phones only pause the app when the screen turns off.
         VisibilityAppLock(
             settings = get(),
             appVisible = get<AppVisibility>().isVisible,

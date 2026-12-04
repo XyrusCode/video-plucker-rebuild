@@ -26,15 +26,11 @@ object CookieResolver {
         url: String,
         jobId: String,
     ): Pair<String, Boolean>? {
-        val platform = platformForVideoUrl(url) ?: return null
-
-        // Prefer imported cookie files (exact cookies.txt from the user, e.g. browser export).
+        val platform = platformForVideoUrl(url) ?: return null // Prefer imported cookie files (exact cookies.txt from the user, e.g. browser export).
         val cookieFilePath = preferences.getCookieFilePath(platform.cookieKey)
         if (cookieFilePath != null) {
             val f = File(cookieFilePath)
-            if (f.exists() && f.length() > 0) return cookieFilePath to false // persistent, don't delete
-
-            // Stored path is gone (reinstall / cleared data). Fall back to the original
+            if (f.exists() && f.length() > 0) return cookieFilePath to false // persistent, don't delete // Stored path is gone (reinstall / cleared data). Fall back to the original
             // filename recorded at import time, saved in the same directory.
             val originalName = preferences.getCookieFileOriginalName(platform.cookieKey)
             if (originalName != null && f.parentFile != null) {
@@ -43,9 +39,7 @@ object CookieResolver {
                     return fallback.absolutePath to false
                 }
             }
-        }
-
-        // Fall back to WebView cookies saved via the login flow.
+        } // Fall back to WebView cookies saved via the login flow.
         val cookieStr = preferences.getCookies(platform.cookieKey) ?: return null
         val file = File(context.cacheDir, "cookies/$jobId.txt")
         file.parentFile?.mkdirs()

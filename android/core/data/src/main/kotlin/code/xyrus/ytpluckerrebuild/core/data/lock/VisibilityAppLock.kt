@@ -52,8 +52,7 @@ internal class VisibilityAppLock(
     private var check: Job? = null
 
     init {
-        scope.launch {
-            // Turning the lock off unlocks; turning it on doesn't lock what the user is looking at.
+        scope.launch { // Turning the lock off unlocks; turning it on doesn't lock what the user is looking at.
             settings.settings.map { it.appLock }.distinctUntilChanged().collect { on ->
                 if (!on) synchronized(guard) { _locked.value = false }
             }
@@ -76,8 +75,7 @@ internal class VisibilityAppLock(
 
     private fun onAppVisible(value: Boolean) = synchronized(guard) {
         val was = visible && screen
-        visible = value
-        // The system authentication screen covers the app: not the user leaving.
+        visible = value // The system authentication screen covers the app: not the user leaving.
         if (!value && was && !authenticating && leftAt == null) {
             leftAt = now()
             val s = settings.settings.value
@@ -88,8 +86,7 @@ internal class VisibilityAppLock(
 
     private fun onScreen(on: Boolean) = synchronized(guard) {
         val wasShown = visible && screen
-        screen = on
-        // Only the screen turned off while the app was open: leaving it first is a leave.
+        screen = on // Only the screen turned off while the app was open: leaving it first is a leave.
         if (!on && wasShown && !authenticating && screenOffAt == null) {
             screenOffAt = now()
             val s = settings.settings.value

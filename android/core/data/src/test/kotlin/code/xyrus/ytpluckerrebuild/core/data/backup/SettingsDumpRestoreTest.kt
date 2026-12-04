@@ -59,13 +59,10 @@ class SettingsDumpRestoreTest {
     }
 
     private fun netscape(host: String) =
-        "# Netscape HTTP Cookie File\n$host\tTRUE\t/\tTRUE\t1800000000\tk\tv\n"
-
-    // ---------------------------------------------------------------- cookie binding
+        "# Netscape HTTP Cookie File\n$host\tTRUE\t/\tTRUE\t1800000000\tk\tv\n" // ---------------------------------------------------------------- cookie binding
 
     @Test
-    fun `binds a restored cookie file to the X platform`() {
-        // The whole reason this exists: x.txt lands on disk, and cookie_file_twitter is what
+    fun `binds a restored cookie file to the X platform`() { // The whole reason this exists: x.txt lands on disk, and cookie_file_twitter is what
         // CookieResolver reads to find it.
         val result = SettingsDump.restore(
             context,
@@ -82,8 +79,7 @@ class SettingsDumpRestoreTest {
     }
 
     @Test
-    fun `binds a desktop profile name to its platform`() {
-        // The desktop app names its profiles freely. vk_video.txt does not match any
+    fun `binds a desktop profile name to its platform`() { // The desktop app names its profiles freely. vk_video.txt does not match any
         // canonical filename, so an exact-match lookup leaves it unbound and unusable.
         SettingsDump.restore(
             context,
@@ -97,10 +93,8 @@ class SettingsDumpRestoreTest {
     }
 
     @Test
-    fun `leaves the users original filename alone`() {
-        // cookie_original_name_<key> is the fallback CookieResolver reaches for when the
-        // stored path is gone, and it records the file the user picked. That is not the name
-        // we wrote, and overwriting it destroys a value the restore cannot reproduce.
+    fun `leaves the users original filename alone`() { // cookie_original_name_<key> is the fallback CookieResolver reaches for when the
+        // stored path is gone, and it records the file the user picked. That is not the name // we wrote, and overwriting it destroys a value the restore cannot reproduce.
         SettingsDump.restore(
             context,
             dump(cookieFiles = JSONObject().put("x.txt", netscape(".x.com"))),
@@ -113,10 +107,8 @@ class SettingsDumpRestoreTest {
     }
 
     @Test
-    fun `does not trust a cookie file path carried in the dump`() {
-        // A cookie_file_<key> pref is an absolute path from the exporting machine. Carrying
-        // it would point the phone at a path that does not exist here, and it would look
-        // configured while failing at download time.
+    fun `does not trust a cookie file path carried in the dump`() { // A cookie_file_<key> pref is an absolute path from the exporting machine. Carrying
+        // it would point the phone at a path that does not exist here, and it would look // configured while failing at download time.
         val stale = JSONObject().put("cookie_file_twitter", "C:/Users/someone/files/cookies/x.txt")
         SettingsDump.restore(
             context,
@@ -147,9 +139,7 @@ class SettingsDumpRestoreTest {
         assertTrue(File(cookieDir, "x.txt").exists())
         assertFalse(File(context.filesDir, "escaped.txt").exists())
         assertFalse(File(context.filesDir.parentFile, "escaped.txt").exists())
-    }
-
-    // ---------------------------------------------------------------- prefs
+    } // ---------------------------------------------------------------- prefs
 
     @Test
     fun `restores the toggles the old whitelist dropped`() {
@@ -176,13 +166,10 @@ class SettingsDumpRestoreTest {
 
         assertEquals(0, result.prefsKeys)
         assertFalse(prefs.contains("auto_update"))
-    }
-
-    // ---------------------------------------------------------------- queue
+    } // ---------------------------------------------------------------- queue
 
     @Test
-    fun `skips an unreadable queue row instead of abandoning the restore`() {
-        // The old loop called getString unguarded: one malformed row threw after prefs and
+    fun `skips an unreadable queue row instead of abandoning the restore`() { // The old loop called getString unguarded: one malformed row threw after prefs and
         // cookies were already committed, and the user was told the import had failed.
         val result = SettingsDump.restore(
             context,
@@ -234,9 +221,7 @@ class SettingsDumpRestoreTest {
         SettingsDump.restore(context, dump(queue = JSONArray().put(row)))
         SettingsDump.restore(context, dump(queue = JSONArray().put(row)))
         assertEquals(1, QueueStore.current(context).size)
-    }
-
-    // ---------------------------------------------------------------- ledger
+    } // ---------------------------------------------------------------- ledger
 
     @Test
     fun `restores the ledger into the local ledger, merged`() {
@@ -272,9 +257,7 @@ class SettingsDumpRestoreTest {
         val exported = SettingsDump.create(context)
         assertEquals("a", exported.getJSONArray("ledger").getJSONObject(0).getString("id"))
         assertEquals(3, exported.getInt("dumpVersion"))
-    }
-
-    // ---------------------------------------------------------------- version gate
+    } // ---------------------------------------------------------------- version gate
 
     @Test
     fun `refuses a dump from a newer format`() {
@@ -306,15 +289,11 @@ class SettingsDumpRestoreTest {
         )
         assertNull(result.rejected)
         assertEquals(1, result.cookieFiles)
-    }
-
-    // ---------------------------------------------------------------- export
+    } // ---------------------------------------------------------------- export
 
     @Test
-    fun `export omits a cleared cookie file`() {
-        // "Clear cookie files" drops the prefs but leaves the files on disk. A plain
-        // directory listing would export logins the user asked to forget and hand them
-        // back on the next restore.
+    fun `export omits a cleared cookie file`() { // "Clear cookie files" drops the prefs but leaves the files on disk. A plain
+        // directory listing would export logins the user asked to forget and hand them // back on the next restore.
         File(cookieDir, "x.txt").apply { parentFile?.mkdirs() }.writeText(netscape(".x.com"))
         File(cookieDir, "orphan.txt").writeText(netscape(".vk.com"))
         prefs.edit().putString(

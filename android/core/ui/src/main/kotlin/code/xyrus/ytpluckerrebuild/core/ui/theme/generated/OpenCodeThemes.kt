@@ -217,8 +217,7 @@ private fun opencodeTheme(): OpenCodeTheme {
     return OpenCodeTheme(id = "opencode", displayName = "opencode", light = light, dark = dark)
 }
 
-private fun auraTheme(): OpenCodeTheme {
-    // Only a dark mode: the TUI uses it for both.
+private fun auraTheme(): OpenCodeTheme { // Only a dark mode: the TUI uses it for both.
     val tokens = OpenCodeThemeTokens(
         background = Color(0xFF0F0F0F),
         raised = Color(0xFF15141B),
@@ -304,8 +303,7 @@ private fun auraTheme(): OpenCodeTheme {
     return OpenCodeTheme(id = "aura", displayName = "aura", light = tokens, dark = tokens)
 }
 
-private fun ayuTheme(): OpenCodeTheme {
-    // Only a dark mode: the TUI uses it for both.
+private fun ayuTheme(): OpenCodeTheme { // Only a dark mode: the TUI uses it for both.
     val tokens = OpenCodeThemeTokens(
         background = Color(0xFF0B0E14),
         raised = Color(0xFF0F131A),
@@ -733,8 +731,7 @@ private fun catppuccinTheme(): OpenCodeTheme {
     return OpenCodeTheme(id = "catppuccin", displayName = "catppuccin", light = light, dark = dark)
 }
 
-private fun catppuccinFrappeTheme(): OpenCodeTheme {
-    // Only a dark mode: the TUI uses it for both.
+private fun catppuccinFrappeTheme(): OpenCodeTheme { // Only a dark mode: the TUI uses it for both.
     val tokens = OpenCodeThemeTokens(
         background = Color(0xFF303446),
         raised = Color(0xFF292C3C),
@@ -822,8 +819,7 @@ private fun catppuccinFrappeTheme(): OpenCodeTheme {
     return OpenCodeTheme(id = "catppuccin-frappe", displayName = "catppuccin-frappe", light = tokens, dark = tokens)
 }
 
-private fun catppuccinMacchiatoTheme(): OpenCodeTheme {
-    // Only a dark mode: the TUI uses it for both.
+private fun catppuccinMacchiatoTheme(): OpenCodeTheme { // Only a dark mode: the TUI uses it for both.
     val tokens = OpenCodeThemeTokens(
         background = Color(0xFF24273A),
         raised = Color(0xFF1E2030),
@@ -3131,8 +3127,7 @@ private fun monokaiTheme(): OpenCodeTheme {
     return OpenCodeTheme(id = "monokai", displayName = "monokai", light = light, dark = dark)
 }
 
-private fun nightowlTheme(): OpenCodeTheme {
-    // Only a dark mode: the TUI uses it for both.
+private fun nightowlTheme(): OpenCodeTheme { // Only a dark mode: the TUI uses it for both.
     val tokens = OpenCodeThemeTokens(
         background = Color(0xFF011627),
         raised = Color(0xFF0B253A),

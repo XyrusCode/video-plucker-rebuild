@@ -29,16 +29,12 @@ data class ReleaseNote(val text: String, val scope: String? = null, val url: Str
 object ReleaseNotes {
 
     private val Heading = Regex("""^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$""")
-    private val Bullet = Regex("""^(\s*)[*+-]\s+(.*)$""")
-
-    // Conventional commit scopes are lowercase: `**New:**` in hand-written notes is emphasis.
+    private val Bullet = Regex("""^(\s*)[*+-]\s+(.*)$""") // Conventional commit scopes are lowercase: `**New:**` in hand-written notes is emphasis.
     private val Scope = Regex("""^\*\*([a-z0-9][a-z0-9._/-]*):\*\*\s*""")
     private val LinkInParentheses = Regex("""\s*\(\[[^\]]*]\([^)]*\)\)""")
     private val Link = Regex("""\[([^\]]*)]\([^)]*\)""")
     private val Closes = Regex(""",?\s*\bcloses\s+#\d+(?:\s*(?:,|and)?\s*#\d+)*""", RegexOption.IGNORE_CASE)
-    private val Reference = Regex("""\s*\((?:#\d+|[0-9a-f]{7,40})(?:\s*,\s*(?:#\d+|[0-9a-f]{7,40}))*\)""")
-
-    // Only issues and pull requests on GitHub are opened from a change, never another site.
+    private val Reference = Regex("""\s*\((?:#\d+|[0-9a-f]{7,40})(?:\s*,\s*(?:#\d+|[0-9a-f]{7,40}))*\)""") // Only issues and pull requests on GitHub are opened from a change, never another site.
     private val IssueLink = Regex("""\((https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(?:issues|pull)/\d+)\)""")
     private val Emphasis = Regex("""\*\*|__|`""")
     private val Spaces = Regex("""\s+""")
@@ -46,8 +42,7 @@ object ReleaseNotes {
     fun parse(markdown: String): List<ReleaseSection> {
         val sections = mutableListOf<ReleaseSection>()
         var title: String? = null
-        var items = mutableListOf<ReleaseNote>()
-        // The raw text of the bullet being read: indented lines continue it.
+        var items = mutableListOf<ReleaseNote>() // The raw text of the bullet being read: indented lines continue it.
         var item: StringBuilder? = null
 
         fun endItem() {
@@ -66,8 +61,7 @@ object ReleaseNotes {
             val bullet = Bullet.matchEntire(line)
             when {
                 heading != null -> {
-                    endSection()
-                    // Level 1 and 2 headings name the version, not a group of changes.
+                    endSection() // Level 1 and 2 headings name the version, not a group of changes.
                     title = if (heading.groupValues[1].length >= 3) plain(heading.groupValues[2]) else null
                 }
                 bullet != null -> {
@@ -88,8 +82,7 @@ object ReleaseNotes {
         val scope = Scope.find(text)?.let { match ->
             text = text.substring(match.range.last + 1)
             plain(match.groupValues[1]).takeIf { it.isNotEmpty() }
-        }
-        // The first one: release-please links the pull request before what it closes.
+        } // The first one: release-please links the pull request before what it closes.
         val url = IssueLink.find(text)?.groupValues?.get(1)
         text = text.replace(LinkInParentheses, "")
         text = text.replace(Link, "$1")

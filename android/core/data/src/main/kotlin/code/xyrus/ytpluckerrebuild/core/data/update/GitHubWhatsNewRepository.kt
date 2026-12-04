@@ -72,8 +72,7 @@ internal class GitHubWhatsNewRepository(
             fetchReleases()
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            // Not counted as the day's request: the next one tries again.
+        } catch (e: Exception) { // Not counted as the day's request: the next one tries again.
             return Result.failure(e)
         }
         prefs.putLong(KEY_CHECKED_AT, now())
@@ -89,8 +88,7 @@ internal class GitHubWhatsNewRepository(
 
     private fun checkDue(): Boolean {
         val last = prefs.getLongOrNull(KEY_CHECKED_AT) ?: return true
-        val elapsed = now() - last
-        // A clock moved back counts as due rather than postponing requests indefinitely.
+        val elapsed = now() - last // A clock moved back counts as due rather than postponing requests indefinitely.
         return elapsed !in 0 until CHECK_INTERVAL_MS
     }
 

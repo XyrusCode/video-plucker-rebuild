@@ -23,7 +23,7 @@ import java.io.File
  *   "dumpVersion": 1,
  *   "appVersion": "6.4.2",
  *   "exportedAt": <epoch ms>,
- *   "prefs": { prefKey: value, ... },          // whitelisted keys only
+ *   "prefs": { prefKey: value, ... }, // whitelisted keys only
  *   "cookieFiles": { "youtube.txt": "...", ... },
  *   "queue": [ QueuedItem... ]
  * }
@@ -59,13 +59,9 @@ object SettingsDump {
                 is Set<*> -> prefsJson.put(key, JSONArray(value))
                 else -> prefsJson.put(key, value)
             }
-        }
-
-        // Only files this app still has registered as a platform's cookies.
-        //
-        // "Clear cookie files" removes the cookie_file_<key> prefs but leaves the files on
-        // disk, so a plain directory listing would export logins the user asked to forget and
-        // a restore would hand them back. A file with no pref is not in use by anything.
+        } // Only files this app still has registered as a platform's cookies.
+        // // "Clear cookie files" removes the cookie_file_<key> prefs but leaves the files on
+        // disk, so a plain directory listing would export logins the user asked to forget and // a restore would hand them back. A file with no pref is not in use by anything.
         val cookieFiles = JSONObject()
         for (key in all.keys) {
             if (!key.startsWith("cookie_file_")) continue
@@ -116,10 +112,8 @@ object SettingsDump {
      * can confirm what happened. In-memory preference flows refresh on next launch,
      * so callers should prompt for a restart afterwards.
      */
-    fun restore(context: Context, json: JSONObject): RestoreResult {
-        // Refuse a dump from a newer format outright. Reading one is safe today because every
-        // unknown key is dropped, but "safe" is not a property a format can keep by accident:
-        // the day a v3 renames a key, this is the line that stops the restore.
+    fun restore(context: Context, json: JSONObject): RestoreResult { // Refuse a dump from a newer format outright. Reading one is safe today because every
+        // unknown key is dropped, but "safe" is not a property a format can keep by accident: // the day a v3 renames a key, this is the line that stops the restore.
         val dumpVersion = json.optInt("dumpVersion", 1)
         if (dumpVersion > DUMP_VERSION) {
             return RestoreResult(0, 0, 0, rejected = "dump format v$dumpVersion, this app reads up to v$DUMP_VERSION")
@@ -129,11 +123,8 @@ object SettingsDump {
 
         val carried = restorablePrefs(json.optJSONObject("prefs") ?: JSONObject())
         carried.forEach { (key, value) -> editor.putValue(key, value) }
-        editor.apply()
-
-        // cookie_file_<key> is written in its own commit because it can only be built after the
-        // file exists, which is after the prefs above have already landed. That is fine: the
-        // pref is derived from the file we just wrote, never carried over from the source device,
+        editor.apply() // cookie_file_<key> is written in its own commit because it can only be built after the
+        // file exists, which is after the prefs above have already landed. That is fine: the // pref is derived from the file we just wrote, never carried over from the source device,
         // so there is no stale path to commit early.
         val cookieEditor = prefs(context).edit()
         var restoredCookieFiles = 0
@@ -147,18 +138,13 @@ object SettingsDump {
             val wrote = runCatching { target.writeText(contents) }.isSuccess
             if (!wrote) continue
             restoredCookieFiles++
-            cookieKeyForFileName(name)?.let { key ->
-                // Only cookie_file_<key>. cookie_original_name_<key> is deliberately left alone:
-                // it records the file the user picked, which is not the name we wrote here, and
-                // CookieResolver falls back to it when the stored path is gone.
+            cookieKeyForFileName(name)?.let { key -> // Only cookie_file_<key>. cookie_original_name_<key> is deliberately left alone:
+                // it records the file the user picked, which is not the name we wrote here, and // CookieResolver falls back to it when the stored path is gone.
                 cookieEditor.putString(AppPreferences.cookieFileKey(key), target.absolutePath)
             }
         }
-        cookieEditor.apply()
-
-        // One malformed entry must not abandon the rest. The old loop called getString
-        // unguarded, so a dump with a queue row missing itemId or url threw after prefs and
-        // cookies were already committed, and the caller reported a plain failure.
+        cookieEditor.apply() // One malformed entry must not abandon the rest. The old loop called getString
+        // unguarded, so a dump with a queue row missing itemId or url threw after prefs and // cookies were already committed, and the caller reported a plain failure.
         var restoredQueueItems = 0
         var skippedQueueItems = 0
         val queueJson = json.optJSONArray("queue") ?: JSONArray()
@@ -184,11 +170,8 @@ object SettingsDump {
                 )
                 restoredQueueItems++
             }
-        }
-        // Merge, never replace: a dump must not delete downloads the user still has parked.
-        QueueStore.merge(context, items)
-
-        // Absent ledger = nothing to add. It never clears the local ledger.
+        } // Merge, never replace: a dump must not delete downloads the user still has parked.
+        QueueStore.merge(context, items) // Absent ledger = nothing to add. It never clears the local ledger.
         val ledger = LedgerCodec.fromJson(json.optJSONArray("ledger"))
         DownloadLedger.merge(context, ledger)
 
@@ -237,10 +220,8 @@ object SettingsDump {
         for (key in prefsJson.keys()) {
             if (!shouldCarry(key)) continue
             val coerced: Any? = when (val raw = prefsJson.get(key)) {
-                is Boolean, is Long, is Int, is String -> raw
-                // A dump crossing a JavaScript layer (the desktop app) can round a long
-                // through a double, because JSON has one number type. Only last_update_check
-                // is a timestamp where that loses precision meaningfully; on any other key a
+                is Boolean, is Long, is Int, is String -> raw // A dump crossing a JavaScript layer (the desktop app) can round a long
+                // through a double, because JSON has one number type. Only last_update_check // is a timestamp where that loses precision meaningfully; on any other key a
                 // double means the value is malformed rather than 2^53-scale.
                 is Double -> if (key == "last_update_check") raw.toLong() else null
                 is JSONArray -> raw.toSet()
@@ -278,8 +259,7 @@ object SettingsDump {
             ?.let { return it.key }
 
         return AppPreferences.BUILT_IN_PLATFORM_KEYS
-            .filter { stem.startsWith(it) }
-            // Longest key wins, matching settings_cookie_file on the desktop side.
+            .filter { stem.startsWith(it) } // Longest key wins, matching settings_cookie_file on the desktop side.
             .maxByOrNull { it.length }
     }
 
@@ -298,8 +278,7 @@ object SettingsDump {
         when (value) {
             is Boolean -> putBoolean(key, value)
             is Long -> putLong(key, value)
-            is Int -> putInt(key, value)
-            // restorablePrefs builds this from JSONArray.toSet(), which drops anything that is
+            is Int -> putInt(key, value) // restorablePrefs builds this from JSONArray.toSet(), which drops anything that is
             // not a string, so every element is already one.
             is Set<*> -> putStringSet(key, value.map { it.toString() }.toSet())
             is String -> putString(key, value)

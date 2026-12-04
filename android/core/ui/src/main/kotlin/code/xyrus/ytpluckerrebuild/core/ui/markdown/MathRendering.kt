@@ -84,8 +84,7 @@ private fun typesetOrNull(measurer: LatexMeasurerState, formula: MathFormula, co
         measurer.inlineContent(latexOf(formula), config, isDark)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Throwable) {
-        // Only a last resort: a StackOverflowError while composing is not catchable, the
+    } catch (e: Throwable) { // Only a last resort: a StackOverflowError while composing is not catchable, the
         // nesting limit of isSafeLatex is what prevents it.
         null
     }

@@ -32,12 +32,10 @@ class AppVersionTest {
         assertTrue(AppVersion.isUpdate("v0.10.0", "0.9.0"))
         assertTrue(AppVersion.isUpdate("v1.0.0", "0.9.0-kmp"))
         assertFalse(AppVersion.isUpdate("v0.9.0", "0.9.0"))
-        assertFalse(AppVersion.isUpdate("v0.8.0", "0.9.0"))
-        // A local build with a suffix is not told that its own version is newer.
+        assertFalse(AppVersion.isUpdate("v0.8.0", "0.9.0")) // A local build with a suffix is not told that its own version is newer.
         assertFalse(AppVersion.isUpdate("v0.9.0", "0.9.0-kmp"))
         assertFalse(AppVersion.isUpdate("v1.0.0-beta.1", "0.9.0"))
-        assertTrue(AppVersion.isUpdate("v1.0.0+build.2", "0.9.0"))
-        // Unknown versions are never nagged.
+        assertTrue(AppVersion.isUpdate("v1.0.0+build.2", "0.9.0")) // Unknown versions are never nagged.
         assertFalse(AppVersion.isUpdate("v1.0.0", "dev"))
         assertFalse(AppVersion.isUpdate("latest", "0.9.0"))
     }

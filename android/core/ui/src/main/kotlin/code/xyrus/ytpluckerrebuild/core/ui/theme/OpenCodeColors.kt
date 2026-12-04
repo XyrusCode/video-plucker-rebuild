@@ -43,8 +43,7 @@ fun OpenCodeThemeTokens.toOcColors(): OcColors {
         bgBase = background,
         layer01 = raised,
         layer02 = raisedHigh,
-        layer03 = raisedMax,
-        // Skeletons and the strongest fills: between the highest panel and muted text.
+        layer03 = raisedMax, // Skeletons and the strongest fills: between the highest panel and muted text.
         layer04 = lerp(raisedMax, textMuted, 0.5f),
         bgInverse = text,
         bgAccent = primary,

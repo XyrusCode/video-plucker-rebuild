@@ -40,8 +40,7 @@ object ShareIntents {
             else -> false
         }
         if (!accepted) return null
-        val (body, truncated) = combine(clean(subject), clean(text))
-        // A text share's stream is a file, not an image: left out.
+        val (body, truncated) = combine(clean(subject), clean(text)) // A text share's stream is a file, not an image: left out.
         val candidates = if (isImage) streams else emptyList()
         val valid = candidates.filterNotNull().filter { isForeignContentUri(it, ownPackage) }.distinct()
         val images = valid.take(MAX_SHARED_IMAGES)
@@ -63,8 +62,7 @@ object ShareIntents {
 
     /** Line breaks unified; control characters other than tabs and line breaks removed. */
     private fun clean(value: CharSequence?): String {
-        if (value == null) return ""
-        // Cut early: the rest would be dropped anyway.
+        if (value == null) return "" // Cut early: the rest would be dropped anyway.
         val bounded = if (value.length > MAX_SHARED_TEXT * 2) value.subSequence(0, MAX_SHARED_TEXT * 2) else value
         return bounded.toString()
             .replace("\r\n", "\n")
@@ -76,8 +74,7 @@ object ShareIntents {
     private fun isForeignContentUri(uri: String, ownPackage: String): Boolean {
         if (!uri.startsWith("content://", ignoreCase = true)) return false
         val authority = uri.substring("content://".length).substringBefore('/').substringAfterLast('@').lowercase()
-        if (authority.isEmpty()) return false
-        // Authorities of this app's providers start with its package name.
+        if (authority.isEmpty()) return false // Authorities of this app's providers start with its package name.
         return !authority.startsWith(ownPackage.lowercase())
     }
 }
