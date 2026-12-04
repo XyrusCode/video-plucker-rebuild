@@ -29,13 +29,14 @@ import code.xyrus.ytpluckerrebuild.core.ui.platform.rememberDeviceAuthenticator
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 import code.xyrus.ytpluckerrebuild.core.ui.theme.isDark
+import code.xyrus.ytpluckerrebuild.feature.cookies.CookiesRoute
 import code.xyrus.ytpluckerrebuild.feature.pluck.PluckRoute
 import code.xyrus.ytpluckerrebuild.feature.settings.SettingsRoute
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-/** The two destinations of the minimal shell. */
-private enum class Route { Home, Settings }
+/** The destinations of the minimal shell. */
+private enum class Route { Home, Settings, Cookies }
 
 /**
  * Root of the app: applies the theme, gates the content behind the app lock and switches between
@@ -52,8 +53,12 @@ fun VideoPluckerApp(modifier: Modifier = Modifier) {
         Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase)) {
             var route by rememberSaveable { mutableStateOf(Route.Home) }
             when (route) {
-                Route.Home -> PluckRoute(onOpenSettings = { route = Route.Settings })
+                Route.Home -> PluckRoute(
+                    onOpenSettings = { route = Route.Settings },
+                    onOpenCookies = { route = Route.Cookies },
+                )
                 Route.Settings -> SettingsRoute(onBack = { route = Route.Home })
+                Route.Cookies -> CookiesRoute(onBack = { route = Route.Home })
             }
             if (locked) LockOverlay(appLock)
         }

@@ -277,6 +277,24 @@ class AppPreferences(context: Context) {
         _maxConcurrentDownloads.value = value.coerceAtLeast(0)
     }
 
+    // -----------------------------------------------------------------------------------
+    // TikTok web fallback extractor arg
+    // -----------------------------------------------------------------------------------
+
+    /**
+     * Pass `web_fallback` to yt-dlp's TikTok extractor. Helps on some regions/networks
+     * where the mobile API path is blocked; off by default to keep the default stable.
+     */
+    private val _tiktokWebFallback = MutableStateFlow(
+        prefs.getBoolean(KEY_TIKTOK_WEB_FALLBACK, false),
+    )
+    val tiktokWebFallback: StateFlow<Boolean> = _tiktokWebFallback.asStateFlow()
+
+    fun setTiktokWebFallback(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TIKTOK_WEB_FALLBACK, enabled).apply()
+        _tiktokWebFallback.value = enabled
+    }
+
     companion object {
         const val PREFS_NAME = "app_prefs"
         private const val KEY_BROWSER_OPT_IN = "browser_opt_in"
@@ -289,6 +307,7 @@ class AppPreferences(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_AUTO_RESUME_DOWNLOADS = "auto_resume_downloads"
         private const val KEY_MAX_CONCURRENT_DOWNLOADS = "max_concurrent_downloads"
+        private const val KEY_TIKTOK_WEB_FALLBACK = "tiktok_web_fallback"
         private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
         private const val KEY_CUSTOM_PLATFORM_KEYS = "custom_platform_keys"
         private const val KEY_DEFAULT_QUALITY = "default_quality"

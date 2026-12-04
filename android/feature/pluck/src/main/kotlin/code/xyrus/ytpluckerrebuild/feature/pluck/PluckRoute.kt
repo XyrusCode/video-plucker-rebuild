@@ -16,6 +16,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun PluckRoute(
     onOpenSettings: () -> Unit,
+    onOpenCookies: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: PluckViewModel = koinViewModel()
@@ -49,6 +50,7 @@ fun PluckRoute(
         onEvent = viewModel::onEvent,
         snackbarHostState = snackbarHostState,
         onOpenSettings = onOpenSettings,
+        onOpenCookies = onOpenCookies,
         modifier = modifier.testTag("pluck_screen"),
     )
 }
