@@ -165,11 +165,6 @@ object BookmarksParser {
      * VK's mobile favourites page has no JSON endpoint, so the video cards are lifted out of
      * the HTML. Best effort by nature: if VK changes the markup this returns an empty list,
      * which the UI reports as "nothing found" rather than pretending it loaded.
-     */
-    /**
-     * VK's mobile favourites page has no JSON endpoint, so the video cards are lifted out of
-     * the HTML. Best effort by nature: if VK changes the markup this returns an empty list,
-     * which the UI reports as "nothing found" rather than pretending it loaded.
      *
      * Group 1 is the anchor's own attributes (VK puts the title there, not on the image), group 2
      * is the object id including its sign (`-123_456` is a clip), group 3 the attributes after

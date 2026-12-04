@@ -318,7 +318,7 @@ class BookmarksRepositoryImpl(
                                     put("hl", "en")
                                     put("gl", "US")
                                 },
-                            ),
+                            )
                         },
                     )
                     payload.keys().forEach { key ->

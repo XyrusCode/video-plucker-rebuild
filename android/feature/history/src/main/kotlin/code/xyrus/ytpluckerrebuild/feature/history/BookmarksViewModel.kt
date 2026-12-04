@@ -79,7 +79,7 @@ class BookmarksViewModel(
                 updateState {
                     it.copy(
                         loading = false,
-                        noCredentials = true
+                        noCredentials = true,
                         connectedSites = emptySet(),
                         allItems = emptyList(),
                         items = emptyList(),
