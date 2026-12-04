@@ -1,6 +1,7 @@
 package code.xyrus.ytpluckerrebuild.core.data.di
 
 import android.content.Context
+import code.xyrus.ytpluckerrebuild.core.data.bookmarks.BookmarksRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.download.DownloadRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
 import code.xyrus.ytpluckerrebuild.core.data.events.ProcessLifecycleVisibility
@@ -28,6 +29,7 @@ import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.WifiNetworks
+import code.xyrus.ytpluckerrebuild.core.domain.repository.BookmarksRepository
 import code.xyrus.ytpluckerrebuild.core.engine.EngineFetcher
 import code.xyrus.ytpluckerrebuild.core.engine.EngineManager
 import com.russhwolf.settings.Settings
@@ -82,6 +84,7 @@ val dataModule = module {
     single<DownloadRepository> { DownloadRepositoryImpl(get()) }
     single { AppPreferences(androidContext()) }
     single { FeatureFlags() }
+    single<BookmarksRepository> { BookmarksRepositoryImpl(get()) }
     single { NetworkMonitor(androidContext()) }
 
     single<WifiNetworks> { get<LockNetworks>() }

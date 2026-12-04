@@ -76,6 +76,7 @@ class PluckViewModel(
             is PluckEvent.CancelJob -> sendControlAction(event.jobId, DownloadService.ACTION_STOP)
             is PluckEvent.QueueFailedJob -> onQueueForLater(event.job)
             is PluckEvent.ConfirmDuplicate -> confirmDuplicate(event.skipDuplicates)
+            is PluckEvent.Prefill -> prefill(event.url, event.qualityId)
             PluckEvent.Refresh -> {
                 refreshParked()
                 QueueStore.reload(app)
@@ -109,6 +110,12 @@ class PluckViewModel(
 
     private fun prefillAndAnalyze(url: String) {
         updateState { it.copy(url = url, error = null) }
+        onAnalyze()
+    }
+
+    private fun prefill(url: String, qualityId: String) {
+        val quality = Quality.fromId(qualityId)
+        updateState { it.copy(url = url, quality = quality, error = null, phase = AnalysisPhase.Idle, meta = null, duplicate = null) }
         onAnalyze()
     }
 

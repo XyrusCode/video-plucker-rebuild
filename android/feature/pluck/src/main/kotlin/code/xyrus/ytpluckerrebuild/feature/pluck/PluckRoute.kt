@@ -17,6 +17,11 @@ import org.koin.androidx.compose.koinViewModel
 fun PluckRoute(
     onOpenSettings: () -> Unit,
     onOpenCookies: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    prefillUrl: String? = null,
+    prefillQualityId: String? = null,
+    onPrefillConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val viewModel: PluckViewModel = koinViewModel()
@@ -26,6 +31,12 @@ fun PluckRoute(
 
     // Re-read parked jobs and queue when returning to the screen (notification actions can mutate).
     LaunchedEffect(Unit) { viewModel.onEvent(PluckEvent.Refresh) }
+
+    LaunchedEffect(prefillUrl, prefillQualityId) {
+        val url = prefillUrl ?: return@LaunchedEffect
+        viewModel.onEvent(PluckEvent.Prefill(url = url, qualityId = prefillQualityId ?: ""))
+        onPrefillConsumed()
+    }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -51,6 +62,8 @@ fun PluckRoute(
         snackbarHostState = snackbarHostState,
         onOpenSettings = onOpenSettings,
         onOpenCookies = onOpenCookies,
+        onOpenHistory = onOpenHistory,
+        onOpenBookmarks = onOpenBookmarks,
         modifier = modifier.testTag("pluck_screen"),
     )
 }
