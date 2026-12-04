@@ -687,7 +687,6 @@ class DownloadService : Service(), KoinComponent {
 
     private fun autoResumeDownloadsEnabled(): Boolean = prefs.autoResumeDownloads.value
 
-    /** Copy the finished media file(s) from the staging dir into the public gallery by type. */
     /**
      * Publishes each finished file, and records it in the ledger and the History log when it
      * carries a video id / a url is known. The stream path passes no url, so anime episodes
