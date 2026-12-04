@@ -54,6 +54,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.OcChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.OcIconButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.OcTextField
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.OcStateColors
 import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -571,13 +572,21 @@ private fun statusLabel(status: JobStatus): String = when (status) {
 @Composable
 private fun statusColors(status: JobStatus) = when (status) {
     JobStatus.RUNNING -> OcTheme.colors.info
-    JobStatus.QUEUED -> OcTheme.colors.pending
+    JobStatus.QUEUED -> mutedState()
     JobStatus.PAUSED -> OcTheme.colors.warning
     JobStatus.WAITING_FOR_NETWORK -> OcTheme.colors.warning
     JobStatus.COMPLETED -> OcTheme.colors.success
     JobStatus.FAILED -> OcTheme.colors.danger
-    JobStatus.CANCELLED -> OcTheme.colors.idle
+    JobStatus.CANCELLED -> mutedState()
 }
+
+/** Neutral badge state for held jobs (queued/cancelled): muted fg on a faint layer. */
+@Composable
+private fun mutedState() = OcStateColors(
+    fg = OcTheme.colors.textMuted,
+    bg = OcTheme.colors.layer02,
+    border = OcTheme.colors.borderMuted,
+)
 
 private fun progressDetail(job: DownloadProgress): String {
     val parts = mutableListOf<String>()
