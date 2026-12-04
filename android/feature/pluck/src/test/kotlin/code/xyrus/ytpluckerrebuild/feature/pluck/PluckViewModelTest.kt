@@ -5,11 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import code.xyrus.ytpluckerrebuild.core.data.download.QueueStore
 import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
 import code.xyrus.ytpluckerrebuild.core.domain.DownloadRepository
+import code.xyrus.ytpluckerrebuild.core.domain.PendingShare
 import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
+import code.xyrus.ytpluckerrebuild.core.domain.SharedContent
 import code.xyrus.ytpluckerrebuild.core.domain.model.DownloadProgress
-import code.xyrus.ytpluckerrebuild.core.domain.model.PendingShare
 import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
-import code.xyrus.ytpluckerrebuild.core.domain.model.SharedContent
 import code.xyrus.ytpluckerrebuild.core.domain.model.VideoMeta
 import code.xyrus.ytpluckerrebuild.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
