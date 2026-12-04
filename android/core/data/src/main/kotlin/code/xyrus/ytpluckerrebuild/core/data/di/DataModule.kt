@@ -1,6 +1,7 @@
 package code.xyrus.ytpluckerrebuild.core.data.di
 
 import android.content.Context
+import code.xyrus.ytpluckerrebuild.core.data.download.DownloadRepositoryImpl
 import code.xyrus.ytpluckerrebuild.core.data.events.AppVisibility
 import code.xyrus.ytpluckerrebuild.core.data.events.ProcessLifecycleVisibility
 import code.xyrus.ytpluckerrebuild.core.data.lock.AndroidLockNetworks
@@ -9,6 +10,9 @@ import code.xyrus.ytpluckerrebuild.core.data.lock.LockTrust
 import code.xyrus.ytpluckerrebuild.core.data.lock.PowerScreenState
 import code.xyrus.ytpluckerrebuild.core.data.lock.ScreenState
 import code.xyrus.ytpluckerrebuild.core.data.lock.VisibilityAppLock
+import code.xyrus.ytpluckerrebuild.core.data.network.NetworkMonitor
+import code.xyrus.ytpluckerrebuild.core.data.prefs.AppPreferences
+import code.xyrus.ytpluckerrebuild.core.data.prefs.FeatureFlags
 import code.xyrus.ytpluckerrebuild.core.data.settings.PreferencesSettingsRepository
 import code.xyrus.ytpluckerrebuild.core.data.share.FileShareStore
 import code.xyrus.ytpluckerrebuild.core.data.share.ShareStore
@@ -17,6 +21,7 @@ import code.xyrus.ytpluckerrebuild.core.data.star.PreferencesGitHubStarRepositor
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubUpdateRepository
 import code.xyrus.ytpluckerrebuild.core.data.update.GitHubWhatsNewRepository
 import code.xyrus.ytpluckerrebuild.core.domain.AppLock
+import code.xyrus.ytpluckerrebuild.core.domain.DownloadRepository
 import code.xyrus.ytpluckerrebuild.core.domain.GitHubStarRepository
 import code.xyrus.ytpluckerrebuild.core.domain.SettingsRepository
 import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
@@ -32,7 +37,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import java.io.File
-
 /** Qualifier of the process-wide [CoroutineScope] that owns shared work. */
 val AppScope = named("AppScope")
 
@@ -69,6 +73,12 @@ val dataModule = module {
         GitHubWhatsNewRepository(fetchReleases = { emptyList() }, prefs = get(SettingsStore))
     }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
+
+    // Download / engine (stores are objects; bindings here for stateful/DI-managed pieces).
+    single<DownloadRepository> { DownloadRepositoryImpl() }
+    single { AppPreferences(androidContext()) }
+    single { FeatureFlags() }
+    single { NetworkMonitor(androidContext()) }
 
     single<WifiNetworks> { get<LockNetworks>() }
     single<AppLock> {
