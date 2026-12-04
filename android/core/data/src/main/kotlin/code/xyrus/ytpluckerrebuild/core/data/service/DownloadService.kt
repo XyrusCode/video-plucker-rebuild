@@ -122,6 +122,7 @@ class DownloadService : Service(), KoinComponent {
     }
 
     private val jobParams = ConcurrentHashMap<String, PendingJob>()
+
     /** Stream jobs retain their identity after finishing so a failure cannot offer a dead
      * HLS URL as a Queue item — the stream must be re-resolved in the Anime tab. */
     private val streamJobs = ConcurrentHashMap.newKeySet<String>()
@@ -766,9 +767,8 @@ class DownloadService : Service(), KoinComponent {
      * available, in which case yt-dlp runs unauthenticated. Delegates to [CookieResolver]
      * so the analyze path resolves the exact same cookies as the download path.
      */
-    private fun resolveCookies(url: String, jobId: String): Pair<String, Boolean>? {
-        return CookieResolver.resolveCookies(applicationContext, prefs, url, jobId)
-    }
+    private fun resolveCookies(url: String, jobId: String): Pair<String, Boolean>? =
+        CookieResolver.resolveCookies(applicationContext, prefs, url, jobId)
 
     private fun cancelJob(jobId: String) {
         // Signal intent, kill the process tree, and cancel the coroutine.
