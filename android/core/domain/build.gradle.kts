@@ -5,7 +5,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.beppe2880.opencodemobile.core.domain"
+        namespace = "code.xyrus.ytpluckerrebuild.core.domain"
         compileSdk = 37
         minSdk = 26
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }

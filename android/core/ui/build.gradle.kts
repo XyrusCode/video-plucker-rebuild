@@ -7,7 +7,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.beppe2880.opencodemobile.core.ui"
+        namespace = "code.xyrus.ytpluckerrebuild.core.ui"
         compileSdk = 37
         minSdk = 26
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
@@ -53,7 +53,7 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "io.github.beppe2880.opencodemobile.core.ui.resources"
+    packageOfResClass = "code.xyrus.ytpluckerrebuild.core.ui.resources"
     publicResClass = true
     generateResClass = always
 }

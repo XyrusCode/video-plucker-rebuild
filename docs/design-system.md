@@ -2,7 +2,7 @@
 
 The app mirrors the OpenCode V2 web UI: dense but calm, neutral greys, hairline borders,
 small radii, accent used sparingly. Everything lives in `android/core/ui`
-(`io.github.beppe2880.opencodemobile.core.ui`). Feature code uses only these tokens and `Oc*` components;
+(`code.xyrus.ytpluckerrebuild.core.ui`). Feature code uses only these tokens and `Oc*` components;
 no hard-coded colors outside `theme/OcColors.kt`.
 
 ## Theme entry points

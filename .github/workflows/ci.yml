@@ -44,7 +44,7 @@ jobs:
           seeds=app/build/outputs/mapping/benchmark/seeds.txt
           for constructor in \
             'androidx.work.OverwritingInputMerger: OverwritingInputMerger()' \
-            'io.github.beppe2880.opencodemobile.widget.RefreshWidgetAction: RefreshWidgetAction()'; do
+            'code.xyrus.ytpluckerrebuild.widget.RefreshWidgetAction: RefreshWidgetAction()'; do
             if ! grep -qxF "$constructor" "$seeds"; then
               echo "::error::R8 removed $constructor; check android/app/proguard-rules.pro."
               exit 1

@@ -130,8 +130,8 @@ Linking the `Shared` framework and building `../iosApp` need macOS with Xcode. F
 ```bash
 xcodebuild -project iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator \
   -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO build
-xcrun simctl install booted build/Debug-iphonesimulator/OpenCodeMobile.app
-xcrun simctl launch booted io.github.beppe2880.opencodemobile
+xcrun simctl install booted build/Debug-iphonesimulator/VideoPluckerRebuild.app
+xcrun simctl launch booted code.xyrus.ytpluckerrebuild
 ```
 
 Ad-hoc signing embeds the entitlements the app needs at runtime: a build with
@@ -141,13 +141,13 @@ password in the Keychain and fails to connect with error -34018.
 The Xcode build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` (needs
 `JAVA_HOME`). Set `TEAM_ID` in `../iosApp/Configuration/Config.xcconfig` to sign for a device.
 
-After every UI or behavior change, install the debug build (`io.github.beppe2880.opencodemobile.debug`)
+After every UI or behavior change, install the debug build (`code.xyrus.ytpluckerrebuild.debug`)
 on a running emulator and inspect the changed screen and Logcat. `adb reverse tcp:4096
 tcp:4096` lets the app reach the host OpenCode server at `http://localhost:4096` (it is also
 at `http://10.0.2.2:4096`). Bring the existing task back without force-stopping:
 
 ```bash
-adb -s <serial> shell am start -n io.github.beppe2880.opencodemobile.debug/io.github.beppe2880.opencodemobile.MainActivity
+adb -s <serial> shell am start -n code.xyrus.ytpluckerrebuild.debug/code.xyrus.ytpluckerrebuild.MainActivity
 adb -s <serial> logcat -d -v threadtime AndroidRuntime:E '*:S'
 ```
 

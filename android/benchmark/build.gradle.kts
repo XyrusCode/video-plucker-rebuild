@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.beppe2880.opencodemobile.benchmarks"
+    namespace = "code.xyrus.ytpluckerrebuild.benchmarks"
     compileSdk = 37
 
     defaultConfig {

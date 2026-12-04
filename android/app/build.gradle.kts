@@ -44,11 +44,11 @@ if (System.getenv("CI") != null && releaseSigning == null &&
 }
 
 android {
-    namespace = "io.github.beppe2880.opencodemobile"
+    namespace = "code.xyrus.ytpluckerrebuild"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.beppe2880.opencodemobile"
+        applicationId = "code.xyrus.ytpluckerrebuild"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode

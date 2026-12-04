@@ -16,9 +16,9 @@ changes. Match verification depth to risk.
 3. Make sure an OpenCode server listens on host port 4096
    (`opencode api get /api/info`).
 4. From `android/`: `ANDROID_SERIAL=<serial> ./gradlew :app:installDebug`
-   (application ID `io.github.beppe2880.opencodemobile.debug`).
+   (application ID `code.xyrus.ytpluckerrebuild.debug`).
 5. Bring the existing task forward without force-stopping:
-   `adb -s <serial> shell am start -n io.github.beppe2880.opencodemobile.debug/io.github.beppe2880.opencodemobile.MainActivity`.
+   `adb -s <serial> shell am start -n code.xyrus.ytpluckerrebuild.debug/code.xyrus.ytpluckerrebuild.MainActivity`.
 6. If no server is saved, connect to `http://localhost:4096` by pairing: create a
    code with `opencode pair --url http://localhost:4096` or `opencode api post /api/pair`,
    and type it with `adb shell input text` — never print it in reports or

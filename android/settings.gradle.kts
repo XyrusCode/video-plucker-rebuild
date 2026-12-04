@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OpenCodeMobile"
+rootProject.name = "VideoPluckerRebuild"
 
 include(":app")
 include(":benchmark")

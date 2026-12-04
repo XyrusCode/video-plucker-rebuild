@@ -19,7 +19,7 @@ Requirements: JDK 21, the Android SDK (compile SDK 37), and an OpenCode 2.x serv
 
 ```bash
 cd android
-./gradlew :app:installDebug          # debug build: io.github.beppe2880.opencodemobile.debug, "OpenCode Mobile Dev"
+./gradlew :app:installDebug          # debug build: code.xyrus.ytpluckerrebuild.debug, "OpenCode Mobile Dev"
 ./gradlew :app:installDebug -PfakeData=true   # sample data, no server needed
 ```
 

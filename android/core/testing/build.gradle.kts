@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.beppe2880.opencodemobile.core.testing"
+    namespace = "code.xyrus.ytpluckerrebuild.core.testing"
     compileSdk = 37
     defaultConfig {
         minSdk = 26

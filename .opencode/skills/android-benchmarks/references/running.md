@@ -14,11 +14,11 @@ ANDROID_SERIAL=<serial> ./gradlew :benchmark:connectedBenchmarkAndroidTest
 
 # One class while iterating.
 ANDROID_SERIAL=<serial> ./gradlew :benchmark:connectedBenchmarkAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=io.github.beppe2880.opencodemobile.benchmarks.IdleWorkBenchmark
+  -Pandroid.testInstrumentationRunnerArguments.class=code.xyrus.ytpluckerrebuild.benchmarks.IdleWorkBenchmark
 ```
 
-The task builds and installs `app-benchmark.apk` (`io.github.beppe2880.opencodemobile.benchmark`)
-and the test APK (`io.github.beppe2880.opencodemobile.benchmarks`), and removes them
+The task builds and installs `app-benchmark.apk` (`code.xyrus.ytpluckerrebuild.benchmark`)
+and the test APK (`code.xyrus.ytpluckerrebuild.benchmarks`), and removes them
 afterwards. The installed release and debug apps are not touched.
 
 ## Read The Results

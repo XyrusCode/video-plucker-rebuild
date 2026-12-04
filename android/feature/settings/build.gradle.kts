@@ -7,7 +7,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.beppe2880.opencodemobile.feature.settings"
+        namespace = "code.xyrus.ytpluckerrebuild.feature.settings"
         compileSdk = 37
         minSdk = 26
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
@@ -52,6 +52,6 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "io.github.beppe2880.opencodemobile.feature.settings.resources"
+    packageOfResClass = "code.xyrus.ytpluckerrebuild.feature.settings.resources"
     generateResClass = always
 }

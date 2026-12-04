@@ -46,7 +46,7 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
   documented in `tools/api-gen/src/prepare-spec.ts`.
 - To use a new API area, add its tag to `KEEP_TAGS` and regenerate.
 - Generated code is committed so Gradle builds need neither Bun nor Nix.
-- The event union is `io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent`; REST unions such as
+- The event union is `code.xyrus.ytpluckerrebuild.api.models.OpenCodeEvent`; REST unions such as
   `SessionMessageInfo` are sealed interfaces of `*Value`/`*Wrapper` wrappers.
 
 ## Server Access
