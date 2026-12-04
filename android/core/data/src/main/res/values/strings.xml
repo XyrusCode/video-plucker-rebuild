@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_channel_desc">Ongoing download progress</string>
+    <string name="download_failed">Download failed</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_report">Report</string>
+    <string name="action_queue">Queue</string>
+    <string name="updating_engine">Updating downloader…</string>
+    <string name="status_waiting_network">Waiting for network • %1$d%%</string>
+    <string name="status_paused_at">Paused at %1$d%%</string>
+    <string name="status_paused_retries">gave up after %1$d attempts, tap Resume to try again</string>
+</resources>

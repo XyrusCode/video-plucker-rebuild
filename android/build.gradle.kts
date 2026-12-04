@@ -16,7 +16,7 @@ spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
         target("**/*.kt")
-        targetExclude("**/build/**")
+        targetExclude("**/build/**", "**/core/engine/**") // vendored youtubedl-android, keep upstream style
         ktlint(ktlintVersion)
     }
     kotlinGradle {
