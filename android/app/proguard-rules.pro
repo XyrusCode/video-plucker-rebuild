@@ -17,3 +17,10 @@
 # Tink (used by androidx.security-crypto for the saved server passwords) references
 # compile-only Error Prone annotations.
 -dontwarn com.google.errorprone.annotations.**
+
+# youtubedl-android engine: preserve reflection-touched classes stripped by R8 (belt-and-suspenders;
+# the engine library also ships these as consumer rules).
+-keep class com.yausername.** { *; }
+-keep class org.apache.commons.compress.** { *; }
+-keep class org.apache.commons.io.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
