@@ -47,9 +47,9 @@ never on `:app`, other features, `core:data` or platform/network details.
   lint and the debug build (`.github/workflows/ci.yml`).
 - Commits and PR titles follow Conventional Commits: `type(scope): Description`, see
   `CONTRIBUTING.md`. Allowed scopes: `ui`, `download`, `engine`, `settings`, `data`, `deps`, `release`.
-- Releases are driven by `release-please`: merging the release PR bumps `version.txt` and
-  `CHANGELOG.md`, tags the release and attaches the signed APK. Do not edit version numbers by
-  hand in this phase.
+- Releases are tag-triggered: push a `v*` tag on `main` and `.github/workflows/release.yml`
+  builds and publishes the per-ABI/universal APKs to the GitHub Release. The app version comes
+  from `version.txt` (`-PversionName` overrides it at build time).
 - Never put URLs with credentials, cookies, tokens or private download history in issues,
   screenshots, logs or test fixtures.
 

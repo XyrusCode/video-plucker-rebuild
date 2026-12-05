@@ -70,10 +70,11 @@ Add `!` after the type for breaking changes.
 
 ## Releases
 
-[release-please](https://github.com/googleapis/release-please) opens or updates a
-`chore(release): Release x.y.z` PR after each merge to `main`. It bumps `version.txt` and
-`CHANGELOG.md`; merging it tags the release and attaches the signed APK, R8 mapping and
-SHA-256 checksums. Do not edit version files by hand during the rebuild.
+Push a `v*` tag (for example `v1.0.0`) on `main` to build and publish release APKs via
+[`.github/workflows/release.yml`](.github/workflows/release.yml). The workflow builds the
+per-ABI and universal release APKs, verifies the outputs, creates (or updates) the GitHub
+Release, and uploads the APK assets plus SHA-256 checksums. The app version comes from
+[`version.txt`](version.txt) (`-PversionName` overrides it at build time).
 
 ## Repository automation
 
@@ -84,7 +85,7 @@ SHA-256 checksums. Do not edit version files by hand during the rebuild.
 | `pr-standards.yml`, `issue-standards.yml` | Label and comment on PRs and issues that skip the templates |
 | `compliance-close.yml` | Closes them after 72 hours |
 | `stale.yml` | Marks and closes inactive issues and PRs |
-| `release.yml` | Release PR, tag, GitHub Release and signed APK |
+| `release.yml` | Tag-triggered release build and GitHub Release APK assets |
 | `labels.yml` | Syncs labels from `.github/labels.yml` |
 
 Dependabot (`.github/dependabot.yml`) updates Gradle dependencies and GitHub Actions.

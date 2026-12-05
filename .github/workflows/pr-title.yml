@@ -22,7 +22,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Keep in sync with CONTRIBUTING.md and release-please-config.json.
+          # Keep in sync with CONTRIBUTING.md.
           types: |
             feat
             fix
