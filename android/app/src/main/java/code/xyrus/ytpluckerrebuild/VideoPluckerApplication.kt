@@ -7,6 +7,7 @@ import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.engine.EngineFetcher
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -89,8 +90,11 @@ class VideoPluckerApplication : Application(), KoinComponent {
                 _engineState.value = EngineState.Ready
                 runCatching { YoutubeDL.updateYoutubeDL(this@VideoPluckerApplication) }
                     .onFailure { Log.w(TAG, "yt-dlp self-update skipped", it) }
-            } catch (e: Exception) {
-                _engineState.value = EngineState.Failed(e.message ?: "Engine initialization failed")
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
+                _engineState.value = EngineState.Failed(
+                    e.message ?: e.cause?.message ?: "Engine initialization failed",
+                )
                 Log.e(TAG, "Failed to initialize yt-dlp/ffmpeg", e)
             }
         }
