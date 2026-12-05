@@ -24,3 +24,7 @@
 -keep class org.apache.commons.compress.** { *; }
 -keep class org.apache.commons.io.** { *; }
 -keep class com.fasterxml.jackson.** { *; }
+# Optional JDK/XZ classes referenced by kept Jackson/commons-compress code; not on Android classpath.
+-dontwarn java.beans.**
+-dontwarn org.w3c.dom.bootstrap.**
+-dontwarn org.tukaani.xz.**
