@@ -219,7 +219,7 @@ fun PluckScreen(
                                 },
                             )
                         }
-                    } else if (visibleJobs.isEmpty() && (state.filter != DownloadFilter.All && state.filter != DownloadFilter.Queued || queued.isEmpty())) {
+                    } else if (visibleJobs.isEmpty() && ((state.filter != DownloadFilter.All && state.filter != DownloadFilter.Queued) || queued.isEmpty())) {
                         item(key = "empty-filter") {
                             VpEmptyState(
                                 icon = Icons.Outlined.Download,

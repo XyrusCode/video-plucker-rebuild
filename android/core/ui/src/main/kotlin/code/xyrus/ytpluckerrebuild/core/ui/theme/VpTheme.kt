@@ -55,13 +55,13 @@ object VpRadius {
 /** Shared motion vocabulary. Progress is linear-ish; surfaces enter with the standard curve. */
 @Immutable
 object VpMotion {
-    const val Fast: Int = 120
-    const val Base: Int = 220
-    const val Slow: Int = 360
+    const val FAST: Int = 120
+    const val BASE: Int = 220
+    const val SLOW: Int = 360
 
-    val progress: AnimationSpec<Float> = tween(Slow, easing = LinearOutSlowInEasing)
-    val enter: AnimationSpec<Float> = tween(Base, easing = FastOutSlowInEasing)
-    val quick: AnimationSpec<Float> = tween(Fast, easing = FastOutSlowInEasing)
+    val progress: AnimationSpec<Float> = tween(SLOW, easing = LinearOutSlowInEasing)
+    val enter: AnimationSpec<Float> = tween(BASE, easing = FastOutSlowInEasing)
+    val quick: AnimationSpec<Float> = tween(FAST, easing = FastOutSlowInEasing)
 }
 
 /** Resolves the user's theme choice (System / Light / Dark). */
