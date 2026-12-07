@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -24,30 +25,43 @@ import androidx.compose.material.icons.outlined.AddToQueue
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkItem
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkList
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkSite
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButtonVariant
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcCard
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcChip
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcIconButton
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSkeleton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,65 +71,56 @@ fun BookmarksScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val visibleFailures = state.failures.filterKeys { state.filter.shows(it) }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = OcSpacing.gutter)
-                .padding(bottom = OcSpacing.lg),
-        ) {
-            Spacer(Modifier.height(OcSpacing.sm))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OcIconButton(
-                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Back",
-                    onClick = onBack,
-                    tint = c.iconMuted,
-                )
-                Column(modifier = Modifier.weight(1f).padding(start = OcSpacing.xs)) {
-                    Text(
-                        text = "Bookmarks",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = c.textBase,
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            VpTopBar(
+                title = stringResource(R.string.bookmarks_title),
+                subtitle = stringResource(R.string.bookmarks_saved, state.items.size),
+                leading = {
+                    VpIconButton(
+                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.files_back),
+                        onClick = onBack,
+                        tint = c.iconMuted,
+                        testTag = "bookmarks_back",
                     )
-                    Text(
-                        text = bookmarkCountLabel(state),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.textMuted,
+                },
+                actions = {
+                    VpIconButton(
+                        icon = Icons.Outlined.Download,
+                        contentDescription = stringResource(R.string.bookmarks_pluck_all),
+                        onClick = { onEvent(BookmarksEvent.PluckAllVisible) },
+                        enabled = !state.loading && state.items.isNotEmpty(),
+                        tint = if (state.loading || state.items.isEmpty()) c.textTertiary else c.accent,
+                        testTag = "bookmarks_pluck_all",
                     )
-                }
-                OcIconButton(
-                    icon = Icons.Outlined.Download,
-                    contentDescription = "Pluck all visible",
-                    onClick = { onEvent(BookmarksEvent.PluckAllVisible) },
-                    tint = if (state.loading || state.items.isEmpty()) c.iconMuted else c.textAccent,
-                )
-                OcIconButton(
-                    icon = Icons.Outlined.Refresh,
-                    contentDescription = "Refresh",
-                    onClick = { onEvent(BookmarksEvent.Refresh) },
-                    tint = if (state.loading) c.iconMuted else c.textAccent,
-                )
-            }
+                    VpIconButton(
+                        icon = Icons.Outlined.Refresh,
+                        contentDescription = stringResource(R.string.bookmarks_refresh),
+                        onClick = { onEvent(BookmarksEvent.Refresh) },
+                        enabled = !state.loading,
+                        tint = if (state.loading) c.textTertiary else c.iconMuted,
+                        testTag = "bookmarks_refresh",
+                    )
+                },
+            )
 
             if (state.filters.size > 1) {
-                Spacer(Modifier.height(OcSpacing.sm))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
                 ) {
                     state.filters.forEach { filter ->
-                        OcChip(
-                            text = filter.label,
+                        VpFilterChip(
+                            text = filter.label(),
                             onClick = { onEvent(BookmarksEvent.SelectFilter(filter)) },
                             selected = filter == state.filter,
                             enabled = !state.loading,
@@ -125,19 +130,16 @@ fun BookmarksScreen(
             }
 
             if (state.filter.shows(BookmarkSite.YOUTUBE)) {
-                Spacer(Modifier.height(OcSpacing.sm))
-                Text(
-                    text = "YouTube list",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = c.textMuted,
-                )
-                Spacer(Modifier.height(OcSpacing.xs))
+                VpSectionHeader(title = stringResource(R.string.bookmarks_youtube_list))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = VpSpacing.gutter),
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
                 ) {
                     youtubeLists(state).forEach { list ->
-                        OcChip(
+                        VpFilterChip(
                             text = list.label,
                             onClick = { onEvent(BookmarksEvent.SelectYoutubeList(list.id)) },
                             selected = list.id == state.youtubeListId,
@@ -147,90 +149,107 @@ fun BookmarksScreen(
                 }
             }
 
-            Spacer(Modifier.height(OcSpacing.md))
-
             visibleFailures.forEach { (site, message) ->
-                OcCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    borderColor = c.warning.border,
+                VpCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
                     color = c.warning.bg,
+                    borderColor = c.warning.border,
                 ) {
-                    Column(modifier = Modifier.padding(OcSpacing.md)) {
-                        Text(
-                            text = site.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = c.warning.fg,
-                        )
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.textMuted,
-                        )
+                    Column(Modifier.padding(VpSpacing.md)) {
+                        Text(site.label, style = MaterialTheme.typography.titleSmall, color = c.warning.fg)
+                        Text(message, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                     }
                 }
-                Spacer(Modifier.height(OcSpacing.sm))
             }
 
             if (state.truncated.any { state.filter.shows(it) }) {
                 Text(
-                    text = "Long list: only the first pages were read",
+                    text = stringResource(R.string.bookmarks_truncated),
                     style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
+                    color = c.textSecondary,
+                    modifier = Modifier.padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
                 )
-                Spacer(Modifier.height(OcSpacing.sm))
             }
 
             when {
-                state.loading && state.items.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = c.bgAccent)
-                    }
-                }
-                state.noCredentials -> {
-                    EmptyBookmarks(
-                        title = "No site connected",
-                        subtitle = "Sign in on a site from the browser, or import that site's cookies.txt in Cookies. Connected sites appear here.",
-                    )
-                }
-                state.items.isEmpty() -> {
-                    EmptyBookmarks(
-                        title = if (visibleFailures.isEmpty()) "Nothing saved here" else "Couldn't load",
-                        subtitle = if (visibleFailures.isEmpty()) {
-                            "Nothing is saved on the sites you are connected to."
+                state.loading && state.items.isEmpty() -> BookmarksSkeleton()
+                state.noCredentials -> VpEmptyState(
+                    icon = Icons.Outlined.BookmarkBorder,
+                    title = stringResource(R.string.bookmarks_no_credentials_title),
+                    message = stringResource(R.string.bookmarks_no_credentials_body),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                state.items.isEmpty() -> VpEmptyState(
+                    icon = Icons.Outlined.BookmarkBorder,
+                    title = stringResource(
+                        if (visibleFailures.isEmpty()) {
+                            R.string.bookmarks_empty_title
                         } else {
-                            "Check the messages above, then refresh."
+                            R.string.bookmarks_error_title
                         },
-                    )
-                }
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().testTag("bookmarks_list"),
-                        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-                    ) {
-                        items(state.items, key = { "${it.site.key}:${it.id}" }) { item ->
-                            BookmarkRow(
-                                item = item,
-                                showSite = state.filter == BookmarkFilter.ALL,
-                                onOpenUrl = { onEvent(BookmarksEvent.OpenUrl(item.url)) },
-                                onCopyLink = {
-                                    clipboard.setText(AnnotatedString(item.url))
-                                    Toast.makeText(context, "Link copied", Toast.LENGTH_SHORT).show()
-                                },
-                                onQueue = { onEvent(BookmarksEvent.Queue(item)) },
-                                onPluck = { onEvent(BookmarksEvent.Pluck(item)) },
-                            )
-                        }
+                    ),
+                    message = stringResource(
+                        if (visibleFailures.isEmpty()) {
+                            R.string.bookmarks_empty_body
+                        } else {
+                            R.string.bookmarks_error_body
+                        },
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize().testTag("bookmarks_list"),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    contentPadding = PaddingValues(
+                        start = VpSpacing.gutter,
+                        end = VpSpacing.gutter,
+                        bottom = VpSpacing.xxl,
+                    ),
+                ) {
+                    items(state.items, key = { "${it.site.key}:${it.id}" }) { item ->
+                        BookmarkRow(
+                            item = item,
+                            showSite = state.filter == BookmarkFilter.ALL,
+                            onOpenUrl = { onEvent(BookmarksEvent.OpenUrl(item.url)) },
+                            onCopyLink = {
+                                clipboard.setText(AnnotatedString(item.url))
+                                Toast.makeText(context, context.getString(R.string.bookmarks_copied), Toast.LENGTH_SHORT).show()
+                            },
+                            onQueue = { onEvent(BookmarksEvent.Queue(item)) },
+                            onPluck = { onEvent(BookmarksEvent.Pluck(item)) },
+                        )
                     }
                 }
             }
         }
 
         state.duplicatePrompt?.let { prompt ->
-            DuplicatePromptOverlay(
+            DuplicatePromptDialog(
                 prompt = prompt,
                 onSkip = { onEvent(BookmarksEvent.ConfirmDuplicate(skipDuplicates = true)) },
                 onDownloadAll = { onEvent(BookmarksEvent.ConfirmDuplicate(skipDuplicates = false)) },
             )
+        }
+    }
+}
+
+@Composable
+private fun BookmarksSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(VpSpacing.gutter),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+    ) {
+        repeat(6) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VpSkeleton(Modifier.size(44.dp))
+                Spacer(Modifier.width(VpSpacing.md))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
+                    VpSkeleton(Modifier.fillMaxWidth(0.75f).height(14.dp))
+                    VpSkeleton(Modifier.fillMaxWidth(0.4f).height(10.dp))
+                }
+            }
         }
     }
 }
@@ -244,33 +263,36 @@ private fun BookmarkRow(
     onQueue: () -> Unit,
     onPluck: () -> Unit,
 ) {
-    val c = OcTheme.colors
-    OcCard(modifier = Modifier.fillMaxWidth()) {
+    val c = VpTheme.colors
+    var menu by remember { mutableStateOf(false) }
+    VpCard(
+        modifier = Modifier.fillMaxWidth().testTag("bookmark_row_${item.site.key}_${item.id}"),
+        onClick = onOpenUrl,
+    ) {
         Row(
-            modifier = Modifier.padding(OcSpacing.md),
+            modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Outlined.BookmarkBorder,
-                contentDescription = null,
-                tint = c.iconMuted,
-                modifier = Modifier.size(22.dp),
+            VpThumbnail(
+                size = 44.dp,
+                accent = c.info.fg,
+                icon = Icons.Outlined.BookmarkBorder,
             )
-            Spacer(Modifier.width(OcSpacing.md))
+            Spacer(Modifier.width(VpSpacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 if (showSite) {
                     Text(
                         text = item.site.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = c.textAccent,
+                        color = c.accent,
                     )
                 }
                 Text(
                     text = item.title,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.textBase,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textPrimary,
                 )
                 val subtitle = listOfNotNull(
                     item.author,
@@ -282,108 +304,99 @@ private fun BookmarkRow(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted,
+                        color = c.textSecondary,
                     )
                 }
             }
-            OcIconButton(
-                icon = Icons.Outlined.Link,
-                contentDescription = "Copy original link",
-                onClick = onCopyLink,
-                tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                contentDescription = "Open source URL",
-                onClick = onOpenUrl,
-                tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.Outlined.AddToQueue,
-                contentDescription = "Queue",
-                onClick = onQueue,
-                tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.Outlined.Download,
-                contentDescription = "Pluck",
-                onClick = onPluck,
-                tint = c.textAccent,
-            )
+            Box {
+                VpIconButton(
+                    icon = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.files_more),
+                    onClick = { menu = true },
+                    tint = c.iconMuted,
+                )
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_copy)) },
+                        leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
+                        onClick = {
+                            menu = false
+                            onCopyLink()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_open)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
+                        onClick = {
+                            menu = false
+                            onOpenUrl()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_queue)) },
+                        leadingIcon = { Icon(Icons.Outlined.AddToQueue, contentDescription = null) },
+                        onClick = {
+                            menu = false
+                            onQueue()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks_pluck), color = c.accent) },
+                        leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null, tint = c.accent) },
+                        onClick = {
+                            menu = false
+                            onPluck()
+                        },
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun DuplicatePromptOverlay(
+private fun DuplicatePromptDialog(
     prompt: BookmarkDuplicatePrompt,
     onSkip: () -> Unit,
     onDownloadAll: () -> Unit,
 ) {
-    val c = OcTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(OcSpacing.gutter),
-        contentAlignment = Alignment.Center,
-    ) {
-        OcCard(
-            modifier = Modifier.fillMaxWidth(),
-            borderColor = c.warning.border,
-            color = c.warning.bg,
-        ) {
-            Column(
-                modifier = Modifier.padding(OcSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
-            ) {
-                Text(
-                    text = if (prompt.count == 1) {
-                        "Already downloaded: ${prompt.title ?: "this video"}"
-                    } else {
-                        "${prompt.count} items are already downloaded"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.textBase,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                    OcButton(text = "Skip duplicates", onClick = onSkip, compact = true)
-                    OcButton(
-                        text = "Download all",
-                        onClick = onDownloadAll,
-                        variant = OcButtonVariant.Secondary,
-                        compact = true,
-                    )
-                }
+    val c = VpTheme.colors
+    AlertDialog(
+        onDismissRequest = onSkip,
+        containerColor = c.surfaceRaised,
+        titleContentColor = c.textPrimary,
+        textContentColor = c.textSecondary,
+        shape = RoundedCornerShape(VpRadius.xl),
+        title = { Text(stringResource(R.string.bookmarks_dup_title), style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Text(
+                if (prompt.count == 1) {
+                    stringResource(R.string.bookmarks_dup_one, prompt.title ?: "")
+                } else {
+                    stringResource(R.string.bookmarks_dup_many, prompt.count)
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDownloadAll) {
+                Text(stringResource(R.string.bookmarks_dup_all), color = c.accent)
             }
-        }
-    }
+        },
+        dismissButton = {
+            TextButton(onClick = onSkip) {
+                Text(stringResource(R.string.bookmarks_dup_skip), color = c.textSecondary)
+            }
+        },
+    )
 }
 
 @Composable
-private fun EmptyBookmarks(title: String, subtitle: String) {
-    val c = OcTheme.colors
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = OcSpacing.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.BookmarkBorder,
-            contentDescription = null,
-            tint = c.iconMuted,
-            modifier = Modifier.size(28.dp),
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = c.textBase,
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textMuted,
-        )
-    }
+private fun BookmarkFilter.label(): String = when (this) {
+    BookmarkFilter.ALL -> stringResource(R.string.bookmarks_filter_all)
+    BookmarkFilter.YOUTUBE -> stringResource(R.string.bookmarks_filter_youtube)
+    BookmarkFilter.TIKTOK -> stringResource(R.string.bookmarks_filter_tiktok)
+    BookmarkFilter.TWITTER -> stringResource(R.string.bookmarks_filter_x)
+    BookmarkFilter.VK -> stringResource(R.string.bookmarks_filter_vk)
 }
 
 private fun youtubeLists(state: BookmarksState): List<BookmarkList> = state.youtubeLists.ifEmpty {
@@ -391,16 +404,6 @@ private fun youtubeLists(state: BookmarksState): List<BookmarkList> = state.yout
         BookmarkList("WL", "Watch Later", builtIn = true),
         BookmarkList("LL", "Liked videos", builtIn = true),
     )
-}
-
-private fun bookmarkCountLabel(state: BookmarksState): String = when {
-    state.loading -> "Loading…"
-    state.items.isEmpty() -> "0 saved"
-    else -> {
-        val sites = state.items.map { it.site.label }.distinct()
-        "${state.items.size} saved" +
-            if (state.filter == BookmarkFilter.ALL && sites.size > 1) " · ${sites.joinToString()}" else ""
-    }
 }
 
 private fun durationLabel(totalSeconds: Int): String {
