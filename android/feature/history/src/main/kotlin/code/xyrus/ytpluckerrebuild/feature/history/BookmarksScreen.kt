@@ -59,6 +59,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSkeleton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.text.formatClock
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
@@ -296,7 +297,7 @@ private fun BookmarkRow(
                 )
                 val subtitle = listOfNotNull(
                     item.author,
-                    item.durationSeconds?.takeIf { it > 0 }?.let(::durationLabel),
+                    item.durationSeconds?.takeIf { it > 0 }?.let { formatClock(it.toLong()) },
                 ).joinToString(" · ")
                 if (subtitle.isNotBlank()) {
                     Text(
@@ -404,11 +405,4 @@ private fun youtubeLists(state: BookmarksState): List<BookmarkList> = state.yout
         BookmarkList("WL", "Watch Later", builtIn = true),
         BookmarkList("LL", "Liked videos", builtIn = true),
     )
-}
-
-private fun durationLabel(totalSeconds: Int): String {
-    val h = totalSeconds / 3600
-    val m = (totalSeconds % 3600) / 60
-    val s = totalSeconds % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }

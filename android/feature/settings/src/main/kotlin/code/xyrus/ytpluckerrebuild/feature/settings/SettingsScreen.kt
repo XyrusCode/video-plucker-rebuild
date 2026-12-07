@@ -62,6 +62,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheet
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheetHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSwitchRow
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.text.formatBytes
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.Res
@@ -144,7 +145,6 @@ import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_version
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_walkthrough
 import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_walkthrough_subtitle
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -740,17 +740,5 @@ private fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit)
             titleColor = c.danger.fg,
             leading = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = c.danger.fg) },
         )
-    }
-}
-
-private fun formatBytes(bytes: Long): String {
-    if (bytes <= 0) return "0 B"
-    val kb = bytes / 1024.0
-    val mb = kb / 1024
-    val gb = mb / 1024
-    return when {
-        gb >= 1 -> String.format(Locale.US, "%.1f GB", gb)
-        mb >= 1 -> String.format(Locale.US, "%.1f MB", mb)
-        else -> String.format(Locale.US, "%.0f KB", kb)
     }
 }

@@ -33,7 +33,7 @@ fun VpSpeedGraph(
         drawLine(track, Offset(0f, h), Offset(w, h), strokeWidth = 1f)
         if (samples.isEmpty()) return@Canvas
 
-        val max = samples.max().coerceAtLeast(1f)
+        val max = (samples.maxOrNull() ?: 0f).coerceAtLeast(1f)
         val step = if (samples.size == 1) w else w / (samples.size - 1)
         val points = samples.mapIndexed { index, value ->
             Offset(

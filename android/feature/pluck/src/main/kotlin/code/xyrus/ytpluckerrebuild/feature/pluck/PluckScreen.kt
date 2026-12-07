@@ -94,6 +94,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
 import code.xyrus.ytpluckerrebuild.core.ui.components.isActiveTransfer
 import code.xyrus.ytpluckerrebuild.core.ui.components.vpIcon
 import code.xyrus.ytpluckerrebuild.core.ui.components.vpStateColors
+import code.xyrus.ytpluckerrebuild.core.ui.text.formatClock
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
@@ -853,7 +854,7 @@ private fun MetaPreview(meta: VideoMeta) {
             )
             val details = buildList {
                 meta.uploader?.takeIf { it.isNotBlank() }?.let { add(it) }
-                meta.durationSeconds?.let { add(formatDuration(it)) }
+                meta.durationSeconds?.let { add(formatClock(it.toLong())) }
             }
             if (details.isNotEmpty()) {
                 Text(
@@ -1034,21 +1035,6 @@ private fun JobStatus.label(): String = when (this) {
 
 private fun hostOf(url: String): String? =
     runCatching { Uri.parse(url).host?.removePrefix("www.") }.getOrNull()?.takeIf { it.isNotBlank() }
-
-private fun formatClock(seconds: Long): String {
-    val total = seconds.coerceAtLeast(0)
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-}
-
-private fun formatDuration(seconds: Int): String {
-    val h = seconds / 3600
-    val m = (seconds % 3600) / 60
-    val s = seconds % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-}
 
 private fun isQualityAvailable(quality: Quality, availableHeights: List<Int>): Boolean {
     val h = quality.id.toIntOrNull() ?: return true

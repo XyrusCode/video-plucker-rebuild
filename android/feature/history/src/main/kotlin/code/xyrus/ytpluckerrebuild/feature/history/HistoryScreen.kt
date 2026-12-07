@@ -59,6 +59,7 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSkeleton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.text.formatBytes
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 import java.time.Instant
@@ -66,7 +67,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 @Composable
 fun HistoryScreen(
@@ -330,7 +330,7 @@ private fun FileRow(
                     Text(
                         text = listOfNotNull(
                             entry.platform.takeIf { it.isNotBlank() },
-                            formatSize(entry.sizeBytes).takeIf { item.isCompleted },
+                            entry.sizeBytes?.takeIf { it > 0 }?.let { formatBytes(it) }.takeIf { item.isCompleted },
                         ).joinToString(" · "),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -429,9 +429,3 @@ private fun groupByDay(items: List<HistoryItem>): List<Pair<LocalDate, List<Hist
         .groupBy { Instant.ofEpochMilli(it.entry.downloadedAt).atZone(ZoneId.systemDefault()).toLocalDate() }
         .toSortedMap(compareByDescending { it })
         .map { (date, entries) -> date to entries }
-
-private fun formatSize(bytes: Long?): String? {
-    if (bytes == null || bytes <= 0) return null
-    val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 1024) String.format(Locale.US, "%.2f GB", mb / 1024) else String.format(Locale.US, "%.1f MB", mb)
-}
