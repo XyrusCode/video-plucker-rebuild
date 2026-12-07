@@ -44,7 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.domain.APP_LOCK_MINUTE_CHOICES
-import code.xyrus.ytpluckerrebuild.core.domain.Quality
+import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
 import code.xyrus.ytpluckerrebuild.core.domain.ShareOpens
 import code.xyrus.ytpluckerrebuild.core.domain.ThemeMode
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
