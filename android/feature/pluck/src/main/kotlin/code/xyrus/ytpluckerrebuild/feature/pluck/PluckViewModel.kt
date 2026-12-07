@@ -23,6 +23,7 @@ import code.xyrus.ytpluckerrebuild.core.data.service.retryQuality
 import code.xyrus.ytpluckerrebuild.core.domain.DownloadRepository
 import code.xyrus.ytpluckerrebuild.core.domain.ShareRepository
 import code.xyrus.ytpluckerrebuild.core.domain.model.DownloadProgress
+import code.xyrus.ytpluckerrebuild.core.domain.model.JobStatus
 import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
 import code.xyrus.ytpluckerrebuild.core.domain.model.QueuedItem
 import code.xyrus.ytpluckerrebuild.core.domain.model.isTikTokPhotoUrl
@@ -77,6 +78,11 @@ class PluckViewModel(
             is PluckEvent.QueueFailedJob -> onQueueForLater(event.job)
             is PluckEvent.ConfirmDuplicate -> confirmDuplicate(event.skipDuplicates)
             is PluckEvent.Prefill -> prefill(event.url, event.qualityId)
+            is PluckEvent.SelectFilter -> updateState { it.copy(filter = event.filter) }
+            PluckEvent.OpenAddSheet -> updateState { it.copy(addSheetOpen = true) }
+            PluckEvent.DismissAddSheet -> updateState { it.copy(addSheetOpen = false) }
+            is PluckEvent.OpenJobDetail -> updateState { it.copy(detailJobId = event.jobId) }
+            PluckEvent.DismissJobDetail -> updateState { it.copy(detailJobId = null) }
             PluckEvent.Refresh -> {
                 refreshParked()
                 QueueStore.reload(app)
@@ -92,7 +98,18 @@ class PluckViewModel(
                 progress.values.forEach { byId[it.jobId] = it }
                 byId.values.sortedBy { it.jobId } to queued
             }.collect { (jobs, queued) ->
-                updateState { it.copy(jobs = jobs, queued = queued) }
+                updateState { state ->
+                    val alive = jobs.mapTo(HashSet()) { it.jobId }
+                    val history = state.speedHistory
+                        .filterKeys { it in alive }
+                        .toMutableMap()
+                    jobs.forEach { job ->
+                        if (job.status == JobStatus.RUNNING && job.speedBytesPerSec > 0f) {
+                            history[job.jobId] = (history[job.jobId].orEmpty() + job.speedBytesPerSec).takeLast(60)
+                        }
+                    }
+                    state.copy(jobs = jobs, queued = queued, speedHistory = history)
+                }
             }
         }
     }
@@ -109,13 +126,23 @@ class PluckViewModel(
     }
 
     private fun prefillAndAnalyze(url: String) {
-        updateState { it.copy(url = url, error = null) }
+        updateState { it.copy(url = url, error = null, addSheetOpen = true) }
         onAnalyze()
     }
 
     private fun prefill(url: String, qualityId: String) {
         val quality = Quality.fromId(qualityId)
-        updateState { it.copy(url = url, quality = quality, error = null, phase = AnalysisPhase.Idle, meta = null, duplicate = null) }
+        updateState {
+            it.copy(
+                url = url,
+                quality = quality,
+                error = null,
+                phase = AnalysisPhase.Idle,
+                meta = null,
+                duplicate = null,
+                addSheetOpen = true,
+            )
+        }
         onAnalyze()
     }
 
@@ -299,6 +326,7 @@ class PluckViewModel(
     private fun onDismiss(jobId: String) {
         repository.clear(jobId)
         ActiveJobStore.remove(app, jobId)
+        updateState { if (it.detailJobId == jobId) it.copy(detailJobId = null) else it }
         refreshParked()
     }
 
