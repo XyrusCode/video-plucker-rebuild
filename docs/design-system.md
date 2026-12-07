@@ -1,162 +1,135 @@
 # Video Plucker Rebuild design system
 
-The app uses a dense but calm design language inherited from the OpenCode Mobile chassis:
-neutral greys, hairline borders, small radii and a sparing accent. Everything lives in
+The app uses **Transfer Deck**, a downloader-first design language: dark-first neutral surfaces,
+one interactive accent, semantic transfer states, dense but readable lists. Everything lives in
 `android/core/ui` (`code.xyrus.ytpluckerrebuild.core.ui`). Feature code uses only these tokens
-and `Oc*` components; no hard-coded colors outside `theme/OcColors.kt`. The downloader screens
-are still being rebuilt; this document is the contract for the surviving design system.
+and `Vp*` components; no hard-coded colors outside `theme/VpColors.kt`.
+
+The previous **Oc** system (inherited from the OpenCode Mobile chassis) was removed. Core UI now
+keeps only the Transfer Deck components, `Modifier.exposeTestTags()`, the device authenticator
+and the shared compose resources.
 
 ## Theme entry points
 
 | API | Purpose |
 |---|---|
-| `OcTheme(darkTheme, openCodeTheme) { }` | Provides `LocalOcColors` and a Material 3 `ColorScheme`, typography and shapes mapped from the tokens. `openCodeTheme` is the id of an OpenCode theme (below); null keeps the app's own colors. |
-| `ThemeMode.isDark()` | Resolves `AppSettings.theme` (System / Light / Dark): the requested mode. |
-| `isDarkTheme(openCodeTheme, dark)` | Whether the app is actually dark: an OpenCode theme with a single mode keeps it. System bar icons follow this (inside `OcTheme`, `OcTheme.colors.isDark`). |
-| `OcTheme.colors` | Full token set (`OcColors`), including state, agent and diff colors, and the markdown, syntax and terminal colors of an OpenCode theme. |
-| `OcTheme.markdown` | The markdown colors of the active OpenCode theme, null without one. |
-| `OcTheme.mono` | IBM Plex Mono styles: `code`, `codeSmall`, `label`. |
-| `OcSpacing`, `OcRadius` | Spacing and corner scales. |
+| `VpTheme(darkTheme) { }` | Provides `LocalVpColors`, `LocalVpTextStyles`, and a Material 3 `ColorScheme`, `Typography` and `Shapes` mapped from the tokens. |
+| `ThemeMode.isDarkMode()` | Resolves the user setting (System / Light / Dark) in composition. |
+| `VpTheme.colors` | The full `VpColors` token set. |
+| `VpTheme.type` | `VpTextStyles`: `metric`, `metricSmall`, `overline`, `mono`, `monoSmall`. |
+| `VpSpacing`, `VpRadius`, `VpMotion` | Spacing, corner and motion scales. |
 
-Material components keep working because the token set is mapped onto `MaterialTheme.colorScheme`
-(`primary = bg-accent`, `surface = bg-base`, `background = bg-deep`, `outlineVariant = border-base`,
-`error = danger.fg`, ...). Prefer `OcTheme.colors.*` in app code for anything beyond Material defaults.
+Material components keep working because the tokens are mapped onto
+`MaterialTheme.colorScheme` (`primary = accent`, `background = canvas`, `surface = surface`,
+`outlineVariant = border`, `error = danger.fg`, ...). Prefer `VpTheme.colors.*` in app code.
 
 ## Color tokens
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `bgDeep` | `#FAFAFA` | `#080808` | Window / page background |
-| `bgBase` | `#FFFFFF` | `#161616` | Surfaces, top bars, cards, composer |
-| `layer01..04` | `#FAFAFA` `#F2F2F2` `#EEEEEE` `#DBDBDB` | `#242424` `#2E2E2E` `#3A3A3A` `#5C5C5C` | Nested surfaces, code blocks, search field, skeletons |
-| `bgInverse` / `textInverse` | `#161616` / `#FAFAFA` | `#FFFFFF` / `#161616` | High-contrast buttons (Scan QR, send, Allow once, FAB) |
-| `bgAccent` / `onAccent` | `#3B5CF6` / white | `#3B5CF6` / white | Primary actions, switches, focus caret |
-| `textBase` / `textMuted` / `textFaint` | `#161616` `#5C5C5C` `#808080` | `#FAFAFA` `#AEAEAE` `#808080` | Text hierarchy |
-| `textAccent` | `#3B5CF6` | `#A2BCFF` | Links, "Add server", show more |
-| `textCodePath` / `bgCodePath` | `#2C47C8` / `#E2F7FB` | `#C3D4FD` / `#00353F` | Paths, commands, permission resources |
-| `borderBase` / `borderMuted` / `borderStrong` | `#0000001A` `#00000014` `#00000033` | `#FFFFFF1A` `#FFFFFF14` `#FFFFFF33` | Hairlines, dividers, outlined controls |
-| `borderFocus` | `#7698FD` | `#7698FD` | Focused text fields |
-| `iconBase` / `iconMuted` | `#3A3A3A` / `#808080` | `#DBDBDB` / `#808080` | Icons |
-| `userBubbleBg` / `userBubbleText` | `#ECF1FE` / `#2C47C8` | `#021945` / `#C3D4FD` | User prompts (info palette, like the web UI) |
-| `success` fg/bg/border | `#198B43` `#E7F9EA` `#B8E9C1` | `#6BD586` `#14361D` `#1D783C` | Connected, completed tools, Active badge |
-| `warning` fg/bg/border | `#8F6E1E`* `#FEFAEC` `#F7E5B5` | `#F2CF76` `#4B4025` `#AC8833` | Interrupted, reconnecting, permission card |
-| `danger` fg/bg/border | `#B82D35` `#FCECEB` `#F2BBB7` | `#F17471` `#461516` `#97252B` | Errors, failed tools, destructive actions |
-| `info` fg/bg/border | `#3250DF` `#ECF1FE` `#C3D4FD` | `#7698FD` `#021945` `#2C47C8` | Running dot, informational states |
+| `canvas` | `#F5F6F8` | `#0A0C0F` | Window and page background |
+| `surface` | `#FFFFFF` | `#12151A` | Top bars, cards, navigation |
+| `surfaceRaised` | `#FFFFFF` | `#1A1E25` | Sheets, menus, dialogs |
+| `surfaceSunken` | `#EDEFF3` | `#0E1116` | Fields, progress tracks |
+| `surfaceSelected` | `#E3E9F5` | `#222834` | Selected rows, segmented thumb |
+| `textPrimary` | `#11151A` | `#F1F4F8` | Titles and values |
+| `textSecondary` | `#5B6472` | `#A3ACB9` | Supporting text |
+| `textTertiary` | `#8A93A0` | `#6B7480` | Overlines, hints, disabled |
+| `accent` | `#2F5FE0` | `#5B8CFF` | Primary actions, focus, links |
+| `accentContainer` / `onAccentContainer` | `#E4ECFF` / `#1B3FA8` | `#16264A` / `#A9C2FF` | Tonal buttons, selected chips |
+| `border` / `borderStrong` | `#140A0D12` / `#290A0D12` | `#14FFFFFF` / `#29FFFFFF` | Hairlines / emphasized outlines |
+| `icon` / `iconMuted` | `#3B4450` / `#7C8592` | `#D7DCE3` / `#7D8794` | Icons |
+| `scrim` | `#66000000` | `#99000000` | Modal scrim |
 
-\* The web token for light warning text is `#CB9F34`; it fails WCAG AA on `#FEFAEC`
-(about 2.3:1), so the app darkens it to `#8F6E1E` (about 4.6:1). Background and border are unchanged.
+### Transfer states
 
-### Agent colors
+`VpStateColors(fg, bg, border)` is used for badges, progress fills and row accents.
 
-`OcTheme.colors.agents.forAgent(name)` maps known agents to the web palette and any other agent to
-a stable palette slot.
-
-| Agent | Light | Dark |
+| State | Light fg/bg/border | Dark fg/bg/border |
 |---|---|---|
-| build | `#3250DF` | `#C3D4FD` |
-| plan | `#C83D8B` | `#F799C6` |
-| explore | `#AC8833` | `#F7E5B5` |
-| review | `#198B43` | `#B8E9C1` |
-| writer | `#623BE2` | `#9E99F7` |
+| `downloading` | `#0F7B4D` `#E3F7EC` `#A7DCC0` | `#4ADE80` `#0E2A1C` `#1F6B42` |
+| `queued` | `#5B6472` `#EDEFF3` `#D6DAE1` | `#A3ACB9` `#1A1E25` `#2A313B` |
+| `paused` | `#8A5A00` `#FFF6E0` `#EBD49B` | `#FBBF24` `#2A2210` `#6B5320` |
+| `completed` | `#2E7D4F` `#E8F5EC` `#B7DCC5` | `#7CCB9B` `#14251C` `#2C5A3E` |
+| `failed` | `#B3261E` `#FDECEA` `#F2B8B5` | `#F87171` `#2C1416` `#7A2A2E` |
 
-## OpenCode themes
+General semantics (`success`, `warning`, `danger`, `info`) repeat the same palette for
+non-transfer states.
 
-The user can give the whole app the colors of one of the OpenCode terminal app's (TUI) built-in
-themes, like `/theme` there. `OpenCodeThemes.all` lists them ("opencode", the TUI default, first,
-then alphabetical); `OpenCodeTheme` has the `light` and `dark` `OpenCodeThemeTokens` and a
-`preview(dark)` swatch for the picker. No theme (null) keeps the colors above, unchanged.
-
-The colors are generated, never hand-written: `tools/themes` resolves the TUI's theme files (cached
-in `tools/themes/assets` at the pinned OpenCode tag) with OpenCode's own `@opencode/theme`
-(`migrateV1` for V1 files, `parseThemeDocument`, `resolveThemeDocument` per mode) and writes
-`core/ui/.../theme/generated/OpenCodeThemes.kt`. A theme with only one mode has it in both, so it
-stays dark (or light) whatever the app mode: `OcColors.isDark`, the Material scheme and the system
-bars follow the theme. CI fails when the file is stale (`bun run check` in `tools/themes`); to
-update, `bun add @opencode/theme@<version>` (exact version), `bun run refresh`.
-
-`OpenCodeThemeTokens.toOcColors()` (`theme/OpenCodeColors.kt`) maps a theme like the TUI uses it:
-
-| `OcColors` | OpenCode token |
-|---|---|
-| `bgDeep`, `bgBase`, `textInverse` | `background.base` |
-| `layer01`, `bgCodePath`, `userBubbleBg` | `background.raised.base` (panels; the TUI's user message) |
-| `layer02`, `borderMuted` | `background.raised.high` (menus) |
-| `layer03` | `background.raised.max` |
-| `layer04` | halfway between `background.raised.max` and `text.muted` |
-| `textBase`, `bgInverse`, `iconBase`, `userBubbleText` | `text.base` |
-| `textMuted`, `iconMuted` / `textFaint` | `text.muted` / `text.faint` |
-| `bgAccent`, `textAccent`, `borderFocus` | `hue.interactive[200]` (the TUI's primary) |
-| `onAccent` | `text.action.primary.focused` (text of a selected item on the primary color) |
-| `textCodePath` | `markdown.code` |
-| `borderBase` / `borderStrong` | `border.base` / `scrollbar.base` |
-| `success`, `warning`, `danger`, `info` | fg `text.feedback.{success,warning,error,info}.base`; bg the fg at 15% over `background.base`, border at 45% |
-| `agents` build, plan, explore, review, writer | `categorical[0..4][200]`, repeats removed, wrapping around |
-| `scrim` | unchanged (the app's light or dark scrim) |
-| `diff` | `diff.text.added/removed` (markers), `diff.text.hunkHeader`, `diff.background.*`, `diff.lineNumber.*`; code `text.base`, hunk rows `background.raised.high` |
-| `markdown` | every `markdown.*` token (`OcMarkdownPalette`) |
-| `syntax` | `syntax.*`; the highlighter's `code` = variable, `literal` = number, `metadata` = type, `mark` = operator (it has no function category) |
-| `ansi` (`terminalAnsi`) | red, green, yellow, blue, purple (magenta), cyan at step 200, bright at 100; a missing hue falls back to `text.feedback.*` (yellow first to orange), blue to interactive, purple to accent. Black / white from the neutral hue: dark themes 900 / 200 (bright 500 / 100), light themes 100 / 400 (bright 300 / 500). The terminal background and text are `bgDeep` / `textBase`. |
-
-Without a theme `diff` holds the colors the diff always had (state colors, `layer01`/`layer02`,
-`textFaint` numbers) and `markdown`, `syntax` and `ansi` are null.
+`JobStatus` maps through `vpStateColors()` / `vpIcon()` in `components/VpStatus.kt`:
+RUNNING → downloading, QUEUED → queued, PAUSED → paused, WAITING_FOR_NETWORK → warning,
+COMPLETED → completed, FAILED → failed, CANCELLED → queued. Never map a status by hand in a
+feature.
 
 ## Typography
 
-- UI: **Inter** (regular 400, medium 500, semibold 600), bundled in `core/ui/res/font`.
-- Code, tool names, paths, URLs: **IBM Plex Mono** via `OcTheme.mono`.
-- Body is 14sp (`bodyMedium`) to match the web density; `bodySmall` 12sp for metadata,
-  `labelSmall` 11sp for footers and badges, `titleSmall` 14sp/medium for top bars and section titles.
-- All sizes are `sp`; layouts were checked at font scale 1.3.
+- UI: **Inter** (400/500/600), bundled in `core/ui/res/font`.
+- URLs, file names, speeds, ETAs: **IBM Plex Mono** via `VpTheme.type.mono` / `monoSmall`.
+- Material scale: `headlineSmall` 20/26, `titleLarge` 18/24, `titleMedium` 16/22,
+  `titleSmall` 14/20, `bodyLarge` 15/22, `bodyMedium` 14/20, `bodySmall` 12/16,
+  `labelLarge` 14/18, `labelMedium` 12/16, `labelSmall` 11/14.
+- Numeric styles use tabular figures (`tnum`) so live values do not shift: `metric` 24/28
+  semibold, `metricSmall` 13/18 medium.
+- Layouts are checked at font scale 1.3.
 
-## Spacing and shape
+## Spacing, shape and motion
 
-| `OcSpacing` | `xxs` 2 | `xs` 4 | `sm` 8 | `md` 12 | `lg` 16 | `xl` 24 | `xxl` 32 | `xxxl` 48 | `gutter` 16 | `contentMaxWidth` 760 |
-|---|---|---|---|---|---|---|---|---|---|---|
+| `VpSpacing` | none 0 | xxs 2 | xs 4 | sm 8 | md 12 | lg 16 | xl 20 | xxl 24 | xxxl 32 | huge 48 | gutter 16 | contentMaxWidth 840 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-| `OcRadius` | `xs` 4 | `sm` 6 | `md` 8 | `lg` 10 | `xl` 14 | `sheet` 16 |
-|---|---|---|---|---|---|---|
+| `VpRadius` | xs 4 | sm 8 | md 12 | lg 16 | xl 20 | sheet 28 | pill 999 |
+|---|---|---|---|---|---|---|---|
 
-Cards use `lg` radius with a 1dp `borderBase` hairline and no elevation; only the composer and FAB
-have a subtle 2dp shadow. Touch targets are at least 48dp (icon buttons, rows) even when the visual
-control is smaller (chips 32dp, round send button 36dp inside a 48dp target).
+| `VpMotion` | Fast 120ms | Base 220ms | Slow 360ms | `progress` linear-out-slow, `enter` fast-out-slow, `quick` |
+
+Cards use a 1dp `border` hairline and no elevation; only sheets and the FAB carry Material
+elevation. Touch targets are at least 48dp.
 
 ## Components (`core/ui/components`)
 
 | Component | Notes |
 |---|---|
-| `OcButton(variant = Primary/Secondary/Ghost/Danger/Inverse, loading, leadingIcon, compact)` | 44dp (36dp compact), `md` radius, inline spinner while loading. |
-| `OcIconButton`, `OcRoundIconButton` | 48dp targets; round variant for send/stop/jump-to-latest. |
-| `OcTextField`, `OcPasswordField`, `OcSearchField` | Outlined, token colors, `mono` option for URLs/codes/paths; error text replaces supporting text. |
-| `OcCard`, `OcDivider`, `OcSectionHeader`, `OcListRow`, `OcSwitchRow` | Hairline surfaces and settings-style rows. |
-| `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). |
-| `OcBadge` | Small state pill (Failed, Interrupted, Active). |
-| `OcProjectAvatar` | Rounded-square initial, like the web session list. |
-| `OcPulsingDot`, `OcStatusDot`, `OcSpinner`, `OcSkeleton` | Running / connection indicators and loading placeholders. |
-| `OcEmptyState`, `OcErrorState` | Centered icon + title + message + action (retry). |
-| `OcConfirmDialog`, `OcTextInputDialog`, `OcInfoDialog` | Destructive confirmations, rename flows and acknowledged messages. |
-| `OcBottomSheet` | Modal sheet with token colors, starts below the status bar. |
-| `OcModelPicker` | Searchable model list grouped by provider with a "Recently used" section; with a `providerMark` slot rows show the mark and the short name. |
-| `OcModelName`, `OcProviderInitial` | Short model name with its variant in the muted color (the variant ellipsizes first); initial of a provider without a logo. Short names come from `shortModelName` (`core/ui/text/ModelText.kt`). |
-| `OcTopBar` | 56dp bar with optional back button, title accessory (status dot), subtitle or custom subtitle content, and actions; owns the status bar inset. |
-| `OcLogo` | Canvas-drawn OpenCode-style mark. |
-| `OcMarkdown` + `MarkdownCache` | mikepenz renderer with highlighted code fences (language header + copy button); parse cache keyed by item so only the streaming part re-parses. With an OpenCode theme the markdown takes its `markdown` tokens (`OcColors.markdown`) like the TUI: text, headings bold (h1 underlined), bold and italic text, inline code, link text underlined, quotes italic with their text and bar colored, bullets and numbers of lists, code block text, rules and table lines; styles nested in a quote keep their colors. Code is highlighted with the theme's `syntax` tokens. Without a theme it renders uncolored, with Atom One code. |
-| `Modifier.exposeTestTags()` | Applies `testTagsAsResourceId` inside popups, dialogs and sheets (separate composition roots). |
+| `VpButton(variant, size, loading, leadingIcon)` | Primary/Secondary/Ghost/Danger/Tonal; 48dp regular, 40dp compact (Material keeps the 48dp touch target). |
+| `VpIconButton`, `VpFab` | 48dp icon targets; FAB for the hub's add action. |
+| `VpCard`, `VpDivider`, `VpSectionHeader` | Hairline surfaces, dividers and uppercase overline headers with an optional action. |
+| `VpBadge`, `VpStatusDot` | State pill and dot. |
+| `VpProgressBar`, `VpProgressRing` | Animated transfer fill and large circular indicator with a content slot. |
+| `VpSpeedGraph` | Sparkline of recent speed samples; flat line for 0–1 samples. |
+| `VpThumbnail` | Tinted poster with an icon and an overlay slot for a future image loader or duration badge. |
+| `VpFilterRow` / `VpFilterChip` | Horizontal filter pills with optional counts. |
+| `VpSwitchRow`, `VpListRow`, `VpSegmentedControl`, `VpLeadingMark` | Settings/form controls. |
+| `VpTopBar`, `VpBottomBar`, `VpNavItem` | App chrome; the bottom bar shows a count badge. |
+| `VpSheet`, `VpSheetHeader` | Modal sheets for the add and detail flows. |
+| `VpTextField`, `VpSearchField` | Outlined and compact search fields. |
+| `VpEmptyState`, `VpErrorState`, `VpLoadingState` | Full state coverage with a recovery action. |
+| `VpConfirmDialog`, `VpInfoDialog` | Destructive confirmation and acknowledged messages. |
 
-Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Throwable.toUiText()`
-(one message per `OpenCodeError` type), `formatDuration`, `formatCost`, `formatTokens`, `relativeTime`.
+Previews for the primitives live in `VpPreviews.kt`.
 
-## Screen patterns
+## App shell and screen patterns
 
-The agent screens (Connect, Sessions, Chat, Terminal, Files) were removed with the OpenCode
-features. New downloader screens should reuse these tokens and components; `:feature:settings`
-is the surviving reference for list/detail layouts and search. Record screen patterns here once
-the rebuilt screens settle.
+- **Shell** (`app/.../AppRoot.kt`): bottom navigation with Downloads (active badge), Browser,
+  Files, Settings. Bookmarks, Cookies and Anime are full-screen routes from the Downloads
+  overflow. Back returns to Downloads. Add and detail flows are sheets.
+- **Downloads hub** (`feature/pluck`): aggregate speed/counts card, filter chips
+  (All/Active/Queued/Paused/Completed/Failed), transfer rows (thumbnail, title, host,
+  percentage, speed, ETA, status badge, animated bar, pause/resume, overflow), queue section,
+  empty states, add sheet (paste, analyze, preview, quality, duplicate warning, download/queue)
+  and detail sheet (ring, speed graph, metrics, actions).
+- **Files** (`feature/history`): grouped by day, search, selection mode, overflow actions.
+- **Settings**: download defaults (quality, concurrency, auto-resume, TikTok fallback), storage
+  meter, then appearance, sharing, notifications, security, updates, backup, beta and about.
+- **Cookies**, **Browser**, **Anime**: top bar + restyled cards/lists with explicit loading,
+  empty and error states.
 
 ## Accessibility and testing
 
-- Every interactive control has a stable, domain-specific `testTag`; the activity root and
-  every popup expose them as resource IDs.
-- Headings use `semantics { heading() }`; state and progress are discoverable without color;
-  transient results are polite live regions.
-- Strings are in Android string resources with an English default; keep every supported locale
-  in sync.
+- Every interactive control has a stable, domain-specific `testTag`; popups and dialogs apply
+  `exposeTestTags()`.
+- Headings use `semantics { heading() }`; state is discoverable without color (badges include
+  labels and icons).
+- Content descriptions are localized; decorative icons use `null`.
+- Strings live in Android string resources (features) or compose resources (`core/ui`,
+  `feature/settings`), with an English default. Keep translations in sync.
+- Check TalkBack, font scale 1.3, RTL, and light/dark contrast on a device; CI verifies
+  formatting, unit tests, lint and the debug build.

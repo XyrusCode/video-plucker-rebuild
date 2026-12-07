@@ -14,6 +14,16 @@ enum class AnalysisPhase {
     Failure,
 }
 
+/** Filter applied to the transfer list of the downloads hub. */
+enum class DownloadFilter {
+    All,
+    Active,
+    Queued,
+    Paused,
+    Completed,
+    Failed,
+}
+
 /** A pending "already downloaded" decision (single item or bulk start). */
 data class DuplicatePrompt(
     val count: Int,
@@ -30,6 +40,11 @@ data class PluckState(
     val queued: List<QueuedItem> = emptyList(),
     val duplicate: DuplicateMatch? = null,
     val duplicatePrompt: DuplicatePrompt? = null,
+    val filter: DownloadFilter = DownloadFilter.All,
+    val addSheetOpen: Boolean = false,
+    val detailJobId: String? = null,
+    /** Rolling speed samples per job, newest last, for the detail graph. */
+    val speedHistory: Map<String, List<Float>> = emptyMap(),
 ) {
     val analyzing: Boolean get() = phase == AnalysisPhase.Probing
 
@@ -43,6 +58,7 @@ data class PluckState(
         meta = null,
         error = null,
         duplicate = null,
+        addSheetOpen = false,
     )
 }
 
@@ -63,6 +79,11 @@ sealed interface PluckEvent {
     data class QueueFailedJob(val job: DownloadProgress) : PluckEvent
     data class ConfirmDuplicate(val skipDuplicates: Boolean) : PluckEvent
     data class Prefill(val url: String, val qualityId: String) : PluckEvent
+    data class SelectFilter(val filter: DownloadFilter) : PluckEvent
+    data object OpenAddSheet : PluckEvent
+    data object DismissAddSheet : PluckEvent
+    data class OpenJobDetail(val jobId: String) : PluckEvent
+    data object DismissJobDetail : PluckEvent
     data object Refresh : PluckEvent
 }
 

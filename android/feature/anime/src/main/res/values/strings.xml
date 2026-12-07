@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anime_title">Anime</string>
+    <string name="anime_subtitle">Search a source and download episodes</string>
+    <string name="anime_back">Back</string>
+    <string name="anime_source">Source</string>
+    <string name="anime_search_label">Search anime</string>
+    <string name="anime_search_placeholder">Search %1$s…</string>
+    <string name="anime_search_action">Search</string>
+    <string name="anime_no_results">No results for “%1$s”.</string>
+    <string name="anime_find_title">Find anime</string>
+    <string name="anime_find_body">Pick a source, then search for a series.</string>
+    <string name="anime_results_count">%1$d results</string>
+    <string name="anime_episodes_count">%1$d episodes · tap download to save</string>
+    <string name="anime_season">Season %1$d</string>
+    <string name="anime_episode">Episode %1$s</string>
+    <string name="anime_download_episode">Download episode %1$s</string>
+    <string name="anime_search_failed">Search failed</string>
+    <string name="anime_detail_failed">Couldn\'t load this series</string>
+    <string name="anime_more">More actions</string>
+</resources>

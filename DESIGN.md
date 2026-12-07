@@ -1,60 +1,76 @@
 # Video Plucker Rebuild design system
 
-Video Plucker Rebuild uses the **Oc** design system inherited from the OpenCode Mobile chassis: neutral greys, hairline borders, small radii, and a sparing accent. The full token and component contract lives in [`docs/design-system.md`](docs/design-system.md). This document summarizes the system as implemented in this app.
+Video Plucker Rebuild uses the **Transfer Deck** design system: a dark-first, utility-focused
+language inspired by download managers (uTorrent, qBittorrent, IDM, FDM, 1DM), rebuilt natively
+for Android. Deep neutral surfaces, one interactive accent, and semantic transfer colors.
+
+The inherited **Oc** system from the OpenCode Mobile chassis has been replaced and removed.
+The full token and component contract lives in [`docs/design-system.md`](docs/design-system.md).
 
 ## Source of truth
 
 - Tokens and theme: `android/core/ui/src/main/kotlin/code/xyrus/ytpluckerrebuild/core/ui/theme/`
+  (`VpColors.kt`, `VpTheme.kt`, `VpTypography.kt`)
 - Shared components: `android/core/ui/src/main/kotlin/code/xyrus/ytpluckerrebuild/core/ui/components/`
+  (`Vp*.kt`)
 - Full spec: [`docs/design-system.md`](docs/design-system.md)
 
-Feature code should use `OcTheme` tokens and `Oc*` components; do not hard-code colors outside `theme/OcColors.kt`.
+Feature code uses `VpTheme` tokens and `Vp*` components only; do not hard-code colors.
 
 ## Theme and tokens
 
-- `OcTheme(darkTheme, openCodeTheme) { }` provides `LocalOcColors`, Material 3 mappings, typography, and shapes.
-- `OcTheme.colors` exposes the full `OcColors` token set (backgrounds/layers, text, borders, icons, accent, scrim, agent colors, diff/markdown/syntax/ansi palettes).
-- State colors use `OcStateColors(fg, bg, border)` for `success`, `warning`, `danger`, and `info`.
-- Neutral badge pattern (`mutedState`): for held/neutral states (for example queued/cancelled), use `OcStateColors(fg = OcTheme.colors.textMuted, bg = OcTheme.colors.layer02, border = OcTheme.colors.borderMuted)` instead of a semantic success/warning/danger color.
-- Spacing and radii: `OcSpacing` (`xxs`..`xxxl`, `gutter`, `contentMaxWidth`) and `OcRadius` (`xs`..`sheet`).
+- `VpTheme(darkTheme) { }` provides `LocalVpColors`, `VpTextStyles`, a Material 3 color scheme,
+  Inter-based typography and shape scale. Dark is the default on a dark system.
+- `VpTheme.colors` exposes `VpColors`: canvas/surface/surfaceRaised/surfaceSunken/surfaceSelected,
+  text hierarchy, accent, borders, icons and semantic states.
+- Transfer states are first-class: `downloading`, `queued`, `paused`, `completed`, `failed`
+  (plus `success`, `warning`, `danger`, `info`), each a `VpStateColors(fg, bg, border)`.
+- `VpSpacing` (4dp scale, 16dp gutter), `VpRadius` (4..28dp, pill) and `VpMotion` (120/220/360ms).
 
 ## Components (core/ui)
 
 | File | Components |
 |---|---|
-| `OcButton.kt` | `OcButton` (`OcButtonVariant`: `Primary`, `Secondary`, `Ghost`, `Danger`, `Inverse`), `OcIconButton`, `OcRoundIconButton` |
-| `OcSurfaces.kt` | `OcCard`, `OcDivider`, `OcSectionHeader`, `OcBadge`, `OcProjectAvatar`, `OcPulsingDot`, `OcSpinner`, `OcSkeleton`, `OcContentWidth`, `OcStatusDot`, `OcCaption`, `OcVSpace` |
-| `OcControls.kt` | `OcChip`, `OcTopBar`, `OcSwitchRow`, `OcSliderRow`, `OcListRow` |
-| `OcTextField.kt` | `OcTextField`, `OcPasswordField`, `OcSearchField` |
-| `OcBottomSheet.kt` | `OcBottomSheet` |
-| `OcStates.kt` | `OcEmptyState`, `OcErrorState`, `OcConfirmDialog`, `OcTextInputDialog`, `OcInfoDialog` |
-| `OcLogo.kt` | `OcLogo` |
-| `OcProviderInitial.kt` | `OcProviderInitial` |
-
-Markdown rendering uses the theme-aware markdown/syntax tokens exposed by `OcTheme` (see `docs/design-system.md` for the full markdown/syntax mapping).
+| `VpButton.kt` | `VpButton` (Primary/Secondary/Ghost/Danger/Tonal), `VpIconButton`, `VpFab` |
+| `VpSurfaces.kt` | `VpCard`, `VpDivider`, `VpSectionHeader`, `VpBadge`, `VpStatusDot`, `VpSkeleton`, `VpContentWidth`, `VpCaption` |
+| `VpControls.kt` | `VpFilterRow`/`VpFilterChip`, `VpSwitchRow`, `VpListRow`, `VpSegmentedControl`, `VpLeadingMark` |
+| `VpProgress.kt` | `VpProgressBar`, `VpProgressRing` |
+| `VpStatus.kt` | `JobStatus.vpStateColors()`, `JobStatus.vpIcon()`, `JobStatus.isActiveTransfer()` |
+| `VpNavigation.kt` | `VpTopBar`, `VpBottomBar`, `VpNavItem` |
+| `VpSheet.kt` | `VpSheet`, `VpSheetHeader` |
+| `VpTextField.kt` | `VpTextField`, `VpSearchField` |
+| `VpStates.kt` | `VpEmptyState`, `VpErrorState`, `VpLoadingState`, `VpConfirmDialog`, `VpInfoDialog` |
+| `VpSpeedGraph.kt` | `VpSpeedGraph` sparkline |
+| `VpThumbnail.kt` | `VpThumbnail` tinted poster with an overlay slot |
+| `VpPreviews.kt` | Compose previews of the primitives |
 
 ## Navigation pattern
 
-The app uses simple state-based routing with `Home` as the root:
+The shell in `app/.../AppRoot.kt` uses bottom navigation:
 
-- `Home` (`PluckRoute`) is the main download/queue screen.
-- Sub-routes opened from Home: `Settings`, `Cookies`, `History`, `Bookmarks`, `Browser`, `Anime`.
-- Sub-routes navigate back to `Home`.
-- History can open Browser for a URL; Browser can return a picked URL to Home for plucking.
+- **Downloads** (`PluckRoute`) with an active-transfer badge
+- **Browser** (`BrowserRoute`)
+- **Files** (`HistoryRoute`)
+- **Settings** (`SettingsRoute`)
+
+Bookmarks, Cookies and Anime open from the Downloads top-bar overflow as full-screen routes.
+System back returns to Downloads. The add-download and transfer-detail flows are sheets inside
+the Downloads hub.
 
 ## Feature screens
 
 | Feature | Main screen(s) | Purpose |
 |---|---|---|
-| `feature/pluck` | `PluckRoute` / `PluckScreen` | URL intake, metadata preview, format selection, download queue/progress |
-| `feature/cookies` | `CookiesRoute` / `CookiesScreen` | Per-platform cookie status, in-app browser login, cookies.txt import, custom domains |
-| `feature/history` | `HistoryRoute` / `HistoryScreen`, `BookmarksRoute` / `BookmarksScreen` | Download history and bookmarks |
-| `feature/browser` | `BrowserRoute` / `BrowserScreen` | In-app browser for sign-in and page capture |
-| `feature/anime` | `AnimeRoute` / `AnimeScreen` | Anime source search/detail/stream resolution and download |
-| `feature/settings` | `SettingsRoute` / `SettingsScreen` | Appearance, app lock, updates, backup/restore, walkthrough, terms, beta flags |
+| `feature/pluck` | `PluckRoute` / `PluckScreen` | Downloads hub: summary, filters, transfer rows, queue, add sheet, detail sheet |
+| `feature/history` | `HistoryRoute` / `HistoryScreen`, `BookmarksRoute` / `BookmarksScreen` | Files grouped by date with search/selection, and saved-site bookmarks |
+| `feature/settings` | `SettingsRoute` / `SettingsScreen` | Download defaults, storage, appearance, notifications, security, updates, backup, beta, about |
+| `feature/cookies` | `CookiesRoute` / `CookiesScreen` | Per-platform login and cookies.txt import |
+| `feature/browser` | `BrowserRoute` / `BrowserScreen` | In-app WebView browser for sign-in and page capture |
+| `feature/anime` | `AnimeRoute` / `AnimeScreen` | Multi-source anime search, seasons and episode downloads |
 
 ## Accessibility and testing
 
-- Interactive controls should keep stable, domain-specific `testTag` values.
-- Touch targets are at least 48dp where practical.
-- Use string resources for user-visible text.
+- Interactive controls keep stable, domain-specific `testTag` values.
+- Touch targets are at least 48dp (Material components enforce the minimum interactive size).
+- User-visible text lives in string resources; icons carry localized content descriptions.
+- Layouts support font scale 1.3, RTL (start/end), and both light and dark themes.

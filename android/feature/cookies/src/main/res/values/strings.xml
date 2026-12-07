@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cookies_title">Cookies</string>
+    <string name="cookies_back">Back</string>
+    <string name="cookies_subtitle">Per-platform login and cookie import</string>
+    <string name="cookies_intro">Log in or import a cookies.txt file per platform so yt-dlp can download age-restricted or private content.</string>
+    <string name="cookies_browser_disabled">Browser is disabled, so WebView logins are unavailable. Enable the browser in Settings to log in, or use Import with a cookies.txt file.</string>
+    <string name="cookies_tiktok_fallback">TikTok web fallback</string>
+    <string name="cookies_tiktok_fallback_desc">Use yt-dlp web_fallback for TikTok when the mobile API path is blocked.</string>
+    <string name="cookies_status_logged_in">Logged in via WebView</string>
+    <string name="cookies_status_file">Cookie file loaded</string>
+    <string name="cookies_status_none">No cookies</string>
+    <string name="cookies_login">Login</string>
+    <string name="cookies_import">Import</string>
+    <string name="cookies_clear">Clear</string>
+    <string name="cookies_remove">Remove %1$s</string>
+    <string name="cookies_custom">custom</string>
+    <string name="cookies_add_site">Add custom site</string>
+    <string name="cookies_add_title">Add custom site</string>
+    <string name="cookies_add_body">Enter the site domain (for example vk.ru). You will then pick a cookies.txt file exported from your browser.</string>
+    <string name="cookies_domain">Domain</string>
+    <string name="cookies_domain_hint">vk.ru</string>
+    <string name="cookies_domain_error">Enter a valid domain</string>
+    <string name="cookies_next">Next: pick cookie file</string>
+    <string name="cookies_cancel">Cancel</string>
+    <string name="cookies_save">Save cookies</string>
+    <string name="cookies_login_title">Login to %1$s</string>
+    <string name="cookies_close">Close</string>
+    <string name="cookies_login_disabled">Browser is disabled. Enable it in Settings to log in, or use Import.</string>
+    <string name="cookies_importing">Importing cookies…</string>
+    <string name="cookies_no_cookies_found">No cookies found. Did you complete the login?</string>
+    <string name="cookies_x_incomplete">X login looks incomplete. Finish signing in, then save again.</string>
+    <string name="cookies_connected">Connected</string>
+    <string name="cookies_available">Available sites</string>
+    <string name="cookies_empty_title">No sites yet</string>
+    <string name="cookies_empty_body">Add a custom site or sign in to one of the built-in sites.</string>
+</resources>

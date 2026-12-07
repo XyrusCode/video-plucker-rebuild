@@ -25,10 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcCard
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 import kotlinx.coroutines.launch
 private data class WalkthroughPage(val step: String, val title: String, val body: String)
 
@@ -65,14 +65,14 @@ fun WalkthroughScreen(
     val scope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier,
-        containerColor = OcTheme.colors.bgBase,
+        containerColor = VpTheme.colors.canvas,
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(OcSpacing.gutter),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(VpSpacing.gutter),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onFinish) {
-                    Text(if (reviewMode) "Close" else "Skip", color = OcTheme.colors.textMuted)
+                    Text(if (reviewMode) "Close" else "Skip", color = VpTheme.colors.textSecondary)
                 }
             }
 
@@ -83,36 +83,36 @@ fun WalkthroughScreen(
                 val page = pages[index]
                 Column(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(OcSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.lg),
                 ) {
-                    OcCard(modifier = Modifier.fillMaxWidth()) {
+                    VpCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
-                            modifier = Modifier.padding(OcSpacing.xl),
-                            verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+                            modifier = Modifier.padding(VpSpacing.xl),
+                            verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
                         ) {
                             StepBadge(page.step)
                             Text(
                                 page.title,
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = OcTheme.colors.textBase,
+                                color = VpTheme.colors.textPrimary,
                             )
                             Text(
                                 page.body,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = OcTheme.colors.textMuted,
+                                color = VpTheme.colors.textSecondary,
                             )
                         }
                     }
                     Spacer(Modifier.weight(1f))
                     if (index < pages.lastIndex) {
-                        OcButton(
+                        VpButton(
                             text = "Next",
                             onClick = { scope.launch { pagerState.animateScrollToPage(index + 1) } },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        OcButton(
+                        VpButton(
                             text = if (reviewMode) "Close" else "Get started",
                             onClick = onFinish,
                             modifier = Modifier.fillMaxWidth(),
@@ -121,16 +121,16 @@ fun WalkthroughScreen(
                 }
             }
 
-            Spacer(Modifier.height(OcSpacing.md))
+            Spacer(Modifier.height(VpSpacing.md))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 repeat(pages.size) { index ->
                     val selected = pagerState.currentPage == index
                     Box(
                         modifier = Modifier
-                            .padding(horizontal = OcSpacing.xs)
+                            .padding(horizontal = VpSpacing.xs)
                             .size(if (selected) 10.dp else 6.dp)
                             .clip(CircleShape)
-                            .background(if (selected) OcTheme.colors.bgAccent else OcTheme.colors.borderBase),
+                            .background(if (selected) VpTheme.colors.accent else VpTheme.colors.border),
                     )
                 }
             }
@@ -144,9 +144,9 @@ private fun StepBadge(step: String) {
         modifier = Modifier
             .size(56.dp)
             .clip(CircleShape)
-            .background(OcTheme.colors.bgAccent),
+            .background(VpTheme.colors.accent),
         contentAlignment = Alignment.Center,
     ) {
-        Text(step, color = OcTheme.colors.onAccent, fontWeight = FontWeight.Bold)
+        Text(step, color = VpTheme.colors.textOnAccent, fontWeight = FontWeight.Bold)
     }
 }

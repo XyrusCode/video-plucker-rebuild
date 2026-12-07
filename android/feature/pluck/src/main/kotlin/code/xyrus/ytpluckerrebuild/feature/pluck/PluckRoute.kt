@@ -1,25 +1,25 @@
 package code.xyrus.ytpluckerrebuild.feature.pluck
 
-import android.widget.Toast
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import code.xyrus.ytpluckerrebuild.core.mvi.CollectEffect
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun PluckRoute(
-    onOpenSettings: () -> Unit,
-    onOpenCookies: () -> Unit,
-    onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
-    onOpenBrowser: () -> Unit,
+    onOpenCookies: () -> Unit,
     onOpenAnime: () -> Unit,
     prefillUrl: String? = null,
     prefillQualityId: String? = null,
@@ -29,6 +29,7 @@ fun PluckRoute(
     val viewModel: PluckViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     // Re-read parked jobs and queue when returning to the screen (notification actions can mutate).
@@ -43,16 +44,11 @@ fun PluckRoute(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is PluckEffect.ShowMessage -> {
-                Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                scope.launch { snackbarHostState.showSnackbar(effect.message) }
             }
             is PluckEffect.OpenUrl -> {
                 runCatching {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse(effect.url),
-                        ),
-                    )
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(effect.url)))
                 }
             }
         }
@@ -62,11 +58,8 @@ fun PluckRoute(
         state = state,
         onEvent = viewModel::onEvent,
         snackbarHostState = snackbarHostState,
-        onOpenSettings = onOpenSettings,
-        onOpenCookies = onOpenCookies,
-        onOpenHistory = onOpenHistory,
         onOpenBookmarks = onOpenBookmarks,
-        onOpenBrowser = onOpenBrowser,
+        onOpenCookies = onOpenCookies,
         onOpenAnime = onOpenAnime,
         modifier = modifier.testTag("pluck_screen"),
     )

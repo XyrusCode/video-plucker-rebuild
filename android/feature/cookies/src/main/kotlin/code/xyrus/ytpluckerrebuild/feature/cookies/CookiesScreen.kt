@@ -26,21 +26,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,22 +50,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButtonVariant
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcCard
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcIconButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcTextField
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpBadge
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSwitchRow
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
 @Composable
 fun CookiesScreen(
@@ -74,122 +82,159 @@ fun CookiesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     var showAddDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val connected = state.platforms.filter { it.hasCookieFile || it.loggedIn }
+    val available = state.platforms.filterNot { it.hasCookieFile || it.loggedIn }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = OcSpacing.gutter)
-            .padding(bottom = OcSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
-    ) {
-        Spacer(Modifier.height(OcSpacing.sm))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(modifier.fillMaxSize()) {
+        VpTopBar(
+            title = stringResource(R.string.cookies_title),
+            subtitle = stringResource(R.string.cookies_subtitle),
+            leading = {
+                VpIconButton(
+                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = stringResource(R.string.cookies_back),
+                    onClick = onBack,
+                    tint = c.iconMuted,
+                    testTag = "cookies_back",
+                )
+            },
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = VpSpacing.gutter)
+                .padding(top = VpSpacing.md, bottom = VpSpacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
-            OcIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                onClick = onBack,
-                tint = c.iconMuted,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Cookies",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = c.textBase,
-                )
-                Text(
-                    text = "Per-platform login and cookie import",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.textMuted,
-                )
-            }
-        }
-
-        OcCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "Log in or import a cookies.txt file per platform so yt-dlp can download age-restricted or private content.",
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                modifier = Modifier.padding(OcSpacing.lg),
-            )
-        }
-
-        if (!state.browserOptIn) {
-            OcCard(modifier = Modifier.fillMaxWidth(), borderColor = c.warning.border) {
-                Text(
-                    text = "Browser is disabled — WebView logins are unavailable. " +
-                        "Enable the browser in Settings to log in, or use Import with a cookies.txt file.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.warning.fg,
-                    modifier = Modifier.padding(OcSpacing.lg),
-                )
-            }
-        }
-
-        OcCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(OcSpacing.lg),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
+            VpCard(Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(VpSpacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(Icons.Outlined.Info, contentDescription = null, tint = c.info.fg)
                     Text(
-                        text = "TikTok web fallback",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = c.textBase,
-                    )
-                    Text(
-                        text = "Use yt-dlp web_fallback for TikTok when the mobile API path is blocked.",
+                        text = stringResource(R.string.cookies_intro),
                         style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted,
+                        color = c.textSecondary,
                     )
                 }
-                Spacer(Modifier.width(OcSpacing.md))
-                Switch(
+            }
+
+            if (!state.browserOptIn) {
+                VpCard(Modifier.fillMaxWidth(), borderColor = c.warning.border, color = c.warning.bg) {
+                    Text(
+                        text = stringResource(R.string.cookies_browser_disabled),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.warning.fg,
+                        modifier = Modifier.padding(VpSpacing.lg),
+                    )
+                }
+            }
+
+            state.lastImportMessage?.let { message ->
+                VpCard(Modifier.fillMaxWidth(), borderColor = c.info.border, color = c.info.bg) {
+                    Row(
+                        modifier = Modifier.padding(start = VpSpacing.md, top = VpSpacing.xs, bottom = VpSpacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.info.fg,
+                            modifier = Modifier.weight(1f),
+                        )
+                        VpIconButton(
+                            icon = Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.cookies_close),
+                            onClick = { onEvent(CookiesEvent.DismissMessage) },
+                            tint = c.info.fg,
+                        )
+                    }
+                }
+            }
+
+            if (state.importInProgress) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = c.accent)
+                    Text(
+                        stringResource(R.string.cookies_importing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                    )
+                }
+            }
+
+            VpCard(Modifier.fillMaxWidth()) {
+                VpSwitchRow(
+                    title = stringResource(R.string.cookies_tiktok_fallback),
+                    subtitle = stringResource(R.string.cookies_tiktok_fallback_desc),
                     checked = state.tiktokWebFallback,
                     onCheckedChange = { onEvent(CookiesEvent.SetTiktokWebFallback(it)) },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.onAccent,
-                        checkedTrackColor = c.bgAccent,
-                    ),
-                    modifier = Modifier.testTag("tiktok_web_fallback"),
+                    testTag = "tiktok_web_fallback",
                 )
             }
-        }
 
-        state.platforms.forEach { platform ->
-            PlatformCookieRow(
-                platform = platform,
-                browserEnabled = state.browserOptIn,
-                onLogin = { onEvent(CookiesEvent.LoginRequested(platform.key)) },
-                onImport = { onEvent(CookiesEvent.ImportRequested(platform.key)) },
-                onClear = { onEvent(CookiesEvent.ClearPlatform(platform.key)) },
-                onRemove = { onEvent(CookiesEvent.RemoveCustomDomain(platform.key)) },
-                onLoginDisabledTap = {
-                    Toast.makeText(
-                        context,
-                        "Browser is disabled — enable it in Settings to log in, or use Import.",
-                        Toast.LENGTH_LONG,
-                    ).show()
-                },
+            if (state.platforms.isEmpty()) {
+                VpEmptyState(
+                    icon = Icons.Outlined.Language,
+                    title = stringResource(R.string.cookies_empty_title),
+                    message = stringResource(R.string.cookies_empty_body),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (connected.isNotEmpty()) {
+                VpSectionHeader(title = stringResource(R.string.cookies_connected))
+                connected.forEach { platform ->
+                    PlatformCookieRow(
+                        platform = platform,
+                        browserEnabled = state.browserOptIn,
+                        onLogin = { onEvent(CookiesEvent.LoginRequested(platform.key)) },
+                        onImport = { onEvent(CookiesEvent.ImportRequested(platform.key)) },
+                        onClear = { onEvent(CookiesEvent.ClearPlatform(platform.key)) },
+                        onRemove = { onEvent(CookiesEvent.RemoveCustomDomain(platform.key)) },
+                        onLoginDisabledTap = {
+                            Toast.makeText(context, context.getString(R.string.cookies_login_disabled), Toast.LENGTH_LONG).show()
+                        },
+                    )
+                }
+            }
+
+            if (available.isNotEmpty()) {
+                VpSectionHeader(title = stringResource(R.string.cookies_available))
+                available.forEach { platform ->
+                    PlatformCookieRow(
+                        platform = platform,
+                        browserEnabled = state.browserOptIn,
+                        onLogin = { onEvent(CookiesEvent.LoginRequested(platform.key)) },
+                        onImport = { onEvent(CookiesEvent.ImportRequested(platform.key)) },
+                        onClear = { onEvent(CookiesEvent.ClearPlatform(platform.key)) },
+                        onRemove = { onEvent(CookiesEvent.RemoveCustomDomain(platform.key)) },
+                        onLoginDisabledTap = {
+                            Toast.makeText(context, context.getString(R.string.cookies_login_disabled), Toast.LENGTH_LONG).show()
+                        },
+                    )
+                }
+            }
+
+            VpButton(
+                text = stringResource(R.string.cookies_add_site),
+                onClick = { showAddDialog = true },
+                variant = VpButtonVariant.Secondary,
+                leadingIcon = Icons.Outlined.Add,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "add_custom_site",
             )
         }
-
-        OcButton(
-            text = "Add custom site",
-            onClick = { showAddDialog = true },
-            variant = OcButtonVariant.Secondary,
-            leadingIcon = Icons.Outlined.Add,
-            modifier = Modifier.fillMaxWidth().testTag("add_custom_site"),
-        )
     }
 
     if (showAddDialog) {
@@ -213,93 +258,101 @@ private fun PlatformCookieRow(
     onRemove: () -> Unit,
     onLoginDisabledTap: () -> Unit,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     val hasAnyCookies = platform.hasCookieFile || platform.loggedIn
     val statusText = when {
-        platform.loggedIn -> "Logged in via WebView"
-        platform.hasCookieFile -> "Cookie file loaded"
-        else -> "No cookies"
+        platform.loggedIn -> stringResource(R.string.cookies_status_logged_in)
+        platform.hasCookieFile -> stringResource(R.string.cookies_status_file)
+        else -> stringResource(R.string.cookies_status_none)
     }
-    val statusColor = if (hasAnyCookies) c.success.fg else c.textMuted
+    val statusColors = if (hasAnyCookies) c.success else c.queued
 
-    OcCard(
+    VpCard(
         modifier = Modifier.fillMaxWidth().testTag("cookie_row_${platform.key}"),
-        borderColor = if (hasAnyCookies) c.success.border else c.borderBase,
+        borderColor = if (hasAnyCookies) c.success.border else c.border,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(OcSpacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(Color(platform.colorArgb)),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = platform.displayName,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = c.textBase,
-                    )
-                    if (platform.isCustom) {
-                        Spacer(Modifier.width(OcSpacing.sm))
+        Column(Modifier.fillMaxWidth().padding(VpSpacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+            ) {
+                VpLeadingMark(
+                    color = Color(platform.colorArgb),
+                    icon = Icons.Outlined.Language,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "custom",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.textMuted,
+                            text = platform.displayName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = c.textPrimary,
                         )
+                        if (platform.isCustom) {
+                            Spacer(Modifier.width(VpSpacing.sm))
+                            Text(
+                                text = stringResource(R.string.cookies_custom),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.textTertiary,
+                            )
+                        }
                     }
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (hasAnyCookies) c.success.fg else c.textSecondary,
+                    )
                 }
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = statusColor,
+                VpBadge(
+                    text = if (hasAnyCookies) {
+                        stringResource(R.string.cookies_connected)
+                    } else {
+                        stringResource(R.string.cookies_status_none)
+                    },
+                    colors = statusColors,
                 )
             }
-
-            if (hasAnyCookies) {
-                OcButton(
-                    text = "Clear",
-                    onClick = onClear,
-                    variant = OcButtonVariant.Secondary,
-                    compact = true,
-                )
-                if (platform.isCustom) {
-                    OcIconButton(
-                        icon = Icons.Outlined.DeleteOutline,
-                        contentDescription = "Remove ${platform.displayName}",
-                        onClick = onRemove,
-                        tint = c.danger.fg,
+            Spacer(Modifier.height(VpSpacing.sm))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (hasAnyCookies) {
+                    VpButton(
+                        text = stringResource(R.string.cookies_clear),
+                        onClick = onClear,
+                        variant = VpButtonVariant.Secondary,
+                        size = VpButtonSize.Compact,
+                        testTag = "cookie_clear_${platform.key}",
                     )
-                }
-            } else {
-                if (platform.loginUrl != null) {
-                    if (browserEnabled) {
-                        OcButton(
-                            text = "Login",
-                            onClick = onLogin,
-                            variant = OcButtonVariant.Secondary,
-                            compact = true,
-                        )
-                    } else {
-                        OcButton(
-                            text = "Login",
-                            onClick = onLoginDisabledTap,
-                            variant = OcButtonVariant.Secondary,
-                            compact = true,
+                    if (platform.isCustom) {
+                        VpIconButton(
+                            icon = Icons.Outlined.DeleteOutline,
+                            contentDescription = stringResource(R.string.cookies_remove, platform.displayName),
+                            onClick = onRemove,
+                            tint = c.danger.fg,
+                            testTag = "cookie_remove_${platform.key}",
                         )
                     }
-                    Spacer(Modifier.width(OcSpacing.xs))
+                } else {
+                    if (platform.loginUrl != null) {
+                        VpButton(
+                            text = stringResource(R.string.cookies_login),
+                            onClick = if (browserEnabled) onLogin else onLoginDisabledTap,
+                            variant = VpButtonVariant.Secondary,
+                            size = VpButtonSize.Compact,
+                            testTag = "cookie_login_${platform.key}",
+                        )
+                    }
+                    VpButton(
+                        text = stringResource(R.string.cookies_import),
+                        onClick = onImport,
+                        variant = VpButtonVariant.Secondary,
+                        size = VpButtonSize.Compact,
+                        testTag = "cookie_import_${platform.key}",
+                    )
                 }
-                OcButton(
-                    text = "Import",
-                    onClick = onImport,
-                    variant = OcButtonVariant.Secondary,
-                    compact = true,
-                )
             }
         }
     }
@@ -310,50 +363,56 @@ private fun AddCustomSiteDialog(
     onDismiss: () -> Unit,
     onAdd: (domain: String) -> Unit,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     var domain by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val invalid = stringResource(R.string.cookies_domain_error)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgBase,
-        title = { Text("Add custom site", color = c.textBase) },
+        containerColor = c.surfaceRaised,
+        titleContentColor = c.textPrimary,
+        textContentColor = c.textSecondary,
+        shape = RoundedCornerShape(VpRadius.xl),
+        title = { Text(stringResource(R.string.cookies_add_title), style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Column(verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
                 Text(
-                    text = "Enter the site domain (e.g. vk.ru). You will then pick a cookies.txt file exported from your browser.",
+                    text = stringResource(R.string.cookies_add_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
+                    color = c.textSecondary,
                 )
-                OcTextField(
+                VpTextField(
                     value = domain,
                     onValueChange = {
                         domain = it
                         error = null
                     },
-                    label = "Domain",
-                    placeholder = "vk.ru",
+                    label = stringResource(R.string.cookies_domain),
+                    placeholder = stringResource(R.string.cookies_domain_hint),
                     error = error,
+                    modifier = Modifier.testTag("custom_site_domain"),
                 )
             }
         },
         confirmButton = {
-            OcButton(
-                text = "Next – pick cookie file",
+            VpButton(
+                text = stringResource(R.string.cookies_next),
                 onClick = {
                     val cleaned = CookiesViewModel.normalizeDomain(domain)
                     if (cleaned.isBlank() || !cleaned.contains(".")) {
-                        error = "Enter a valid domain"
+                        error = invalid
                     } else {
                         onAdd(cleaned)
                     }
                 },
-                compact = true,
+                size = VpButtonSize.Compact,
+                testTag = "custom_site_next",
             )
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = c.textMuted)
+                Text(stringResource(R.string.cookies_cancel), color = c.textSecondary)
             }
         },
     )
@@ -370,7 +429,7 @@ internal fun LoginWebViewDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     var isLoading by remember { mutableStateOf(true) }
     var pendingMediaRequest by remember { mutableStateOf<PermissionRequest?>(null) }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -393,52 +452,42 @@ internal fun LoginWebViewDialog(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(c.bgBase)
-                .statusBarsPadding(),
+                .background(c.canvas),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.sm, vertical = OcSpacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            ) {
-                OcIconButton(
-                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Close",
-                    onClick = onDismiss,
-                    tint = c.iconMuted,
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = c.textBase,
-                    modifier = Modifier.weight(1f),
-                )
-                OcButton(
-                    text = "Save cookies",
-                    onClick = {
-                        val domains = (listOf(cookieDomain) + extraDomains).distinct()
-                        val cookies = domains
-                            .mapNotNull { CookieManager.getInstance().getCookie(it) }
-                            .filter { it.isNotBlank() }
-                            .joinToString("; ")
-                        if (cookies.isBlank()) {
-                            Toast.makeText(context, "No cookies found. Did you complete the login?", Toast.LENGTH_SHORT).show()
-                        } else if (platformKey == "twitter" &&
-                            !cookies.contains("auth_token") && !cookies.contains("ct0")
-                        ) {
-                            Toast.makeText(
-                                context,
-                                "X login looks incomplete — finish signing in, then Save again.",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        } else {
-                            onSave(cookies)
-                        }
-                    },
-                    compact = true,
-                    modifier = Modifier.padding(end = OcSpacing.sm),
-                )
-            }
+            VpTopBar(
+                title = title,
+                leading = {
+                    VpIconButton(
+                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.cookies_close),
+                        onClick = onDismiss,
+                        tint = c.iconMuted,
+                    )
+                },
+                actions = {
+                    VpButton(
+                        text = stringResource(R.string.cookies_save),
+                        onClick = {
+                            val domains = (listOf(cookieDomain) + extraDomains).distinct()
+                            val cookies = domains
+                                .mapNotNull { CookieManager.getInstance().getCookie(it) }
+                                .filter { it.isNotBlank() }
+                                .joinToString("; ")
+                            if (cookies.isBlank()) {
+                                Toast.makeText(context, context.getString(R.string.cookies_no_cookies_found), Toast.LENGTH_SHORT).show()
+                            } else if (platformKey == "twitter" &&
+                                !cookies.contains("auth_token") && !cookies.contains("ct0")
+                            ) {
+                                Toast.makeText(context, context.getString(R.string.cookies_x_incomplete), Toast.LENGTH_LONG).show()
+                            } else {
+                                onSave(cookies)
+                            }
+                        },
+                        size = VpButtonSize.Compact,
+                        modifier = Modifier.padding(end = VpSpacing.sm),
+                    )
+                },
+            )
 
             Box(modifier = Modifier.fillMaxSize()) {
                 AndroidView(
@@ -500,7 +549,7 @@ internal fun LoginWebViewDialog(
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = c.bgAccent,
+                        color = c.accent,
                     )
                 }
             }

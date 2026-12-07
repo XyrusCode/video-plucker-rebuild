@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hub -->
+    <string name="pluck_title">Downloads</string>
+    <string name="pluck_subtitle">Transfer hub</string>
+    <string name="pluck_more">More</string>
+    <string name="pluck_bookmarks">Bookmarks</string>
+    <string name="pluck_cookies">Cookies</string>
+    <string name="pluck_anime">Anime</string>
+    <string name="pluck_speed">Speed</string>
+    <string name="pluck_active">Active</string>
+    <string name="pluck_queued">Queued</string>
+    <string name="pluck_done">Done</string>
+    <string name="pluck_idle_speed">0 B/s</string>
+
+    <plurals name="pluck_active_count">
+        <item quantity="one">%1$d active</item>
+        <item quantity="other">%1$d active</item>
+    </plurals>
+    <plurals name="pluck_queued_count">
+        <item quantity="one">%1$d queued</item>
+        <item quantity="other">%1$d queued</item>
+    </plurals>
+
+    <!-- Filters -->
+    <string name="pluck_filter_all">All</string>
+    <string name="pluck_filter_active">Active</string>
+    <string name="pluck_filter_queued">Queued</string>
+    <string name="pluck_filter_paused">Paused</string>
+    <string name="pluck_filter_completed">Completed</string>
+    <string name="pluck_filter_failed">Failed</string>
+
+    <!-- Job states -->
+    <string name="pluck_job_running">Running</string>
+    <string name="pluck_job_queued">Queued</string>
+    <string name="pluck_job_paused">Paused</string>
+    <string name="pluck_job_waiting_network">Waiting for network</string>
+    <string name="pluck_job_completed">Completed</string>
+    <string name="pluck_job_failed">Failed</string>
+    <string name="pluck_job_cancelled">Cancelled</string>
+    <string name="pluck_job_eta">ETA %1$s</string>
+    <string name="pluck_job_percent">%1$d%%</string>
+    <string name="pluck_job_pause">Pause</string>
+    <string name="pluck_job_resume">Resume</string>
+    <string name="pluck_job_cancel">Cancel</string>
+    <string name="pluck_job_dismiss">Dismiss</string>
+    <string name="pluck_job_queue_later">Queue for later</string>
+    <string name="pluck_job_more">More actions</string>
+    <string name="pluck_job_detail">Download details</string>
+
+    <!-- Queue -->
+    <string name="pluck_queue_title">Queue</string>
+    <string name="pluck_queue_start_all">Start all</string>
+    <string name="pluck_queue_start">Start</string>
+    <string name="pluck_queue_remove">Remove from queue</string>
+
+    <!-- Add sheet -->
+    <string name="pluck_add_title">New download</string>
+    <string name="pluck_add_subtitle">Paste a link, pick a quality, pluck it.</string>
+    <string name="pluck_add_url_label">Video URL</string>
+    <string name="pluck_add_url_placeholder">https://…</string>
+    <string name="pluck_add_paste">Paste from clipboard</string>
+    <string name="pluck_add_analyze">Analyze</string>
+    <string name="pluck_add_analyzing">Analyzing…</string>
+    <string name="pluck_add_download">Download</string>
+    <string name="pluck_add_queue">Add to queue</string>
+    <string name="pluck_add_download_anyway">Download anyway</string>
+    <string name="pluck_add_quality">Quality</string>
+    <string name="pluck_add_duplicate_title">Already downloaded</string>
+    <string name="pluck_add_duplicate_body">%1$s is already in your library.</string>
+    <string name="pluck_add_error_title">Couldn\'t read this link</string>
+
+    <!-- Detail -->
+    <string name="pluck_detail_title">Transfer</string>
+    <string name="pluck_detail_speed">Speed</string>
+    <string name="pluck_detail_eta">ETA</string>
+    <string name="pluck_detail_status">Status</string>
+    <string name="pluck_detail_speed_graph">Recent speed</string>
+
+    <!-- Empty states -->
+    <string name="pluck_empty_title">Nothing downloading</string>
+    <string name="pluck_empty_body">Paste a link to start your first transfer. Finished downloads stay in Files.</string>
+    <string name="pluck_empty_action">New download</string>
+    <string name="pluck_empty_filter_title">No %1$s downloads</string>
+    <string name="pluck_empty_filter_action">Show all</string>
+
+    <!-- Duplicate prompt -->
+    <string name="pluck_dup_title">Already downloaded</string>
+    <string name="pluck_dup_one">%1$s is already in your library. Download it again?</string>
+    <string name="pluck_dup_many">%1$d items are already in your library. Download them again?</string>
+    <string name="pluck_dup_skip">Skip duplicates</string>
+    <string name="pluck_dup_all">Download all</string>
+</resources>

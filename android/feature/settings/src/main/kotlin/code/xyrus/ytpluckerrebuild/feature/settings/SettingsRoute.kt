@@ -27,6 +27,13 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    downloadPreferences: DownloadPreferencesUi? = null,
+    onSetDefaultQuality: (String) -> Unit = {},
+    onSetMaxConcurrentDownloads: (Int) -> Unit = {},
+    onSetAutoResume: (Boolean) -> Unit = {},
+    onSetTiktokFallback: (Boolean) -> Unit = {},
+    storageUsedBytes: Long = -1,
+    storageFreeBytes: Long = -1,
 ) {
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -91,5 +98,12 @@ fun SettingsRoute(
         onExport = { viewModel.onEvent(SettingsEvent.ExportDumpRequested) },
         onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
         modifier = modifier.testTag("settings_screen"),
+        downloadPreferences = downloadPreferences,
+        onSetDefaultQuality = onSetDefaultQuality,
+        onSetMaxConcurrentDownloads = onSetMaxConcurrentDownloads,
+        onSetAutoResume = onSetAutoResume,
+        onSetTiktokFallback = onSetTiktokFallback,
+        storageUsedBytes = storageUsedBytes,
+        storageFreeBytes = storageFreeBytes,
     )
 }
