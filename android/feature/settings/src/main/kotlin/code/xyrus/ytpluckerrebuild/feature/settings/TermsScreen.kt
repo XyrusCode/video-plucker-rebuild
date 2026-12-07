@@ -18,12 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcCard
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcIconButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcTopBar
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 @Composable
 fun TermsScreen(
     onAccept: () -> Unit,
@@ -32,14 +32,14 @@ fun TermsScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = OcTheme.colors.bgBase,
+        containerColor = VpTheme.colors.canvas,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            OcTopBar(
+            VpTopBar(
                 title = "Terms of Use",
                 leading = if (reviewMode) {
                     {
-                        OcIconButton(
+                        VpIconButton(
                             icon = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = "Back",
                             onClick = onAccept,
@@ -54,16 +54,16 @@ fun TermsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(OcSpacing.gutter),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+                contentPadding = PaddingValues(VpSpacing.gutter),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
             ) {
                 item {
-                    OcCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(OcSpacing.lg), verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    VpCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(VpSpacing.lg), verticalArrangement = Arrangement.spacedBy(VpSpacing.md)) {
                             Text(
                                 "Last updated: August 2026",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OcTheme.colors.textMuted,
+                                color = VpTheme.colors.textSecondary,
                             )
                             TermSection(
                                 title = "1. Acceptance of Terms",
@@ -127,29 +127,29 @@ fun TermsScreen(
                     }
                 }
             }
-            OcButton(
+            VpButton(
                 text = if (reviewMode) "Close" else "I Accept",
                 onClick = onAccept,
-                modifier = Modifier.fillMaxWidth().padding(OcSpacing.gutter),
+                modifier = Modifier.fillMaxWidth().padding(VpSpacing.gutter),
             )
-            Spacer(Modifier.height(OcSpacing.sm))
+            Spacer(Modifier.height(VpSpacing.sm))
         }
     }
 }
 
 @Composable
 private fun TermSection(title: String, body: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(VpSpacing.xs)) {
         Text(
             title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = OcTheme.colors.textBase,
+            color = VpTheme.colors.textPrimary,
         )
         Text(
             body,
             style = MaterialTheme.typography.bodyMedium,
-            color = OcTheme.colors.textMuted,
+            color = VpTheme.colors.textSecondary,
         )
     }
 }

@@ -3,6 +3,20 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
 
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_default_quality">Default quality</string>
+    <string name="settings_max_concurrent">Max concurrent downloads</string>
+    <string name="settings_max_concurrent_desc">How many transfers run at once. Unlimited starts them all immediately.</string>
+    <string name="settings_unlimited">Unlimited</string>
+    <string name="settings_auto_resume">Resume after network loss</string>
+    <string name="settings_auto_resume_desc">Hold a transfer when the network drops and continue when it returns.</string>
+    <string name="settings_tiktok_fallback">TikTok web fallback</string>
+    <string name="settings_tiktok_fallback_desc">Use yt-dlp\'s web fallback when TikTok\'s mobile API is blocked.</string>
+    <string name="settings_quality_pick">Choose default quality</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_library">Library %1$s</string>
+    <string name="settings_storage_free">%1$s free</string>
+
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>
