@@ -49,6 +49,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import code.xyrus.ytpluckerrebuild.core.data.history.HistoryStore
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpBadge
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpConfirmDialog
