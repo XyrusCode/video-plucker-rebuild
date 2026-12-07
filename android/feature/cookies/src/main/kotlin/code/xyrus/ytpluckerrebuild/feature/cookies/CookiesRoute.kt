@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import code.xyrus.ytpluckerrebuild.core.mvi.CollectEffect
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,7 @@ fun CookiesRoute(
     val target = loginTarget
     if (target != null) {
         LoginWebViewDialog(
-            title = "Login to ${target.displayName}",
+            title = stringResource(R.string.cookies_login_title, target.displayName),
             platformKey = target.key,
             loginUrl = target.loginUrl,
             cookieDomain = target.cookieDomain,

@@ -35,10 +35,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.Download
@@ -46,7 +49,6 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -62,20 +64,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import code.xyrus.ytpluckerrebuild.core.domain.model.SUPPORTED_PLATFORMS
 import code.xyrus.ytpluckerrebuild.core.domain.model.isWebUrl
 import code.xyrus.ytpluckerrebuild.core.domain.model.webFallbackFromAppLink
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcCard
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcIconButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.OcTextField
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcSpacing
-import code.xyrus.ytpluckerrebuild.core.ui.theme.OcTheme
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpFab
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
 /** Ignore scroll jitter below this, so the bars don't flicker on a twitchy finger. */
 private const val SCROLL_HIDE_THRESHOLD_PX = 8
@@ -111,7 +120,7 @@ fun BrowserScreen(
     onOpenCookies: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     val context = LocalContext.current
     val chromeVisible = remember { mutableStateOf(true) }
     val defaultUserAgent = remember(context) { WebSettings.getDefaultUserAgent(context) }
@@ -171,7 +180,7 @@ fun BrowserScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(c.bgBase)
+            .background(c.canvas)
             .statusBarsPadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -190,8 +199,8 @@ fun BrowserScreen(
                 LinearProgressIndicator(
                     progress = { state.progress / 100f },
                     modifier = Modifier.fillMaxWidth().height(2.dp),
-                    color = c.bgAccent,
-                    trackColor = c.layer02,
+                    color = c.accent,
+                    trackColor = c.surfaceSunken,
                 )
             }
 
@@ -217,7 +226,7 @@ fun BrowserScreen(
                             settings.domStorageEnabled = true
                             settings.loadWithOverviewMode = true
                             settings.useWideViewPort = true
-                            setBackgroundColor(android.graphics.Color.parseColor("#0E0E0E"))
+                            setBackgroundColor(c.canvas.toArgb())
                             webChromeClient = object : WebChromeClient() {
                                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                     onEvent(BrowserEvent.ProgressChanged(newProgress))
@@ -368,19 +377,15 @@ fun BrowserScreen(
         }
 
         if (state.isVideoPage) {
-            FloatingActionButton(
+            VpFab(
+                icon = Icons.Outlined.Download,
+                contentDescription = stringResource(R.string.browser_pluck),
                 onClick = { onEvent(BrowserEvent.PluckCurrent) },
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = OcSpacing.lg),
-                containerColor = c.bgAccent,
-                contentColor = c.onAccent,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Download,
-                    contentDescription = "Pluck this video",
-                )
-            }
+                    .align(Alignment.BottomEnd)
+                    .padding(VpSpacing.lg),
+                testTag = "browser_pluck",
+            )
         }
     }
 
@@ -388,23 +393,22 @@ fun BrowserScreen(
         val host = runCatching { Uri.parse(vkUrl).host }.getOrNull() ?: "this site"
         AlertDialog(
             onDismissRequest = { onEvent(BrowserEvent.VkConsentDismissed) },
-            containerColor = c.layer01,
-            title = { Text("Adult Content Notice", color = c.textBase) },
+            containerColor = c.surfaceRaised,
+            title = { Text(stringResource(R.string.browser_vk_title), color = c.textPrimary) },
             text = {
                 Text(
-                    "This site may contain adult content and requires you to be 18 or older. " +
-                        "Open $host anyway?",
-                    color = c.textMuted,
+                    stringResource(R.string.browser_vk_body, host),
+                    color = c.textSecondary,
                 )
             },
             confirmButton = {
                 TextButton(onClick = { onEvent(BrowserEvent.VkConsentAccepted) }) {
-                    Text("Open anyway", color = c.textAccent)
+                    Text(stringResource(R.string.browser_open_anyway), color = c.accent)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(BrowserEvent.VkConsentDismissed) }) {
-                    Text("Cancel", color = c.textMuted)
+                    Text(stringResource(R.string.browser_cancel), color = c.textSecondary)
                 }
             },
         )
@@ -418,43 +422,25 @@ private fun BrowserTopBar(
     onBack: () -> Unit,
     onSaveCookies: () -> Unit,
 ) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.bgBase)
-            .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            .background(c.surface)
+            .padding(horizontal = VpSpacing.sm, vertical = VpSpacing.xs),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(VpSpacing.xs),
         ) {
-            OcIconButton(
-                icon = Icons.Outlined.Close,
-                contentDescription = "Close browser",
-                onClick = onBack,
-                tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                onClick = { onEvent(BrowserEvent.GoBack) },
-                enabled = state.canGoBack,
-                tint = if (state.canGoBack) c.iconBase else c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowForward,
-                contentDescription = "Forward",
-                onClick = { onEvent(BrowserEvent.GoForward) },
-                enabled = state.canGoForward,
-                tint = if (state.canGoForward) c.iconBase else c.iconMuted,
-            )
-            OcTextField(
+            VpTextField(
                 value = state.inputUrl,
                 onValueChange = { onEvent(BrowserEvent.InputChanged(it)) },
-                placeholder = "Paste URL or search...",
+                placeholder = stringResource(R.string.browser_url_placeholder),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { onEvent(BrowserEvent.UrlSubmitted) }),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Language,
@@ -462,33 +448,65 @@ private fun BrowserTopBar(
                         modifier = Modifier.size(18.dp),
                     )
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("browser_address"),
             )
-            OcIconButton(
+            VpIconButton(
                 icon = Icons.Outlined.Search,
-                contentDescription = "Go",
+                contentDescription = stringResource(R.string.browser_go),
                 onClick = { onEvent(BrowserEvent.UrlSubmitted) },
                 tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.Outlined.Refresh,
-                contentDescription = "Reload",
-                onClick = { onEvent(BrowserEvent.Reload) },
-                tint = c.iconMuted,
-            )
-            OcIconButton(
-                icon = Icons.Outlined.Cookie,
-                contentDescription = "Save site cookies",
-                onClick = onSaveCookies,
-                tint = c.iconMuted,
+                testTag = "browser_go",
             )
         }
-        if (state.pageTitle.isNotBlank() && state.hasPage) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            VpIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.browser_close),
+                onClick = onBack,
+                tint = c.iconMuted,
+                testTag = "browser_close",
+            )
+            VpIconButton(
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                contentDescription = stringResource(R.string.browser_back),
+                onClick = { onEvent(BrowserEvent.GoBack) },
+                enabled = state.canGoBack,
+                tint = if (state.canGoBack) c.icon else c.iconMuted,
+                testTag = "browser_back",
+            )
+            VpIconButton(
+                icon = Icons.AutoMirrored.Outlined.ArrowForward,
+                contentDescription = stringResource(R.string.browser_forward),
+                onClick = { onEvent(BrowserEvent.GoForward) },
+                enabled = state.canGoForward,
+                tint = if (state.canGoForward) c.icon else c.iconMuted,
+                testTag = "browser_forward",
+            )
+            VpIconButton(
+                icon = Icons.Outlined.Refresh,
+                contentDescription = stringResource(R.string.browser_reload),
+                onClick = { onEvent(BrowserEvent.Reload) },
+                tint = c.iconMuted,
+                testTag = "browser_reload",
+            )
+            VpIconButton(
+                icon = Icons.Outlined.Cookie,
+                contentDescription = stringResource(R.string.browser_cookies),
+                onClick = onSaveCookies,
+                tint = c.iconMuted,
+                testTag = "browser_cookies",
+            )
             Text(
                 text = state.pageTitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = c.textFaint,
+                color = c.textTertiary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f).padding(end = VpSpacing.xs),
             )
         }
         state.error?.let { error ->
@@ -496,6 +514,7 @@ private fun BrowserTopBar(
                 text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = c.danger.fg,
+                modifier = Modifier.padding(horizontal = VpSpacing.xs),
             )
         }
     }
@@ -503,14 +522,14 @@ private fun BrowserTopBar(
 
 @Composable
 private fun BrowserPlatformRow(onPickPlatform: (String) -> Unit) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
         ) {
             SUPPORTED_PLATFORMS.forEach { platform ->
                 val color = Color(platform.argb)
@@ -533,53 +552,52 @@ private fun BrowserPlatformRow(onPickPlatform: (String) -> Unit) {
 
 @Composable
 private fun BrowserLanding(onPick: (String) -> Unit) {
-    val c = OcTheme.colors
+    val c = VpTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(c.bgBase)
+            .background(c.canvas)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = OcSpacing.xl, vertical = OcSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.md, Alignment.Top),
+            .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(OcSpacing.md))
+        Spacer(Modifier.height(VpSpacing.md))
         Text(
-            text = "Where to?",
+            text = stringResource(R.string.browser_landing_title),
             style = MaterialTheme.typography.headlineSmall,
-            color = c.textBase,
-            fontWeight = FontWeight.Bold,
+            color = c.textPrimary,
         )
         Text(
-            text = "Open a site, browse to a video, then tap the pluck button that appears.",
-            color = c.textMuted,
+            text = stringResource(R.string.browser_landing_body),
+            color = c.textSecondary,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = VpSpacing.sm),
         )
-        Spacer(Modifier.height(OcSpacing.xs))
         SUPPORTED_PLATFORMS.forEach { platform ->
-            val color = Color(platform.argb)
-            OcCard(
+            VpCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onPick(platform.homeUrl) },
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
+                        .padding(horizontal = VpSpacing.md, vertical = VpSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .background(color, RoundedCornerShape(999.dp)),
-                    )
+                    VpLeadingMark(color = Color(platform.argb), icon = Icons.Outlined.Language)
                     Text(
-                        text = "Open ${platform.name}",
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.textBase,
+                        text = stringResource(R.string.browser_open_platform, platform.name),
+                        color = c.textPrimary,
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = c.iconMuted,
                     )
                 }
             }
