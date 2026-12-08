@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,7 @@ fun VpFilterChip(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 40.dp),
+        modifier = modifier.minimumInteractiveComponentSize().heightIn(min = 40.dp),
         shape = RoundedCornerShape(VpRadius.pill),
         color = if (selected) c.accentContainer else c.surface,
         contentColor = if (selected) c.onAccentContainer else c.textSecondary,
@@ -231,6 +232,7 @@ fun <T> VpSegmentedControl(
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .minimumInteractiveComponentSize()
                     .heightIn(min = 40.dp)
                     .background(
                         if (isSelected) c.accentContainer else Color.Transparent,
