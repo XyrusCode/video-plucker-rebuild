@@ -68,4 +68,4 @@ Pull requests follow Conventional Commits and the template; see [CONTRIBUTING.md
 
 - The vendored engine module at [`android/core/engine`](android/core/engine) is based on [youtubedl-android](https://github.com/yausername/youtubedl-android) and is licensed under [GPL-3.0](android/core/engine/LICENSE).
 - Inter and IBM Plex Mono fonts are under the SIL Open Font License; see [NOTICE](NOTICE).
-- The project derives from OpenCode Mobile (MIT) and includes theme colors from the OpenCode terminal app (MIT).
+- The project derives from [OpenCode Mobile](https://github.com/beppe2880/opencode-mobile) (MIT) and includes theme colors from the OpenCode terminal app (MIT).
