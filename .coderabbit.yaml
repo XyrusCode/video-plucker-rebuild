@@ -35,7 +35,7 @@ reviews:
           or other features.
         - Screens follow MVI: immutable State, Event, one-shot Effect, a BaseViewModel with one
           onEvent, a Route that wires Koin and a stateless, previewable Screen.
-        - Use Oc* components and OcTheme tokens; flag hard-coded colors and missing testTags on
+        - Use Vp* components and VpTheme tokens; flag hard-coded colors and missing testTags on
           interactive controls.
         - User-visible text comes from string resources with translations in every supported locale.
     - path: "android/**/src/test/**/*.kt"

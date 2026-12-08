@@ -37,7 +37,7 @@ Architecture and rules live in [`AGENTS.md`](AGENTS.md) and
   `app -> core:data -> core:domain`. Features never depend on `:app`, `core:data` or each other.
 - **MVI**: immutable `State`, `Event` and one-shot `Effect`, a `BaseViewModel`, a `Route` that
   wires Koin and a stateless, previewable `Screen`.
-- **Design system**: use `Oc*` components and `OcTheme` tokens; no hard-coded colors
+- **Design system**: use `Vp*` components and `VpTheme` tokens (Cobalt & Obsidian); no hard-coded colors
   ([`docs/design-system.md`](docs/design-system.md)). Interactive controls need stable `testTag`s.
 - **Strings**: Android string resources, English default; keep every supported locale in sync,
   preserving format arguments and plural rules.
