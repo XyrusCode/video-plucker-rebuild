@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -40,7 +39,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -49,7 +47,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.data.service.formatSpeed
 import code.xyrus.ytpluckerrebuild.core.domain.model.DownloadProgress
@@ -73,15 +71,18 @@ import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
 import code.xyrus.ytpluckerrebuild.core.domain.model.QueuedItem
 import code.xyrus.ytpluckerrebuild.core.domain.model.VideoMeta
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpBadge
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpBrandLockup
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpConfirmDialog
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilter
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterRow
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressBar
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressRing
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
@@ -90,6 +91,8 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpSegmentedControl
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheet
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheetHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSpeedGraph
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusDot
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
@@ -97,7 +100,6 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.isActiveTransfer
 import code.xyrus.ytpluckerrebuild.core.ui.components.vpIcon
 import code.xyrus.ytpluckerrebuild.core.ui.components.vpStateColors
 import code.xyrus.ytpluckerrebuild.core.ui.text.formatClock
-import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
@@ -137,12 +139,22 @@ fun PluckScreen(
                 AddDownloadCard(state = state, onEvent = onEvent)
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().testTag("pluck_list"),
-                    contentPadding = PaddingValues(bottom = VpSpacing.lg, top = VpSpacing.sm),
+                    contentPadding = PaddingValues(top = VpSpacing.sm, bottom = VpSpacing.lg),
                     verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
                 ) {
                     if (state.batchItems.isNotEmpty()) {
                         item(key = "batch-header") {
-                            VpSectionHeader(title = stringResource(R.string.pluck_batch_title))
+                            VpSectionHeader(
+                                title = stringResource(R.string.pluck_batch_title),
+                                action = {
+                                    if (state.batchReady > 0) {
+                                        VpStatusPill(
+                                            text = state.batchReady.toString(),
+                                            tone = VpPillTone.Primary,
+                                        )
+                                    }
+                                },
+                            )
                         }
                         items(state.batchItems, key = { "batch-${it.id}" }) { item ->
                             BatchItemRow(
@@ -192,6 +204,10 @@ fun PluckScreen(
                                 VpSectionHeader(
                                     title = stringResource(R.string.pluck_queue_title),
                                     action = {
+                                        VpStatusPill(
+                                            text = pluralStringResource(R.plurals.pluck_queued_count, queued.size, queued.size),
+                                            tone = VpPillTone.Tertiary,
+                                        )
                                         VpButton(
                                             text = stringResource(R.string.pluck_queue_start_all),
                                             onClick = { onEvent(PluckEvent.StartAllQueued) },
@@ -231,6 +247,7 @@ fun PluckScreen(
                                         onClick = { onEvent(PluckEvent.SelectFilter(DownloadFilter.All)) },
                                         variant = VpButtonVariant.Secondary,
                                         size = VpButtonSize.Compact,
+                                        testTag = "pluck_empty_show_all",
                                     )
                                 },
                             )
@@ -275,14 +292,17 @@ private fun HubTopBar(
 ) {
     var menu by remember { mutableStateOf(false) }
     val subtitle = when {
-        active > 0 -> pluralStringResource(R.plurals.pluck_active_count, active, active) +
-            " · " + formatSpeed(speed).takeIf { it != "\u2014" }.orEmpty()
+        active > 0 -> listOfNotNull(
+            pluralStringResource(R.plurals.pluck_active_count, active, active),
+            formatSpeed(speed).takeIf { it != "\u2014" },
+        ).joinToString(" · ")
         queued > 0 -> pluralStringResource(R.plurals.pluck_queued_count, queued, queued)
-        else -> stringResource(R.string.pluck_subtitle)
+        else -> null
     }
     VpTopBar(
-        title = stringResource(R.string.pluck_title),
-        subtitle = subtitle.trim(' ', '\u00b7'),
+        title = stringResource(R.string.pluck_subtitle),
+        subtitle = subtitle,
+        leading = { VpBrandLockup(title = stringResource(R.string.pluck_title)) },
         actions = {
             Box {
                 VpIconButton(
@@ -296,6 +316,7 @@ private fun HubTopBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.pluck_bookmarks)) },
                         leadingIcon = { Icon(Icons.Outlined.BookmarkBorder, contentDescription = null) },
+                        modifier = Modifier.testTag("pluck_menu_bookmarks"),
                         onClick = {
                             menu = false
                             onOpenBookmarks()
@@ -304,6 +325,7 @@ private fun HubTopBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.pluck_cookies)) },
                         leadingIcon = { Icon(Icons.Outlined.Cookie, contentDescription = null) },
+                        modifier = Modifier.testTag("pluck_menu_cookies"),
                         onClick = {
                             menu = false
                             onOpenCookies()
@@ -312,6 +334,7 @@ private fun HubTopBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.pluck_anime)) },
                         leadingIcon = { Icon(Icons.Outlined.Movie, contentDescription = null) },
+                        modifier = Modifier.testTag("pluck_menu_anime"),
                         onClick = {
                             menu = false
                             onOpenAnime()
@@ -332,24 +355,39 @@ private fun TransferSummary(
 ) {
     val c = VpTheme.colors
     VpCard(modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(VpSpacing.lg),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(VpSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
-            Column(modifier = Modifier.weight(1.6f)) {
-                Text(stringResource(R.string.pluck_speed), style = VpTheme.type.overline, color = c.textTertiary)
-                Text(
-                    text = formatSpeed(speed).takeIf { it != "\u2014" } ?: stringResource(R.string.pluck_idle_speed),
-                    style = VpTheme.type.metric,
-                    color = if (active > 0) c.downloading.fg else c.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Text(
+                text = stringResource(R.string.pluck_summary_title),
+                style = VpTheme.type.overline,
+                color = c.textTertiary,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+            ) {
+                Column(modifier = Modifier.weight(1.8f)) {
+                    Text(
+                        text = stringResource(R.string.pluck_speed),
+                        style = VpTheme.type.overline,
+                        color = c.textTertiary,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = formatSpeed(speed).takeIf { it != "\u2014" } ?: stringResource(R.string.pluck_idle_speed),
+                        style = VpTheme.type.metric,
+                        color = if (active > 0) c.downloading.fg else c.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                SummaryStat(stringResource(R.string.pluck_active), active.toString(), Modifier.weight(1f))
+                SummaryStat(stringResource(R.string.pluck_queued), queued.toString(), Modifier.weight(1f))
+                SummaryStat(stringResource(R.string.pluck_done), done.toString(), Modifier.weight(1f))
             }
-            SummaryStat(stringResource(R.string.pluck_active), active.toString(), Modifier.weight(1f))
-            SummaryStat(stringResource(R.string.pluck_queued), queued.toString(), Modifier.weight(1f))
-            SummaryStat(stringResource(R.string.pluck_done), done.toString(), Modifier.weight(1f))
         }
     }
 }
@@ -358,9 +396,15 @@ private fun TransferSummary(
 private fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier) {
     val c = VpTheme.colors
     Column(modifier = modifier) {
-        Text(label, style = VpTheme.type.overline, color = c.textTertiary, maxLines = 1)
         Text(
-            value,
+            text = label,
+            style = VpTheme.type.overline,
+            color = c.textTertiary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
             style = VpTheme.type.metricSmall,
             color = c.textPrimary,
             maxLines = 1,
@@ -433,6 +477,8 @@ private fun JobRow(
         job.status == JobStatus.WAITING_FOR_NETWORK ||
         job.status == JobStatus.QUEUED
     var menu by remember { mutableStateOf(false) }
+    val host = hostOf(job.url)
+    val speed = formatSpeed(job.speedBytesPerSec)
 
     VpCard(
         modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter).testTag("job_card_${job.jobId}"),
@@ -461,7 +507,7 @@ private fun JobRow(
                     Spacer(Modifier.height(VpSpacing.xxs))
                     Text(
                         text = listOfNotNull(
-                            hostOf(job.url),
+                            host,
                             stringResource(R.string.pluck_job_percent, job.percent.toInt()),
                         ).joinToString(" · "),
                         style = VpTheme.type.monoSmall,
@@ -483,6 +529,7 @@ private fun JobRow(
                     progress = job.percent / 100f,
                     color = status.fg,
                     height = 6.dp,
+                    testTag = "job_progress_${job.jobId}",
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -491,10 +538,10 @@ private fun JobRow(
                     Row(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val speed = formatSpeed(job.speedBytesPerSec)
                         if (speed != "\u2014") {
-                            Text(speed, style = VpTheme.type.metricSmall, color = c.textPrimary)
+                            Text(speed, style = VpTheme.type.metricSmall, color = c.downloading.fg)
                         }
                         if (job.etaSeconds >= 0) {
                             Text(
@@ -562,12 +609,14 @@ private fun JobActions(
             contentDescription = stringResource(R.string.pluck_job_pause),
             onClick = onPause,
             tint = VpTheme.colors.icon,
+            testTag = "job_pause_${job.jobId}",
         )
         JobStatus.PAUSED, JobStatus.WAITING_FOR_NETWORK -> VpIconButton(
             icon = Icons.Outlined.PlayArrow,
             contentDescription = stringResource(R.string.pluck_job_resume),
             onClick = onResume,
             tint = VpTheme.colors.icon,
+            testTag = "job_resume_${job.jobId}",
         )
         else -> Unit
     }
@@ -577,6 +626,7 @@ private fun JobActions(
             contentDescription = stringResource(R.string.pluck_job_more),
             onClick = { onMenuChange(true) },
             tint = VpTheme.colors.iconMuted,
+            testTag = "job_more_${job.jobId}",
         )
         DropdownMenu(expanded = menu, onDismissRequest = { onMenuChange(false) }) {
             DropdownMenuItem(
@@ -635,14 +685,17 @@ private fun QueuedRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             VpThumbnail(
-                size = 40.dp,
-                accent = c.info.fg,
+                size = 48.dp,
+                accent = c.tertiary,
                 icon = Icons.Outlined.Schedule,
                 imageUrl = item.thumbnailUrl,
                 contentDescription = item.title,
             )
             Spacer(Modifier.width(VpSpacing.md))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+            ) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -650,12 +703,21 @@ private fun QueuedRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = item.quality.label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textSecondary,
-                    maxLines = 1,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                ) {
+                    VpStatusPill(text = item.quality.label, tone = VpPillTone.Neutral)
+                    hostOf(item.url)?.let { host ->
+                        Text(
+                            text = host,
+                            style = VpTheme.type.monoSmall,
+                            color = c.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             Spacer(Modifier.width(VpSpacing.sm))
             VpButton(
@@ -670,6 +732,7 @@ private fun QueuedRow(
                 contentDescription = stringResource(R.string.pluck_queue_remove),
                 onClick = onRemove,
                 tint = c.iconMuted,
+                testTag = "queue_remove_${item.itemId}",
             )
         }
     }
@@ -696,6 +759,25 @@ private fun AddDownloadCard(
                 .padding(VpSpacing.md),
             verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.pluck_add_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = c.textPrimary,
+                    )
+                    Text(
+                        text = stringResource(R.string.pluck_add_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                    )
+                }
+                VpStatusPill(text = state.quality.label, tone = VpPillTone.Primary)
+            }
             VpSegmentedControl(
                 segments = listOf(
                     VpSegment(InputMode.Single, stringResource(R.string.pluck_add_mode_single), "pluck_mode_single"),
@@ -780,7 +862,7 @@ private fun AddDownloadCard(
                 state.meta?.let { meta ->
                     MetaPreview(meta = meta)
                     Text(
-                        stringResource(R.string.pluck_add_quality),
+                        text = stringResource(R.string.pluck_add_quality),
                         style = VpTheme.type.overline,
                         color = c.textTertiary,
                     )
@@ -804,14 +886,17 @@ private fun AddDownloadCard(
                             color = c.warning.bg,
                             borderColor = c.warning.border,
                         ) {
-                            Column(Modifier.padding(VpSpacing.md)) {
+                            Column(
+                                modifier = Modifier.padding(VpSpacing.md),
+                                verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                            ) {
                                 Text(
-                                    stringResource(R.string.pluck_add_duplicate_title),
+                                    text = stringResource(R.string.pluck_add_duplicate_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = c.warning.fg,
                                 )
                                 Text(
-                                    stringResource(R.string.pluck_add_duplicate_body, duplicate.title),
+                                    text = stringResource(R.string.pluck_add_duplicate_body, duplicate.title),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.textSecondary,
                                     maxLines = 2,
@@ -854,14 +939,17 @@ private fun AddDownloadCard(
                     color = c.danger.bg,
                     borderColor = c.danger.border,
                 ) {
-                    Column(Modifier.padding(VpSpacing.md)) {
+                    Column(
+                        modifier = Modifier.padding(VpSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                    ) {
                         Text(
-                            stringResource(R.string.pluck_add_error_title),
+                            text = stringResource(R.string.pluck_add_error_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = c.danger.fg,
                         )
                         Text(
-                            error,
+                            text = error,
                             style = MaterialTheme.typography.bodySmall,
                             color = c.textSecondary,
                         )
@@ -879,7 +967,11 @@ private fun BatchItemRow(
     onRemove: () -> Unit,
 ) {
     val c = VpTheme.colors
-    val accent = if (item.phase == AnalysisPhase.Failure) c.danger.fg else c.info.fg
+    val accent = when (item.phase) {
+        AnalysisPhase.Failure -> c.danger.fg
+        AnalysisPhase.Ready -> if (item.duplicate != null) c.warning.fg else c.completed.fg
+        AnalysisPhase.Idle, AnalysisPhase.Probing -> c.queued.fg
+    }
     VpCard(modifier = Modifier.fillMaxWidth().testTag("batch_row_${item.id}")) {
         Row(
             modifier = Modifier.padding(VpSpacing.md),
@@ -891,13 +983,16 @@ private fun BatchItemRow(
                 icon = when (item.phase) {
                     AnalysisPhase.Ready -> Icons.Outlined.Movie
                     AnalysisPhase.Failure -> Icons.Outlined.ErrorOutline
-                    else -> Icons.Outlined.Schedule
+                    AnalysisPhase.Idle, AnalysisPhase.Probing -> Icons.Outlined.Schedule
                 },
                 imageUrl = item.meta?.thumbnailUrl,
                 contentDescription = item.meta?.title,
             )
             Spacer(Modifier.width(VpSpacing.md))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.xxs),
+            ) {
                 Text(
                     text = item.meta?.title ?: item.url,
                     style = MaterialTheme.typography.titleSmall,
@@ -905,19 +1000,25 @@ private fun BatchItemRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = when {
-                        item.plucked -> stringResource(R.string.pluck_batch_plucked)
-                        item.phase == AnalysisPhase.Failure -> item.error.orEmpty()
-                        item.phase == AnalysisPhase.Probing -> stringResource(R.string.pluck_add_analyzing)
-                        item.duplicate != null -> stringResource(R.string.pluck_batch_duplicate)
-                        else -> stringResource(R.string.pluck_batch_ready)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (item.phase == AnalysisPhase.Failure) c.danger.fg else c.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                ) {
+                    VpStatusDot(color = accent, size = 6.dp)
+                    Text(
+                        text = when {
+                            item.plucked -> stringResource(R.string.pluck_batch_plucked)
+                            item.phase == AnalysisPhase.Failure -> item.error.orEmpty()
+                            item.phase == AnalysisPhase.Probing -> stringResource(R.string.pluck_add_analyzing)
+                            item.duplicate != null -> stringResource(R.string.pluck_batch_duplicate)
+                            else -> stringResource(R.string.pluck_batch_ready)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (item.phase == AnalysisPhase.Failure) c.danger.fg else c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (item.phase == AnalysisPhase.Ready && !item.plucked) {
                 VpIconButton(
@@ -925,6 +1026,7 @@ private fun BatchItemRow(
                     contentDescription = stringResource(R.string.pluck_batch_pluck),
                     onClick = onPluck,
                     tint = c.accent,
+                    testTag = "batch_pluck_${item.id}",
                 )
             }
             VpIconButton(
@@ -932,6 +1034,7 @@ private fun BatchItemRow(
                 contentDescription = stringResource(R.string.pluck_batch_remove),
                 onClick = onRemove,
                 tint = c.iconMuted,
+                testTag = "batch_remove_${item.id}",
             )
         }
     }
@@ -940,41 +1043,53 @@ private fun BatchItemRow(
 @Composable
 private fun MetaPreview(meta: VideoMeta) {
     val c = VpTheme.colors
-    Row(
+    VpCard(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        color = c.surfaceSunken,
+        borderColor = c.border,
     ) {
-        VpThumbnail(
-            size = 64.dp,
-            accent = c.info.fg,
-            imageUrl = meta.thumbnailUrl,
-            contentDescription = meta.title,
-        )
-        Spacer(Modifier.width(VpSpacing.md))
-        Column(modifier = Modifier.weight(1f)) {
-            meta.prettySource?.let { source ->
-                VpBadge(text = source, colors = c.info)
-                Spacer(Modifier.height(VpSpacing.xs))
-            }
-            Text(
-                meta.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = c.textPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+        Row(
+            modifier = Modifier.padding(VpSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            VpThumbnail(
+                size = 64.dp,
+                accent = c.secondary,
+                imageUrl = meta.thumbnailUrl,
+                contentDescription = meta.title,
             )
-            val details = buildList {
-                meta.uploader?.takeIf { it.isNotBlank() }?.let { add(it) }
-                meta.durationSeconds?.let { add(formatClock(it.toLong())) }
-            }
-            if (details.isNotEmpty()) {
+            Spacer(Modifier.width(VpSpacing.md))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                ) {
+                    meta.prettySource?.let { source ->
+                        VpBadge(text = source, colors = c.info)
+                    }
+                    meta.durationSeconds?.let { seconds ->
+                        VpStatusPill(text = formatClock(seconds.toLong()), tone = VpPillTone.Neutral)
+                    }
+                }
                 Text(
-                    details.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textSecondary,
-                    maxLines = 1,
+                    text = meta.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textPrimary,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                meta.uploader?.takeIf { it.isNotBlank() }?.let { uploader ->
+                    Text(
+                        text = uploader,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -1016,7 +1131,7 @@ private fun JobDetailSheet(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            stringResource(R.string.pluck_job_percent, job.percent.toInt()),
+                            text = stringResource(R.string.pluck_job_percent, job.percent.toInt()),
                             style = MaterialTheme.typography.headlineMedium,
                             color = c.textPrimary,
                         )
@@ -1025,28 +1140,44 @@ private fun JobDetailSheet(
                 }
             }
             Text(
-                job.title.ifBlank { job.url },
+                text = job.title.ifBlank { job.url },
                 style = MaterialTheme.typography.titleMedium,
                 color = c.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(VpSpacing.lg)) {
-                DetailMetric(stringResource(R.string.pluck_detail_speed), formatSpeed(job.speedBytesPerSec))
-                DetailMetric(
-                    stringResource(R.string.pluck_detail_eta),
-                    if (job.etaSeconds >= 0) formatClock(job.etaSeconds) else "\u2014",
-                )
-                DetailMetric(stringResource(R.string.pluck_detail_status), job.status.label())
+            VpCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+                ) {
+                    DetailMetric(
+                        label = stringResource(R.string.pluck_detail_speed),
+                        value = formatSpeed(job.speedBytesPerSec),
+                        modifier = Modifier.weight(1f),
+                    )
+                    DetailMetric(
+                        label = stringResource(R.string.pluck_detail_eta),
+                        value = if (job.etaSeconds >= 0) formatClock(job.etaSeconds) else "\u2014",
+                        modifier = Modifier.weight(1f),
+                    )
+                    DetailMetric(
+                        label = stringResource(R.string.pluck_detail_status),
+                        value = job.status.label(),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
-            Column {
-                Text(
-                    stringResource(R.string.pluck_detail_speed_graph),
-                    style = VpTheme.type.overline,
-                    color = c.textTertiary,
-                )
-                Spacer(Modifier.height(VpSpacing.sm))
-                VpSpeedGraph(samples = speedHistory, color = status.fg)
+            VpCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(VpSpacing.md)) {
+                    Text(
+                        text = stringResource(R.string.pluck_detail_speed_graph),
+                        style = VpTheme.type.overline,
+                        color = c.textTertiary,
+                    )
+                    Spacer(Modifier.height(VpSpacing.sm))
+                    VpSpeedGraph(samples = speedHistory, color = status.fg)
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
                 when (job.status) {
@@ -1055,18 +1186,21 @@ private fun JobDetailSheet(
                         onClick = onPause,
                         modifier = Modifier.weight(1f),
                         leadingIcon = Icons.Outlined.Pause,
+                        testTag = "detail_pause",
                     )
                     JobStatus.PAUSED, JobStatus.WAITING_FOR_NETWORK -> VpButton(
                         text = stringResource(R.string.pluck_job_resume),
                         onClick = onResume,
                         modifier = Modifier.weight(1f),
                         leadingIcon = Icons.Outlined.PlayArrow,
+                        testTag = "detail_resume",
                     )
                     JobStatus.FAILED -> VpButton(
                         text = stringResource(R.string.pluck_job_queue_later),
                         onClick = onQueueForLater,
                         modifier = Modifier.weight(1f),
                         leadingIcon = Icons.Outlined.Refresh,
+                        testTag = "detail_queue",
                     )
                     else -> Unit
                 }
@@ -1075,12 +1209,14 @@ private fun JobDetailSheet(
                         text = stringResource(R.string.pluck_job_cancel),
                         onClick = onCancel,
                         variant = VpButtonVariant.Secondary,
+                        testTag = "detail_cancel",
                     )
                 } else {
                     VpButton(
                         text = stringResource(R.string.pluck_job_dismiss),
                         onClick = onDismissJob,
                         variant = VpButtonVariant.Secondary,
+                        testTag = "detail_dismiss",
                     )
                 }
             }
@@ -1089,11 +1225,23 @@ private fun JobDetailSheet(
 }
 
 @Composable
-private fun DetailMetric(label: String, value: String) {
+private fun DetailMetric(label: String, value: String, modifier: Modifier = Modifier) {
     val c = VpTheme.colors
-    Column {
-        Text(label, style = VpTheme.type.overline, color = c.textTertiary)
-        Text(value, style = VpTheme.type.metricSmall, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = VpTheme.type.overline,
+            color = c.textTertiary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
+            style = VpTheme.type.metricSmall,
+            color = c.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -1103,33 +1251,18 @@ private fun DuplicatePromptDialog(
     onSkip: () -> Unit,
     onDownloadAll: () -> Unit,
 ) {
-    val c = VpTheme.colors
-    AlertDialog(
-        onDismissRequest = onSkip,
-        containerColor = c.surfaceRaised,
-        titleContentColor = c.textPrimary,
-        textContentColor = c.textSecondary,
-        shape = RoundedCornerShape(VpRadius.xl),
-        title = { Text(stringResource(R.string.pluck_dup_title), style = MaterialTheme.typography.titleMedium) },
-        text = {
-            Text(
-                if (prompt.count == 1) {
-                    stringResource(R.string.pluck_dup_one, prompt.title ?: "")
-                } else {
-                    stringResource(R.string.pluck_dup_many, prompt.count)
-                },
-            )
+    VpConfirmDialog(
+        title = stringResource(R.string.pluck_dup_title),
+        text = if (prompt.count == 1) {
+            stringResource(R.string.pluck_dup_one, prompt.title ?: "")
+        } else {
+            stringResource(R.string.pluck_dup_many, prompt.count)
         },
-        confirmButton = {
-            TextButton(onClick = onDownloadAll) {
-                Text(stringResource(R.string.pluck_dup_all), color = c.accent)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onSkip) {
-                Text(stringResource(R.string.pluck_dup_skip), color = c.textSecondary)
-            }
-        },
+        confirmLabel = stringResource(R.string.pluck_dup_all),
+        onConfirm = onDownloadAll,
+        onDismiss = onSkip,
+        dismissLabel = stringResource(R.string.pluck_dup_skip),
+        testTagPrefix = "pluck_dup",
     )
 }
 
@@ -1152,4 +1285,89 @@ private fun isQualityAvailable(quality: Quality, availableHeights: List<Int>): B
     val maxH = availableHeights.maxOrNull() ?: return true
     val minH = availableHeights.minOrNull() ?: return true
     return h in minH..maxH
+}
+
+private fun previewPluckState(): PluckState {
+    val meta = VideoMeta(
+        title = "Tales of Herding Gods — Episode 01",
+        thumbnailUrl = null,
+        durationSeconds = 1_245,
+        uploader = "Lucifer Donghua",
+        source = "Youtube",
+        availableHeights = listOf(480, 720, 1080),
+    )
+    return PluckState(
+        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        quality = Quality.P720,
+        phase = AnalysisPhase.Ready,
+        meta = meta,
+        jobs = listOf(
+            DownloadProgress(
+                jobId = "job-1",
+                title = "Tales of Herding Gods — Ep 01",
+                percent = 68f,
+                speedBytesPerSec = 4.2f * 1024f * 1024f,
+                etaSeconds = 18,
+                status = JobStatus.RUNNING,
+                url = "https://www.youtube.com/watch?v=abc",
+            ),
+            DownloadProgress(
+                jobId = "job-2",
+                title = "Designing Local-First Apps",
+                percent = 44f,
+                speedBytesPerSec = 0f,
+                etaSeconds = -1,
+                status = JobStatus.PAUSED,
+                url = "https://vimeo.com/123",
+            ),
+        ),
+        queued = listOf(
+            QueuedItem(
+                itemId = "queue-1",
+                url = "https://www.tiktok.com/@demo/video/1",
+                quality = Quality.P1080,
+                title = "Cobalt & Obsidian motion study",
+                addedAt = 0L,
+            ),
+        ),
+        batchItems = listOf(
+            BatchItem(
+                id = "batch-1",
+                url = "https://x.com/demo/status/1",
+                phase = AnalysisPhase.Ready,
+                meta = meta.copy(title = "Thread: building a downloader"),
+            ),
+            BatchItem(id = "batch-2", url = "https://www.instagram.com/reel/demo", phase = AnalysisPhase.Probing),
+        ),
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PluckScreenDarkPreview() {
+    VpTheme(darkTheme = true) {
+        PluckScreen(
+            state = previewPluckState(),
+            onEvent = {},
+            snackbarHostState = remember { SnackbarHostState() },
+            onOpenBookmarks = {},
+            onOpenCookies = {},
+            onOpenAnime = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PluckScreenLightEmptyPreview() {
+    VpTheme(darkTheme = false) {
+        PluckScreen(
+            state = PluckState(),
+            onEvent = {},
+            snackbarHostState = remember { SnackbarHostState() },
+            onOpenBookmarks = {},
+            onOpenCookies = {},
+            onOpenAnime = {},
+        )
+    }
 }
