@@ -5,6 +5,7 @@ import android.util.Log
 import code.xyrus.ytpluckerrebuild.core.data.service.DownloadNotifications
 import code.xyrus.ytpluckerrebuild.core.domain.UpdateRepository
 import code.xyrus.ytpluckerrebuild.core.engine.EngineFetcher
+import code.xyrus.ytpluckerrebuild.core.engine.EngineManager
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CancellationException
@@ -87,6 +88,8 @@ class VideoPluckerApplication : Application(), KoinComponent {
                             p * FFMPEG_WEIGHT * (1 - FETCH_WEIGHT),
                     )
                 }
+                // Extractor fixes (VK follower-only) live as a yt-dlp plugin in assets.
+                EngineManager.configurePlugins(this@VideoPluckerApplication)
                 _engineState.value = EngineState.Ready
                 runCatching { YoutubeDL.updateYoutubeDL(this@VideoPluckerApplication) }
                     .onFailure { Log.w(TAG, "yt-dlp self-update skipped", it) }

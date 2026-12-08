@@ -34,11 +34,13 @@ kotlin {
                 implementation(libs.highlights)
                 implementation(libs.latex.renderer)
                 implementation(libs.latex.fonts.katex)
+                implementation(libs.coil.compose)
             }
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.biometric)
+            implementation(libs.coil.network.okhttp)
         }
         commonTest {
             kotlin.srcDir("src/test/kotlin")

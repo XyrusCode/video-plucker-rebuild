@@ -278,6 +278,8 @@ private fun BookmarkRow(
                 size = 44.dp,
                 accent = c.info.fg,
                 icon = Icons.Outlined.BookmarkBorder,
+                imageUrl = item.thumbnailUrl,
+                contentDescription = item.title,
             )
             Spacer(Modifier.width(VpSpacing.md))
             Column(modifier = Modifier.weight(1f)) {

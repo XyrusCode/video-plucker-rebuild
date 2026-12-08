@@ -16,14 +16,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
 /**
- * Transfer thumbnail. Without a network image loader it renders a tinted poster with an icon;
- * [overlay] is the slot a future image loader (or a duration badge) can fill.
+ * Transfer thumbnail. A tinted poster with an icon sits underneath [imageUrl], so a missing or
+ * failed image falls back to the poster instead of an empty box. [overlay] is the slot for a
+ * duration badge or similar.
  */
 @Composable
 fun VpThumbnail(
@@ -32,6 +35,8 @@ fun VpThumbnail(
     accent: Color = VpTheme.colors.accent,
     icon: ImageVector = Icons.Outlined.Movie,
     shape: Shape = RoundedCornerShape(VpRadius.md),
+    imageUrl: String? = null,
+    contentDescription: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val c = VpTheme.colors
@@ -47,6 +52,14 @@ fun VpThumbnail(
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(size / 2.6f))
+        if (!imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
         overlay()
     }
 }
