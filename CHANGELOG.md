@@ -7,6 +7,13 @@ This repository is a fresh project built on the OpenCode Mobile chassis (MIT).
 The chassis is attributed in [README](README.md) and [NOTICE](NOTICE); its own
 release history is not carried over here.
 
+## [0.4.1]
+
+### Changed
+- Same content as 0.4.0 (the Stitch **Cobalt & Obsidian** UI rework and the
+  VK Saved API fix). 0.4.1 is the published release because the `v0.4.0` tag
+  already pointed at an older commit and could not be moved safely.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
