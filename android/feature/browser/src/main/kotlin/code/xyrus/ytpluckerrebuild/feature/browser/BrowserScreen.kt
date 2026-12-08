@@ -26,15 +26,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -49,9 +46,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,7 +63,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,11 +72,19 @@ import androidx.core.content.ContextCompat
 import code.xyrus.ytpluckerrebuild.core.domain.model.SUPPORTED_PLATFORMS
 import code.xyrus.ytpluckerrebuild.core.domain.model.isWebUrl
 import code.xyrus.ytpluckerrebuild.core.domain.model.webFallbackFromAppLink
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpBrandLockup
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpDivider
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFab
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressBar
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpColors
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 
@@ -196,11 +198,12 @@ fun BrowserScreen(
             )
 
             if (state.loading) {
-                LinearProgressIndicator(
-                    progress = { state.progress / 100f },
-                    modifier = Modifier.fillMaxWidth().height(2.dp),
-                    color = c.accent,
+                VpProgressBar(
+                    progress = state.progress / 100f,
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 2.dp,
                     trackColor = c.surfaceSunken,
+                    animated = false,
                 )
             }
 
@@ -426,13 +429,32 @@ private fun BrowserTopBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.surface)
-            .padding(horizontal = VpSpacing.sm, vertical = VpSpacing.xs),
+            .background(c.surfaceSunken),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = VpSpacing.gutter, end = VpSpacing.xs, top = VpSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+        ) {
+            VpBrandLockup(
+                title = stringResource(R.string.browser_brand),
+                modifier = Modifier.weight(1f),
+            )
+            VpIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.browser_close),
+                onClick = onBack,
+                tint = c.iconMuted,
+                testTag = "browser_close",
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = VpSpacing.gutter),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
         ) {
             VpTextField(
                 value = state.inputUrl,
@@ -450,25 +472,20 @@ private fun BrowserTopBar(
                 },
                 modifier = Modifier.weight(1f).testTag("browser_address"),
             )
-            VpIconButton(
-                icon = Icons.Outlined.Search,
-                contentDescription = stringResource(R.string.browser_go),
+            VpButton(
+                text = stringResource(R.string.browser_go),
                 onClick = { onEvent(BrowserEvent.UrlSubmitted) },
-                tint = c.iconMuted,
+                size = VpButtonSize.Compact,
+                leadingIcon = Icons.Outlined.Search,
                 testTag = "browser_go",
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = VpSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            VpIconButton(
-                icon = Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.browser_close),
-                onClick = onBack,
-                tint = c.iconMuted,
-                testTag = "browser_close",
-            )
             VpIconButton(
                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(R.string.browser_back),
@@ -506,7 +523,7 @@ private fun BrowserTopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f).padding(end = VpSpacing.xs),
+                modifier = Modifier.weight(1f).padding(end = VpSpacing.sm),
             )
         }
         state.error?.let { error ->
@@ -514,39 +531,33 @@ private fun BrowserTopBar(
                 text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = c.danger.fg,
-                modifier = Modifier.padding(horizontal = VpSpacing.xs),
+                modifier = Modifier.padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
             )
         }
+        VpDivider()
     }
 }
 
 @Composable
 private fun BrowserPlatformRow(onPickPlatform: (String) -> Unit) {
-    val c = VpTheme.colors
-    Column {
+    Column(modifier = Modifier.background(VpTheme.colors.surfaceSunken)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.sm),
             horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SUPPORTED_PLATFORMS.forEach { platform ->
-                val color = Color(platform.argb)
-                TextButton(
+                VpFilterChip(
+                    text = platform.name,
+                    selected = false,
                     onClick = { onPickPlatform(platform.homeUrl) },
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        text = platform.name,
-                        fontWeight = FontWeight.SemiBold,
-                        color = color,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
+                )
             }
         }
-        HorizontalDivider(color = c.borderMuted)
+        VpDivider()
     }
 }
 
@@ -558,38 +569,49 @@ private fun BrowserLanding(onPick: (String) -> Unit) {
             .fillMaxSize()
             .background(c.canvas)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm, Alignment.Top),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(vertical = VpSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
     ) {
-        Spacer(Modifier.height(VpSpacing.md))
-        Text(
-            text = stringResource(R.string.browser_landing_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = c.textPrimary,
-        )
-        Text(
-            text = stringResource(R.string.browser_landing_body),
-            color = c.textSecondary,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(bottom = VpSpacing.sm),
-        )
+        VpCard(modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(VpSpacing.lg),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+            ) {
+                VpLeadingMark(color = c.accent, icon = Icons.Outlined.Language)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.browser_landing_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = c.textPrimary,
+                    )
+                    Text(
+                        text = stringResource(R.string.browser_landing_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.textSecondary,
+                    )
+                }
+            }
+        }
+        VpSectionHeader(title = stringResource(R.string.browser_quick_sites))
         SUPPORTED_PLATFORMS.forEach { platform ->
             VpCard(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter),
                 onClick = { onPick(platform.homeUrl) },
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = VpSpacing.md, vertical = VpSpacing.sm),
+                        .padding(VpSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
                 ) {
-                    VpLeadingMark(color = Color(platform.argb), icon = Icons.Outlined.Language)
+                    VpLeadingMark(color = platformAccent(c, platform.name), icon = Icons.Outlined.Language)
                     Text(
-                        text = stringResource(R.string.browser_open_platform, platform.name),
+                        text = platform.name,
                         color = c.textPrimary,
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.weight(1f),
@@ -603,4 +625,16 @@ private fun BrowserLanding(onPick: (String) -> Unit) {
             }
         }
     }
+}
+
+/** Brand-ish tile tint per quick site, drawn from the semantic token set. */
+private fun platformAccent(c: VpColors, name: String): Color = when {
+    name.startsWith("YouTube") -> c.danger.fg
+    name.startsWith("X") -> c.accent
+    name.startsWith("TikTok") -> c.secondary
+    name.startsWith("Instagram") -> c.tertiary
+    name.startsWith("Facebook") -> c.info.fg
+    name.startsWith("Reddit") -> c.danger.fg
+    name.startsWith("VK") -> c.info.fg
+    else -> c.accent
 }

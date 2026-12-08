@@ -34,4 +34,5 @@
     <string name="cookies_available">Available sites</string>
     <string name="cookies_empty_title">No sites yet</string>
     <string name="cookies_empty_body">Add a custom site or sign in to one of the built-in sites.</string>
+    <string name="cookies_connected_count">%1$d connected</string>
 </resources>
