@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_close">Close browser</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_go">Go</string>
+    <string name="browser_url_placeholder">Paste URL or search…</string>
+    <string name="browser_cookies">Save site cookies</string>
+    <string name="browser_pluck">Pluck this video</string>
+    <string name="browser_landing_title">Where to?</string>
+    <string name="browser_landing_body">Open a site, browse to a video, then tap the pluck button that appears.</string>
+    <string name="browser_open_platform">Open %1$s</string>
+    <string name="browser_vk_title">Adult content notice</string>
+    <string name="browser_vk_body">This site may contain adult content and requires you to be 18 or older. Open %1$s anyway?</string>
+    <string name="browser_open_anyway">Open anyway</string>
+    <string name="browser_cancel">Cancel</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Files / history -->
+    <string name="files_title">Files</string>
+    <string name="files_back">Back</string>
+    <string name="files_no_matches">No downloads match your search</string>
+    <string name="files_search_placeholder">Search downloads</string>
+    <string name="files_clear">Clear history</string>
+    <string name="files_clear_title">Clear history?</string>
+    <string name="files_clear_body">This removes the download log from this device.</string>
+    <string name="files_clear_confirm">Clear</string>
+    <string name="files_empty_title">No downloads yet</string>
+    <string name="files_empty_body">Finished and failed downloads land here, so you can pluck any of them again.</string>
+    <string name="files_remove">Remove from history</string>
+    <string name="files_open">Open file</string>
+    <string name="files_share">Share %1$s</string>
+    <string name="files_pluck_again">Pluck again</string>
+    <string name="files_source">Open source link</string>
+    <string name="files_select">Select</string>
+    <string name="files_selected">%1$d selected</string>
+    <string name="files_delete_selected">Delete selected</string>
+    <string name="files_today">Today</string>
+    <string name="files_yesterday">Yesterday</string>
+    <string name="files_completed">Completed</string>
+    <string name="files_failed">Failed</string>
+    <string name="files_open_failed">No app can open this file</string>
+    <string name="files_share_failed">No app can share this file</string>
+    <string name="files_more">More actions</string>
+
+    <plurals name="files_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+
+    <!-- Bookmarks -->
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="bookmarks_refresh">Refresh</string>
+    <string name="bookmarks_pluck_all">Pluck all visible</string>
+    <string name="bookmarks_youtube_list">YouTube list</string>
+    <string name="bookmarks_loading">Loading bookmarks…</string>
+    <string name="bookmarks_truncated">Long list: only the first pages were read</string>
+    <string name="bookmarks_empty_title">Nothing saved here</string>
+    <string name="bookmarks_empty_body">Nothing is saved on the sites you are connected to.</string>
+    <string name="bookmarks_error_title">Couldn\'t load</string>
+    <string name="bookmarks_error_body">Check the messages above, then refresh.</string>
+    <string name="bookmarks_no_credentials_title">No site connected</string>
+    <string name="bookmarks_no_credentials_body">Sign in on a site from the browser, or import that site\'s cookies.txt in Cookies. Connected sites appear here.</string>
+    <string name="bookmarks_copy">Copy original link</string>
+    <string name="bookmarks_open">Open source URL</string>
+    <string name="bookmarks_queue">Queue</string>
+    <string name="bookmarks_pluck">Pluck</string>
+    <string name="bookmarks_copied">Link copied</string>
+    <string name="bookmarks_dup_title">Already downloaded</string>
+    <string name="bookmarks_dup_one">%1$s is already in your library. Download it again?</string>
+    <string name="bookmarks_dup_many">%1$d items are already in your library. Download them again?</string>
+    <string name="bookmarks_dup_skip">Skip duplicates</string>
+    <string name="bookmarks_dup_all">Download all</string>
+    <string name="bookmarks_filter_all">All</string>
+    <string name="bookmarks_filter_youtube">YouTube</string>
+    <string name="bookmarks_filter_tiktok">TikTok</string>
+    <string name="bookmarks_filter_x">X</string>
+    <string name="bookmarks_filter_vk">VK</string>
+    <string name="bookmarks_saved">%1$d saved</string>
+</resources>
