@@ -6,6 +6,7 @@ import code.xyrus.ytpluckerrebuild.core.domain.model.VideoMeta
 import code.xyrus.ytpluckerrebuild.core.domain.model.isTikTokPhotoUrl
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -20,19 +21,40 @@ import kotlinx.coroutines.withContext
  */
 class EngineManager {
 
+    companion object {
+        private const val PLUGIN_DIR_NAME = "yt-dlp-plugins"
+        private const val VK_PLUGIN_ASSET = "vkfix.py"
+
+        @Volatile
+        private var pluginDir: String? = null
+
+        /**
+         * Writes the bundled yt-dlp extractor plugins into app storage and points every
+         * request at them. Called once after the engine has been initialised; the files
+         * are rewritten so an app update ships an updated plugin.
+         */
+        fun configurePlugins(context: Context) {
+            val root = File(context.filesDir, PLUGIN_DIR_NAME)
+            val target = File(root, "vkfix/yt_dlp_plugins/extractor/vkfix.py")
+            target.parentFile?.mkdirs()
+            context.assets.open(VK_PLUGIN_ASSET).use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+            pluginDir = root.absolutePath
+        }
+    }
+
     /**
      * Fetch metadata only (yt-dlp `-J` under the hood). Safe to call on any thread; hops to IO.
      * Pass [cookiesPath] for login-gated URLs — analyze must authenticate exactly like the
      * download does, otherwise private/age-gated content fails before it ever reaches yt-dlp.
      */
     suspend fun probe(url: String, cookiesPath: String? = null): VideoMeta = withContext(Dispatchers.IO) {
-        val info = if (cookiesPath != null) {
-            YoutubeDL.getInfo(
-                YoutubeDLRequest(url).apply { addOption("--cookies", cookiesPath) },
-            )
-        } else {
-            YoutubeDL.getInfo(url)
+        val request = YoutubeDLRequest(url).apply {
+            applyPluginDirs()
+            if (cookiesPath != null) addOption("--cookies", cookiesPath)
         }
+        val info = YoutubeDL.getInfo(request)
         val heights = info.formats
             ?.mapNotNull { it.height.takeIf { h -> h > 0 } }
             ?.distinct()
@@ -70,6 +92,7 @@ class EngineManager {
         onProgress: (Float, Long, String) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val request = YoutubeDLRequest(url).apply {
+            applyPluginDirs()
             // Output template mirrors desktop: "Title [id].ext". [namePrefix] tags staging files
             // for jobs sharing ONE flat work directory so each job exports exactly its own.
             addOption("-o", "$destDir/$namePrefix%(title)s [%(id)s].%(ext)s")
@@ -189,6 +212,11 @@ class EngineManager {
      */
     suspend fun updateEngine(context: Context): Boolean = withContext(Dispatchers.IO) {
         runCatching { YoutubeDL.updateYoutubeDL(context) }.isSuccess
+    }
+
+    /** Load the extractor fixes bundled in assets, when [configurePlugins] staged them. */
+    private fun YoutubeDLRequest.applyPluginDirs() {
+        pluginDir?.let { addOption("--plugin-dirs", it) }
     }
 
     private fun YoutubeDLRequest.applyFormat(quality: Quality) {

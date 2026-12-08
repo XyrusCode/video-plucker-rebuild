@@ -65,9 +65,8 @@ fun isStaleEngineError(message: String?): Boolean {
         "video not available",
         "tiktok.*sign in",
         "tiktok.*bot",
-        "tiktok.*impersonator",
-        // TikTok impersonator / anti-bot errors — a binary update usually resolves these.
-        "impersonator",
+        // Impersonation is deliberately not listed: curl_cffi cannot run on Android, so
+        // "no impersonate target is available" is expected and an engine update cannot fix it.
         "sign in to",
         "login required",
         "not a bot",

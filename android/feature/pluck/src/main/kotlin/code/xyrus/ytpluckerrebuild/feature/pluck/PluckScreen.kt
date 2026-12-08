@@ -25,12 +25,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
@@ -77,7 +78,6 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
-import code.xyrus.ytpluckerrebuild.core.ui.components.VpFab
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilter
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterRow
@@ -85,6 +85,8 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressBar
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressRing
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSegment
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpSegmentedControl
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheet
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSheetHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSpeedGraph
@@ -122,14 +124,6 @@ fun PluckScreen(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
-            floatingActionButton = {
-                VpFab(
-                    icon = Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.pluck_add_title),
-                    onClick = { onEvent(PluckEvent.OpenAddSheet) },
-                    testTag = "pluck_add",
-                )
-            },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
                 HubTopBar(
@@ -140,11 +134,25 @@ fun PluckScreen(
                     onOpenCookies = onOpenCookies,
                     onOpenAnime = onOpenAnime,
                 )
+                AddDownloadCard(state = state, onEvent = onEvent)
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().testTag("pluck_list"),
-                    contentPadding = PaddingValues(bottom = 96.dp, top = VpSpacing.sm),
+                    contentPadding = PaddingValues(bottom = VpSpacing.lg, top = VpSpacing.sm),
                     verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
                 ) {
+                    if (state.batchItems.isNotEmpty()) {
+                        item(key = "batch-header") {
+                            VpSectionHeader(title = stringResource(R.string.pluck_batch_title))
+                        }
+                        items(state.batchItems, key = { "batch-${it.id}" }) { item ->
+                            BatchItemRow(
+                                item = item,
+                                onPluck = { onEvent(PluckEvent.PluckBatchItem(item.id)) },
+                                onRemove = { onEvent(PluckEvent.RemoveBatchItem(item.id)) },
+                            )
+                        }
+                    }
+
                     if (jobs.isNotEmpty() || queued.isNotEmpty()) {
                         item(key = "summary") {
                             TransferSummary(
@@ -210,14 +218,6 @@ fun PluckScreen(
                                 icon = Icons.Outlined.Download,
                                 title = stringResource(R.string.pluck_empty_title),
                                 message = stringResource(R.string.pluck_empty_body),
-                                action = {
-                                    VpButton(
-                                        text = stringResource(R.string.pluck_empty_action),
-                                        onClick = { onEvent(PluckEvent.OpenAddSheet) },
-                                        leadingIcon = Icons.Outlined.Add,
-                                        testTag = "pluck_empty_add",
-                                    )
-                                },
                             )
                         }
                     } else if (visibleJobs.isEmpty() && ((state.filter != DownloadFilter.All && state.filter != DownloadFilter.Queued) || queued.isEmpty())) {
@@ -238,10 +238,6 @@ fun PluckScreen(
                     }
                 }
             }
-        }
-
-        if (state.addSheetOpen) {
-            AddDownloadSheet(state = state, onEvent = onEvent)
         }
 
         val detail = state.detailJobId?.let { id -> jobs.firstOrNull { it.jobId == id } }
@@ -642,6 +638,8 @@ private fun QueuedRow(
                 size = 40.dp,
                 accent = c.info.fg,
                 icon = Icons.Outlined.Schedule,
+                imageUrl = item.thumbnailUrl,
+                contentDescription = item.title,
             )
             Spacer(Modifier.width(VpSpacing.md))
             Column(modifier = Modifier.weight(1f)) {
@@ -679,63 +677,176 @@ private fun QueuedRow(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddDownloadSheet(
+private fun AddDownloadCard(
     state: PluckState,
     onEvent: (PluckEvent) -> Unit,
 ) {
     val c = VpTheme.colors
     val clipboard = LocalClipboardManager.current
-    VpSheet(
-        onDismiss = { onEvent(PluckEvent.DismissAddSheet) },
-        testTag = "pluck_add_sheet",
+    val batch = state.inputMode == InputMode.Batch
+    VpCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.sm)
+            .testTag("pluck_add_card"),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = VpSpacing.gutter)
-                .padding(bottom = VpSpacing.xxl),
+                .padding(VpSpacing.md),
             verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
-            VpSheetHeader(
-                title = stringResource(R.string.pluck_add_title),
-                subtitle = stringResource(R.string.pluck_add_subtitle),
-                onClose = { onEvent(PluckEvent.DismissAddSheet) },
+            VpSegmentedControl(
+                segments = listOf(
+                    VpSegment(InputMode.Single, stringResource(R.string.pluck_add_mode_single), "pluck_mode_single"),
+                    VpSegment(InputMode.Batch, stringResource(R.string.pluck_add_mode_batch), "pluck_mode_batch"),
+                ),
+                selected = state.inputMode,
+                onSelect = { onEvent(PluckEvent.SelectInputMode(it)) },
             )
-            VpTextField(
-                value = state.url,
-                onValueChange = { onEvent(PluckEvent.UrlChanged(it)) },
-                label = stringResource(R.string.pluck_add_url_label),
-                placeholder = stringResource(R.string.pluck_add_url_placeholder),
-                mono = true,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { onEvent(PluckEvent.Analyze) }),
-                leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                trailingIcon = {
-                    VpIconButton(
-                        icon = Icons.Outlined.ContentPaste,
-                        contentDescription = stringResource(R.string.pluck_add_paste),
-                        onClick = {
-                            clipboard.getText()?.text?.let { onEvent(PluckEvent.UrlChanged(it)) }
+            if (batch) {
+                VpTextField(
+                    value = state.batchInput,
+                    onValueChange = { onEvent(PluckEvent.BatchInputChanged(it)) },
+                    label = stringResource(R.string.pluck_add_batch_label),
+                    placeholder = stringResource(R.string.pluck_add_batch_placeholder),
+                    mono = true,
+                    singleLine = false,
+                    minLines = 3,
+                    maxLines = 6,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.testTag("pluck_batch_input"),
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VpButton(
+                        text = if (state.batchAnalyzing) {
+                            stringResource(R.string.pluck_add_analyzing)
+                        } else {
+                            stringResource(R.string.pluck_add_analyze)
                         },
-                        tint = c.iconMuted,
+                        onClick = { onEvent(PluckEvent.AnalyzeBatch) },
+                        enabled = !state.batchAnalyzing && state.batchInput.isNotBlank(),
+                        loading = state.batchAnalyzing,
+                        modifier = Modifier.weight(1f),
+                        testTag = "pluck_batch_analyze",
                     )
-                },
-                modifier = Modifier.testTag("pluck_url_input"),
-            )
-            VpButton(
-                text = if (state.analyzing) {
-                    stringResource(R.string.pluck_add_analyzing)
-                } else {
-                    stringResource(R.string.pluck_add_analyze)
-                },
-                onClick = { onEvent(PluckEvent.Analyze) },
-                enabled = !state.analyzing && state.url.isNotBlank(),
-                loading = state.analyzing,
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "pluck_analyze",
-            )
+                    if (state.batchReady > 0) {
+                        VpButton(
+                            text = stringResource(R.string.pluck_batch_pluck_all, state.batchReady),
+                            onClick = { onEvent(PluckEvent.PluckBatchAll) },
+                            variant = VpButtonVariant.Secondary,
+                            testTag = "pluck_batch_all",
+                        )
+                    }
+                }
+            } else {
+                VpTextField(
+                    value = state.url,
+                    onValueChange = { onEvent(PluckEvent.UrlChanged(it)) },
+                    label = stringResource(R.string.pluck_add_url_label),
+                    placeholder = stringResource(R.string.pluck_add_url_placeholder),
+                    mono = true,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { onEvent(PluckEvent.Analyze) }),
+                    leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    trailingIcon = {
+                        VpIconButton(
+                            icon = Icons.Outlined.ContentPaste,
+                            contentDescription = stringResource(R.string.pluck_add_paste),
+                            onClick = {
+                                clipboard.getText()?.text?.let { onEvent(PluckEvent.UrlChanged(it)) }
+                            },
+                            tint = c.iconMuted,
+                        )
+                    },
+                    modifier = Modifier.testTag("pluck_url_input"),
+                )
+                VpButton(
+                    text = if (state.analyzing) {
+                        stringResource(R.string.pluck_add_analyzing)
+                    } else {
+                        stringResource(R.string.pluck_add_analyze)
+                    },
+                    onClick = { onEvent(PluckEvent.Analyze) },
+                    enabled = !state.analyzing && state.url.isNotBlank(),
+                    loading = state.analyzing,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "pluck_analyze",
+                )
+                state.meta?.let { meta ->
+                    MetaPreview(meta = meta)
+                    Text(
+                        stringResource(R.string.pluck_add_quality),
+                        style = VpTheme.type.overline,
+                        color = c.textTertiary,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    ) {
+                        Quality.entries.forEach { quality ->
+                            val available = isQualityAvailable(quality, meta.availableHeights)
+                            VpFilterChip(
+                                text = quality.label,
+                                onClick = { if (available) onEvent(PluckEvent.QualitySelected(quality)) },
+                                selected = quality == state.quality,
+                                enabled = available,
+                            )
+                        }
+                    }
+                    state.duplicate?.let { duplicate ->
+                        VpCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = c.warning.bg,
+                            borderColor = c.warning.border,
+                        ) {
+                            Column(Modifier.padding(VpSpacing.md)) {
+                                Text(
+                                    stringResource(R.string.pluck_add_duplicate_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = c.warning.fg,
+                                )
+                                Text(
+                                    stringResource(R.string.pluck_add_duplicate_body, duplicate.title),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.textSecondary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
+                        VpButton(
+                            text = stringResource(R.string.pluck_add_download),
+                            onClick = { onEvent(PluckEvent.StartDownload) },
+                            modifier = Modifier.weight(1f),
+                            enabled = state.duplicate == null,
+                            leadingIcon = Icons.Outlined.Download,
+                            testTag = "pluck_download",
+                        )
+                        VpButton(
+                            text = stringResource(R.string.pluck_add_queue),
+                            onClick = { onEvent(PluckEvent.AddToQueue) },
+                            variant = VpButtonVariant.Secondary,
+                            modifier = Modifier.weight(1f),
+                            testTag = "pluck_queue",
+                        )
+                    }
+                    if (state.duplicate != null) {
+                        VpButton(
+                            text = stringResource(R.string.pluck_add_download_anyway),
+                            onClick = { onEvent(PluckEvent.DownloadAnyway) },
+                            variant = VpButtonVariant.Ghost,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
 
             state.error?.let { error ->
                 VpCard(
@@ -757,76 +868,71 @@ private fun AddDownloadSheet(
                     }
                 }
             }
+        }
+    }
+}
 
-            state.meta?.let { meta ->
-                MetaPreview(meta = meta)
+@Composable
+private fun BatchItemRow(
+    item: BatchItem,
+    onPluck: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val c = VpTheme.colors
+    val accent = if (item.phase == AnalysisPhase.Failure) c.danger.fg else c.info.fg
+    VpCard(modifier = Modifier.fillMaxWidth().testTag("batch_row_${item.id}")) {
+        Row(
+            modifier = Modifier.padding(VpSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            VpThumbnail(
+                size = 40.dp,
+                accent = accent,
+                icon = when (item.phase) {
+                    AnalysisPhase.Ready -> Icons.Outlined.Movie
+                    AnalysisPhase.Failure -> Icons.Outlined.ErrorOutline
+                    else -> Icons.Outlined.Schedule
+                },
+                imageUrl = item.meta?.thumbnailUrl,
+                contentDescription = item.meta?.title,
+            )
+            Spacer(Modifier.width(VpSpacing.md))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.pluck_add_quality),
-                    style = VpTheme.type.overline,
-                    color = c.textTertiary,
+                    text = item.meta?.title ?: item.url,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
-                ) {
-                    Quality.entries.forEach { quality ->
-                        val available = isQualityAvailable(quality, meta.availableHeights)
-                        VpFilterChip(
-                            text = quality.label,
-                            onClick = { if (available) onEvent(PluckEvent.QualitySelected(quality)) },
-                            selected = quality == state.quality,
-                            enabled = available,
-                        )
-                    }
-                }
-                state.duplicate?.let { duplicate ->
-                    VpCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = c.warning.bg,
-                        borderColor = c.warning.border,
-                    ) {
-                        Column(Modifier.padding(VpSpacing.md)) {
-                            Text(
-                                stringResource(R.string.pluck_add_duplicate_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = c.warning.fg,
-                            )
-                            Text(
-                                stringResource(R.string.pluck_add_duplicate_body, duplicate.title),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = c.textSecondary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
-                    VpButton(
-                        text = stringResource(R.string.pluck_add_download),
-                        onClick = { onEvent(PluckEvent.StartDownload) },
-                        modifier = Modifier.weight(1f),
-                        enabled = state.duplicate == null,
-                        leadingIcon = Icons.Outlined.Download,
-                        testTag = "pluck_download",
-                    )
-                    VpButton(
-                        text = stringResource(R.string.pluck_add_queue),
-                        onClick = { onEvent(PluckEvent.AddToQueue) },
-                        variant = VpButtonVariant.Secondary,
-                        modifier = Modifier.weight(1f),
-                        testTag = "pluck_queue",
-                    )
-                }
-                if (state.duplicate != null) {
-                    VpButton(
-                        text = stringResource(R.string.pluck_add_download_anyway),
-                        onClick = { onEvent(PluckEvent.DownloadAnyway) },
-                        variant = VpButtonVariant.Ghost,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                Text(
+                    text = when {
+                        item.plucked -> stringResource(R.string.pluck_batch_plucked)
+                        item.phase == AnalysisPhase.Failure -> item.error.orEmpty()
+                        item.phase == AnalysisPhase.Probing -> stringResource(R.string.pluck_add_analyzing)
+                        item.duplicate != null -> stringResource(R.string.pluck_batch_duplicate)
+                        else -> stringResource(R.string.pluck_batch_ready)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (item.phase == AnalysisPhase.Failure) c.danger.fg else c.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+            if (item.phase == AnalysisPhase.Ready && !item.plucked) {
+                VpIconButton(
+                    icon = Icons.Outlined.Download,
+                    contentDescription = stringResource(R.string.pluck_batch_pluck),
+                    onClick = onPluck,
+                    tint = c.accent,
+                )
+            }
+            VpIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.pluck_batch_remove),
+                onClick = onRemove,
+                tint = c.iconMuted,
+            )
         }
     }
 }
@@ -838,7 +944,12 @@ private fun MetaPreview(meta: VideoMeta) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VpThumbnail(size = 64.dp, accent = c.info.fg)
+        VpThumbnail(
+            size = 64.dp,
+            accent = c.info.fg,
+            imageUrl = meta.thumbnailUrl,
+            contentDescription = meta.title,
+        )
         Spacer(Modifier.width(VpSpacing.md))
         Column(modifier = Modifier.weight(1f)) {
             meta.prettySource?.let { source ->

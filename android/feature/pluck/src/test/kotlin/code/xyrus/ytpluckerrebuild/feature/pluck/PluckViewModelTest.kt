@@ -184,6 +184,66 @@ class PluckViewModelTest {
         assertNull(share.pending.value)
     }
 
+    @Test
+    fun batchAnalyzePopulatesEveryItem() = runTest {
+        val repo = FakeDownloadRepository(
+            probeResult = Result.success(
+                VideoMeta(
+                    title = "Batch video",
+                    thumbnailUrl = null,
+                    durationSeconds = 30,
+                    uploader = null,
+                    source = "Youtube",
+                    availableHeights = listOf(720),
+                    id = "batch1",
+                ),
+            ),
+        )
+        val vm = createViewModel(repository = repo)
+        advanceUntilIdle()
+
+        vm.onEvent(PluckEvent.SelectInputMode(InputMode.Batch))
+        vm.onEvent(
+            PluckEvent.BatchInputChanged(
+                "https://www.youtube.com/watch?v=abc123\nhttps://x.com/user/status/2",
+            ),
+        )
+        vm.onEvent(PluckEvent.AnalyzeBatch)
+        advanceUntilIdle()
+
+        assertEquals(2, vm.state.value.batchItems.size)
+        assertTrue(vm.state.value.batchItems.all { it.phase == AnalysisPhase.Ready })
+        assertEquals(2, repo.probeCalls)
+    }
+
+    @Test
+    fun removingABatchItemKeepsTheInput() = runTest {
+        val repo = FakeDownloadRepository(
+            probeResult = Result.success(
+                VideoMeta(
+                    title = "Batch video",
+                    thumbnailUrl = null,
+                    durationSeconds = null,
+                    uploader = null,
+                    source = "Youtube",
+                    availableHeights = emptyList(),
+                    id = "batch1",
+                ),
+            ),
+        )
+        val vm = createViewModel(repository = repo)
+        advanceUntilIdle()
+        vm.onEvent(PluckEvent.SelectInputMode(InputMode.Batch))
+        vm.onEvent(PluckEvent.BatchInputChanged("https://www.youtube.com/watch?v=abc123"))
+        vm.onEvent(PluckEvent.AnalyzeBatch)
+        advanceUntilIdle()
+
+        vm.onEvent(PluckEvent.RemoveBatchItem(vm.state.value.batchItems.first().id))
+
+        assertTrue(vm.state.value.batchItems.isEmpty())
+        assertTrue(vm.state.value.batchInput.isNotBlank())
+    }
+
     private fun createViewModel(
         repository: FakeDownloadRepository = FakeDownloadRepository(),
         preferences: AppPreferences = AppPreferences(app),

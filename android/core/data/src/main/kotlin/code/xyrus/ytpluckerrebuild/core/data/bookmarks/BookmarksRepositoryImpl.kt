@@ -218,8 +218,10 @@ class BookmarksRepositoryImpl(
         val cookies = requireCookies(BookmarkSite.VK)
         if (cookies["remixsid"].isNullOrBlank()) throw notSignedIn(BookmarkSite.VK)
 
+        // VK calls the video bookmark list Watch Later (the API name is still "fave");
+        // /fave?section=video is the older favourites route and misses saved videos.
         val html = getText(
-            url = "https://m.vk.com/fave?section=video",
+            url = "https://m.vk.com/watch-later",
             headers = mapOf(
                 "user-agent" to MOBILE_USER_AGENT,
                 "cookie" to cookieHeader(cookies),

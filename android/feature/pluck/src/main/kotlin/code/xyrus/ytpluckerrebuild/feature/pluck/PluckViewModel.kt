@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 class PluckViewModel(
     private val app: Application,
@@ -79,8 +80,14 @@ class PluckViewModel(
             is PluckEvent.ConfirmDuplicate -> confirmDuplicate(event.skipDuplicates)
             is PluckEvent.Prefill -> prefill(event.url, event.qualityId)
             is PluckEvent.SelectFilter -> updateState { it.copy(filter = event.filter) }
-            PluckEvent.OpenAddSheet -> updateState { it.copy(addSheetOpen = true) }
-            PluckEvent.DismissAddSheet -> updateState { it.copy(addSheetOpen = false) }
+            is PluckEvent.SelectInputMode -> updateState { it.copy(inputMode = event.mode, error = null) }
+            is PluckEvent.BatchInputChanged -> updateState { it.copy(batchInput = event.value, error = null) }
+            PluckEvent.AnalyzeBatch -> onAnalyzeBatch()
+            is PluckEvent.PluckBatchItem -> onPluckBatchItem(event.id)
+            PluckEvent.PluckBatchAll -> onPluckBatchAll()
+            is PluckEvent.RemoveBatchItem -> updateState {
+                it.copy(batchItems = it.batchItems.filterNot { item -> item.id == event.id })
+            }
             is PluckEvent.OpenJobDetail -> updateState { it.copy(detailJobId = event.jobId) }
             PluckEvent.DismissJobDetail -> updateState { it.copy(detailJobId = null) }
             PluckEvent.Refresh -> {
@@ -126,7 +133,7 @@ class PluckViewModel(
     }
 
     private fun prefillAndAnalyze(url: String) {
-        updateState { it.copy(url = url, error = null, addSheetOpen = true) }
+        updateState { it.copy(url = url, error = null, inputMode = InputMode.Single) }
         onAnalyze()
     }
 
@@ -136,11 +143,11 @@ class PluckViewModel(
             it.copy(
                 url = url,
                 quality = quality,
+                inputMode = InputMode.Single,
                 error = null,
                 phase = AnalysisPhase.Idle,
                 meta = null,
                 duplicate = null,
-                addSheetOpen = true,
             )
         }
         onAnalyze()
@@ -188,13 +195,7 @@ class PluckViewModel(
                     }
                 }
                 .onFailure { e ->
-                    val raw = e.message ?: "Analyze failed"
-                    val platform = platformForVideoUrl(url)?.name
-                    val friendly = if (platform != null && isLoginGateMessage(raw)) {
-                        loginRequiredMessage(platform)
-                    } else {
-                        raw
-                    }
+                    val friendly = analyzeErrorText(e, url)
                     Log.w(TAG, "Analyze failed for $url", e)
                     updateState {
                         it.copy(
@@ -205,6 +206,104 @@ class PluckViewModel(
                 }
             if (cookies?.second == true) {
                 runCatching { File(cookies.first).delete() }
+            }
+        }
+    }
+
+    /** The message shown for a failed probe, with login-gated sites pointed at Settings. */
+    private fun analyzeErrorText(e: Throwable, url: String): String {
+        val raw = e.message ?: "Analyze failed"
+        val platform = platformForVideoUrl(url)?.name
+        return if (platform != null && isLoginGateMessage(raw)) loginRequiredMessage(platform) else raw
+    }
+
+    private fun onAnalyzeBatch() {
+        val urls = batchUrls(currentState.batchInput)
+        if (urls.isEmpty()) return
+        val items = urls.map {
+            BatchItem(id = UUID.randomUUID().toString(), url = it, phase = AnalysisPhase.Probing)
+        }
+        updateState { it.copy(batchItems = items, error = null) }
+        viewModelScope.launch {
+            // Sequential on purpose: each probe is a full yt-dlp run, and a batch should
+            // not put a dozen of them on the engine at once.
+            for (item in items) {
+                val cookies = runCatching {
+                    CookieResolver.resolveCookies(app, preferences, item.url, "batch-${item.id}")
+                }.getOrNull()
+                try {
+                    val meta = repository.probe(item.url, cookies?.first)
+                    val duplicate = meta.id?.let { id ->
+                        withContext(ioDispatcher) { findDuplicate(id) }
+                    }
+                    updateBatchItem(item.id) {
+                        it.copy(phase = AnalysisPhase.Ready, meta = meta, duplicate = duplicate)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Batch analyze failed for ${item.url}", e)
+                    updateBatchItem(item.id) {
+                        it.copy(phase = AnalysisPhase.Failure, error = analyzeErrorText(e, item.url))
+                    }
+                } finally {
+                    if (cookies?.second == true) {
+                        runCatching { File(cookies.first).delete() }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updateBatchItem(id: String, transform: (BatchItem) -> BatchItem) = updateState { state ->
+        state.copy(batchItems = state.batchItems.map { if (it.id == id) transform(it) else it })
+    }
+
+    /** Every link in the field, in order, without duplicates or trailing punctuation. */
+    private fun batchUrls(text: String): List<String> =
+        URL_REGEX.findAll(text)
+            .map { it.value.trimEnd(',', ';', '"', '\'') }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .toList()
+
+    private fun onPluckBatchItem(id: String) {
+        val item = currentState.batchItems.firstOrNull { it.id == id } ?: return
+        if (item.phase != AnalysisPhase.Ready || item.plucked) return
+        if (item.duplicate != null) {
+            markBatchPlucked(id)
+            return
+        }
+        startDownload(item.url, batchQuality(item.url))
+        markBatchPlucked(id)
+    }
+
+    private fun onPluckBatchAll() {
+        val ready = currentState.batchItems.filter { it.phase == AnalysisPhase.Ready && !it.plucked }
+        if (ready.isEmpty()) return
+        var skipped = 0
+        for (item in ready) {
+            if (item.duplicate != null) {
+                skipped++
+                markBatchPlucked(item.id)
+                continue
+            }
+            startDownload(item.url, batchQuality(item.url))
+            markBatchPlucked(item.id)
+        }
+        if (skipped > 0) sendEffect(PluckEffect.ShowMessage("Skipped $skipped already downloaded"))
+    }
+
+    /** Photo posts need Image quality; unlike the single flow this never changes the global pick. */
+    private fun batchQuality(url: String): Quality =
+        if (isTikTokPhotoUrl(url)) Quality.IMAGE else currentState.quality
+
+    /** Marks one batch link handed off; when the last one is, the field empties. */
+    private fun markBatchPlucked(id: String) {
+        updateState { state ->
+            val items = state.batchItems.map { if (it.id == id) it.copy(plucked = true) else it }
+            if (items.isNotEmpty() && items.all { it.plucked }) {
+                state.copy(batchItems = emptyList(), batchInput = "")
+            } else {
+                state.copy(batchItems = items)
             }
         }
     }
@@ -363,7 +462,9 @@ class PluckViewModel(
         }
 
     private fun startDownload(url: String, quality: Quality) {
-        val jobId = "job-${System.currentTimeMillis()}"
+        // A pluck-all loop can start several jobs inside one millisecond, and the
+        // service keys jobs by id, so the timestamp alone is not unique enough.
+        val jobId = "job-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}"
         val intent = DownloadService.startIntent(app, jobId, url, quality, destDir = null)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             app.startForegroundService(intent)

@@ -41,6 +41,9 @@ highlights = "1.2.0"
 # Pinned: a bump needs a changelog review (minor versions changed the API before) and a check of the nesting limits in MathExtraction.
 latex = "1.7.5"
 
+# ---- Images ----
+coil = "3.2.0"
+
 # ---- Test ----
 junit = "4.13.2"
 robolectric = "4.18"
@@ -122,6 +125,10 @@ markdown-renderer-code = { group = "com.mikepenz", name = "multiplatform-markdow
 highlights = { group = "dev.snipme", name = "highlights", version.ref = "highlights" }
 latex-renderer = { group = "io.github.huarangmeng", name = "latex-renderer", version.ref = "latex" }
 latex-fonts-katex = { group = "io.github.huarangmeng", name = "latex-fonts-katex", version.ref = "latex" }
+
+# ---- Images ----
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 
 # ---- Test ----
 junit = { group = "junit", name = "junit", version.ref = "junit" }

@@ -14,6 +14,20 @@ enum class AnalysisPhase {
     Failure,
 }
 
+/** Whether the add field takes one link or a multi-line batch. */
+enum class InputMode { Single, Batch }
+
+/** One link analyzed in a batch. */
+data class BatchItem(
+    val id: String,
+    val url: String,
+    val phase: AnalysisPhase = AnalysisPhase.Idle,
+    val meta: VideoMeta? = null,
+    val error: String? = null,
+    val duplicate: DuplicateMatch? = null,
+    val plucked: Boolean = false,
+)
+
 /** Filter applied to the transfer list of the downloads hub. */
 enum class DownloadFilter {
     All,
@@ -41,12 +55,17 @@ data class PluckState(
     val duplicate: DuplicateMatch? = null,
     val duplicatePrompt: DuplicatePrompt? = null,
     val filter: DownloadFilter = DownloadFilter.All,
-    val addSheetOpen: Boolean = false,
+    /** Single keeps the one-link flow; Batch reads [batchInput] into [batchItems]. */
+    val inputMode: InputMode = InputMode.Single,
+    val batchInput: String = "",
+    val batchItems: List<BatchItem> = emptyList(),
     val detailJobId: String? = null,
     /** Rolling speed samples per job, newest last, for the detail graph. */
     val speedHistory: Map<String, List<Float>> = emptyMap(),
 ) {
     val analyzing: Boolean get() = phase == AnalysisPhase.Probing
+    val batchAnalyzing: Boolean get() = batchItems.any { it.phase == AnalysisPhase.Probing }
+    val batchReady: Int get() = batchItems.count { it.phase == AnalysisPhase.Ready && !it.plucked }
 
     /**
      * Clears the URL and the analyze preview together after a handoff (started or queued), so a
@@ -58,7 +77,6 @@ data class PluckState(
         meta = null,
         error = null,
         duplicate = null,
-        addSheetOpen = false,
     )
 }
 
@@ -80,8 +98,12 @@ sealed interface PluckEvent {
     data class ConfirmDuplicate(val skipDuplicates: Boolean) : PluckEvent
     data class Prefill(val url: String, val qualityId: String) : PluckEvent
     data class SelectFilter(val filter: DownloadFilter) : PluckEvent
-    data object OpenAddSheet : PluckEvent
-    data object DismissAddSheet : PluckEvent
+    data class SelectInputMode(val mode: InputMode) : PluckEvent
+    data class BatchInputChanged(val value: String) : PluckEvent
+    data object AnalyzeBatch : PluckEvent
+    data class PluckBatchItem(val id: String) : PluckEvent
+    data object PluckBatchAll : PluckEvent
+    data class RemoveBatchItem(val id: String) : PluckEvent
     data class OpenJobDetail(val jobId: String) : PluckEvent
     data object DismissJobDetail : PluckEvent
     data object Refresh : PluckEvent
