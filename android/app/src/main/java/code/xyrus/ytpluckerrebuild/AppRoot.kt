@@ -61,14 +61,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
-/** Destinations of the Transfer Deck shell. The first four are bottom-bar tabs. */
+/** Destinations of the Cobalt & Obsidian shell. The first four are bottom-bar tabs. */
 private enum class Route { Downloads, Browser, Files, Settings, Bookmarks, Cookies, Anime }
 
 private val TopLevelRoutes = setOf(Route.Downloads, Route.Browser, Route.Files, Route.Settings)
 
 /**
  * Root of the app: applies the theme, gates the content behind the app lock and hosts the
- * Transfer Deck shell with its bottom navigation.
+ * Cobalt & Obsidian shell with its bottom navigation.
  */
 @Composable
 fun VideoPluckerApp(modifier: Modifier = Modifier) {
