@@ -3,8 +3,8 @@
     <string name="home_title">Video Plucker Rebuild</string>
     <string name="home_subtitle">Engine coming in Phase 2</string>
     <string name="home_settings">Settings</string>
-    <string name="nav_downloads">Downloads</string>
-    <string name="nav_browser">Browser</string>
+    <string name="nav_downloads">Pluck</string>
+    <string name="nav_browser">Discover</string>
     <string name="nav_files">Files</string>
     <string name="nav_settings">Settings</string>
     <string name="lock_title">Locked</string>

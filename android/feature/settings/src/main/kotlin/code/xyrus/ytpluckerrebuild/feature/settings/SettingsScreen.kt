@@ -9,31 +9,34 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.domain.APP_LOCK_MINUTE_CHOICES
 import code.xyrus.ytpluckerrebuild.core.domain.ShareOpens
@@ -49,9 +53,13 @@ import code.xyrus.ytpluckerrebuild.core.domain.model.Quality
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpCaption
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpConfirmDialog
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpContentWidth
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpDivider
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpListRow
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpProgressBar
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
@@ -202,7 +210,7 @@ fun SettingsScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = VpSpacing.xxxl),
+            contentPadding = PaddingValues(top = VpSpacing.xs, bottom = VpSpacing.xxxl),
         ) {
             if (downloadPreferences != null) {
                 item {
@@ -240,7 +248,8 @@ fun SettingsScreen(
                     title = stringResource(Res.string.settings_quality_pick),
                     onClose = { showQualitySheet = false },
                 )
-                Quality.entries.forEach { quality ->
+                Quality.entries.forEachIndexed { index, quality ->
+                    if (index > 0) VpDivider()
                     VpListRow(
                         title = quality.label,
                         onClick = {
@@ -260,34 +269,30 @@ fun SettingsScreen(
     }
 
     if (state.pendingImportJson != null) {
-        AlertDialog(
-            onDismissRequest = { onEvent(SettingsEvent.DismissImport) },
-            containerColor = VpTheme.colors.surfaceRaised,
-            title = { Text(stringResource(Res.string.settings_import_confirm_title)) },
-            text = { Text(stringResource(Res.string.settings_import_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = { onEvent(SettingsEvent.ConfirmImport) }) {
-                    Text(stringResource(Res.string.settings_import_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { onEvent(SettingsEvent.DismissImport) }) {
-                    Text(stringResource(Res.string.settings_import_cancel), color = VpTheme.colors.textSecondary)
-                }
-            },
+        VpConfirmDialog(
+            title = stringResource(Res.string.settings_import_confirm_title),
+            text = stringResource(Res.string.settings_import_confirm_body),
+            confirmLabel = stringResource(Res.string.settings_import_confirm),
+            dismissLabel = stringResource(Res.string.settings_import_cancel),
+            onConfirm = { onEvent(SettingsEvent.ConfirmImport) },
+            onDismiss = { onEvent(SettingsEvent.DismissImport) },
+            testTagPrefix = "import",
         )
     }
 }
 
+/** Stitch-style section: uppercase eyebrow above an 18dp bordered card. */
 @Composable
 private fun Section(
     title: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().padding(top = VpSpacing.md)) {
-        VpSectionHeader(title)
-        VpCard(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) { content() }
+    VpContentWidth(modifier = modifier.fillMaxWidth().padding(top = VpSpacing.md)) {
+        Column(Modifier.fillMaxWidth()) {
+            VpSectionHeader(title)
+            VpCard(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) { content() }
+        }
     }
 }
 
@@ -311,12 +316,12 @@ private fun DownloadsSection(
             title = stringResource(Res.string.settings_default_quality),
             subtitle = Quality.fromId(preferences.defaultQualityId).label,
             onClick = onPickQuality,
-            leading = { Icon(Icons.Outlined.HighQuality, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.accent, icon = Icons.Outlined.HighQuality) },
             trailing = { Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = c.iconMuted) },
             testTag = "settings_default_quality",
         )
         VpDivider()
-        Column(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md)) {
             Text(
                 stringResource(Res.string.settings_max_concurrent),
                 style = MaterialTheme.typography.bodyLarge,
@@ -336,7 +341,7 @@ private fun DownloadsSection(
                 ),
                 selected = preferences.maxConcurrentDownloads,
                 onSelect = onSetMaxConcurrentDownloads,
-                modifier = Modifier.padding(top = VpSpacing.sm),
+                modifier = Modifier.padding(top = VpSpacing.md),
             )
         }
         VpDivider()
@@ -345,7 +350,7 @@ private fun DownloadsSection(
             subtitle = stringResource(Res.string.settings_auto_resume_desc),
             checked = preferences.autoResume,
             onCheckedChange = onSetAutoResume,
-            leading = { Icon(Icons.Outlined.Autorenew, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.secondary, icon = Icons.Outlined.Autorenew) },
             testTag = "settings_auto_resume",
         )
         VpDivider()
@@ -354,47 +359,47 @@ private fun DownloadsSection(
             subtitle = stringResource(Res.string.settings_tiktok_fallback_desc),
             checked = preferences.tiktokWebFallback,
             onCheckedChange = onSetTiktokFallback,
-            leading = { Icon(Icons.Outlined.MusicNote, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.MusicNote) },
             testTag = "settings_tiktok_fallback",
         )
     }
 }
 
+/** Teal library bar on a surface-container track, with the live figures underneath. */
 @Composable
 private fun StorageMeter(used: Long, free: Long) {
     val c = VpTheme.colors
     val total = (used + free).coerceAtLeast(1)
     Column(Modifier.fillMaxWidth().padding(VpSpacing.lg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Storage, contentDescription = null, tint = c.iconMuted)
+            Icon(Icons.Outlined.Storage, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(Res.string.settings_storage),
                 style = MaterialTheme.typography.bodyLarge,
                 color = c.textPrimary,
-                modifier = Modifier.padding(start = VpSpacing.md).weight(1f),
+                modifier = Modifier.padding(start = VpSpacing.sm).weight(1f),
             )
             Text(
                 formatBytes(used),
-                style = MaterialTheme.typography.labelLarge,
+                style = VpTheme.type.metricSmall,
                 color = c.textPrimary,
             )
         }
         VpProgressBar(
             progress = used.toFloat() / total,
-            color = c.accent,
-            height = 8.dp,
-            modifier = Modifier.padding(vertical = VpSpacing.sm),
+            color = c.secondary,
+            trackColor = c.surfaceRaised,
+            height = 6.dp,
+            modifier = Modifier.padding(top = VpSpacing.sm, bottom = VpSpacing.sm),
         )
         Row {
-            Text(
-                stringResource(Res.string.settings_storage_library, formatBytes(used)),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textSecondary,
+            VpCaption(
+                text = stringResource(Res.string.settings_storage_library, formatBytes(used)),
                 modifier = Modifier.weight(1f),
+                color = c.textSecondary,
             )
-            Text(
-                stringResource(Res.string.settings_storage_free, formatBytes(free)),
-                style = MaterialTheme.typography.bodySmall,
+            VpCaption(
+                text = stringResource(Res.string.settings_storage_free, formatBytes(free)),
                 color = c.textSecondary,
             )
         }
@@ -406,10 +411,10 @@ private fun AppearanceSection(state: SettingsState, onEvent: (SettingsEvent) -> 
     val c = VpTheme.colors
     Section(stringResource(Res.string.settings_appearance)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm),
+            modifier = Modifier.fillMaxWidth().padding(start = VpSpacing.lg, end = VpSpacing.lg, top = VpSpacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Palette, contentDescription = null, tint = c.iconMuted)
+            VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.Palette)
             Text(
                 stringResource(Res.string.settings_theme),
                 style = MaterialTheme.typography.bodyLarge,
@@ -425,37 +430,41 @@ private fun AppearanceSection(state: SettingsState, onEvent: (SettingsEvent) -> 
             ),
             selected = state.settings.theme,
             onSelect = { onEvent(SettingsEvent.SetTheme(it)) },
-            modifier = Modifier.padding(horizontal = VpSpacing.lg).padding(bottom = VpSpacing.md),
+            modifier = Modifier.padding(start = VpSpacing.lg, end = VpSpacing.lg, top = VpSpacing.md, bottom = VpSpacing.lg),
         )
     }
 }
 
 @Composable
 private fun SharingSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    val c = VpTheme.colors
     Section(stringResource(Res.string.settings_sharing)) {
         VpSwitchRow(
             title = stringResource(Res.string.settings_share_menu),
             subtitle = stringResource(Res.string.settings_share_menu_subtitle),
             checked = state.settings.showInShareMenu,
             onCheckedChange = { onEvent(SettingsEvent.SetShareMenu(it)) },
+            leading = { VpLeadingMark(color = c.accent, icon = Icons.Outlined.Share) },
+            testTag = "settings_share_menu",
         )
         if (state.settings.showInShareMenu) {
             VpDivider()
-            Text(
-                stringResource(Res.string.settings_share_opens),
-                style = MaterialTheme.typography.bodyLarge,
-                color = VpTheme.colors.textPrimary,
-                modifier = Modifier.padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm),
-            )
-            VpSegmentedControl(
-                segments = listOf(
-                    VpSegment(ShareOpens.NewSession, stringResource(Res.string.settings_share_opens_new), "share_opens_new"),
-                    VpSegment(ShareOpens.ChooseChat, stringResource(Res.string.settings_share_opens_choose), "share_opens_choose"),
-                ),
-                selected = state.settings.shareOpens,
-                onSelect = { onEvent(SettingsEvent.SetShareOpens(it)) },
-                modifier = Modifier.padding(horizontal = VpSpacing.lg).padding(bottom = VpSpacing.md),
-            )
+            Column(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md)) {
+                Text(
+                    stringResource(Res.string.settings_share_opens),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = c.textPrimary,
+                )
+                VpSegmentedControl(
+                    segments = listOf(
+                        VpSegment(ShareOpens.NewSession, stringResource(Res.string.settings_share_opens_new), "share_opens_new"),
+                        VpSegment(ShareOpens.ChooseChat, stringResource(Res.string.settings_share_opens_choose), "share_opens_choose"),
+                    ),
+                    selected = state.settings.shareOpens,
+                    onSelect = { onEvent(SettingsEvent.SetShareOpens(it)) },
+                    modifier = Modifier.padding(top = VpSpacing.md),
+                )
+            }
         }
     }
 }
@@ -473,7 +482,8 @@ private fun NotificationsSection(
             subtitle = stringResource(Res.string.settings_notifications_subtitle),
             checked = state.settings.notifications,
             onCheckedChange = { onEvent(SettingsEvent.SetNotifications(it)) },
-            leading = { Icon(Icons.Outlined.Notifications, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.accent, icon = Icons.Outlined.Notifications) },
+            testTag = "settings_notifications",
         )
         VpDivider()
         VpListRow(
@@ -483,12 +493,19 @@ private fun NotificationsSection(
             } else {
                 stringResource(Res.string.settings_notification_permission_subtitle)
             },
+            leading = {
+                VpLeadingMark(
+                    color = if (permission.granted) c.secondary else c.tertiary,
+                    icon = Icons.Outlined.CheckCircle,
+                )
+            },
             trailing = {
                 if (!permission.granted) {
                     VpButton(
                         text = stringResource(Res.string.settings_notification_permission_grant),
                         onClick = permission.request,
                         size = VpButtonSize.Compact,
+                        testTag = "settings_notification_permission_grant",
                     )
                 }
             },
@@ -505,7 +522,8 @@ private fun SecuritySection(state: SettingsState, onEvent: (SettingsEvent) -> Un
             subtitle = stringResource(Res.string.settings_app_lock_subtitle),
             checked = state.settings.appLock,
             onCheckedChange = { onEvent(SettingsEvent.SetAppLock(it)) },
-            leading = { Icon(Icons.Outlined.Lock, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.secondary, icon = Icons.Outlined.Lock) },
+            testTag = "settings_app_lock",
         )
         if (state.settings.appLock) {
             VpDivider()
@@ -513,6 +531,7 @@ private fun SecuritySection(state: SettingsState, onEvent: (SettingsEvent) -> Un
                 title = stringResource(Res.string.settings_app_lock_on_leave),
                 checked = state.settings.appLockOnLeave,
                 onCheckedChange = { onEvent(SettingsEvent.SetAppLockOnLeave(it)) },
+                testTag = "settings_app_lock_on_leave",
             )
             MinutesRow(
                 title = stringResource(Res.string.settings_app_lock_after),
@@ -524,6 +543,7 @@ private fun SecuritySection(state: SettingsState, onEvent: (SettingsEvent) -> Un
                 title = stringResource(Res.string.settings_app_lock_on_screen_off),
                 checked = state.settings.appLockOnScreenOff,
                 onCheckedChange = { onEvent(SettingsEvent.SetAppLockOnScreenOff(it)) },
+                testTag = "settings_app_lock_on_screen_off",
             )
             MinutesRow(
                 title = stringResource(Res.string.settings_app_lock_screen_off_after),
@@ -536,8 +556,8 @@ private fun SecuritySection(state: SettingsState, onEvent: (SettingsEvent) -> Un
 
 @Composable
 private fun MinutesRow(title: String, minutes: Int, onSelect: (Int) -> Unit) {
-    Column(Modifier.padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm)) {
-        Text(title, style = MaterialTheme.typography.bodyMedium, color = VpTheme.colors.textPrimary)
+    Column(Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = VpTheme.colors.textPrimary)
         VpSegmentedControl(
             segments = APP_LOCK_MINUTE_CHOICES.map { choice ->
                 val label = if (choice == 0) {
@@ -549,30 +569,32 @@ private fun MinutesRow(title: String, minutes: Int, onSelect: (Int) -> Unit) {
             },
             selected = minutes,
             onSelect = onSelect,
-            modifier = Modifier.padding(top = VpSpacing.xs),
+            modifier = Modifier.padding(top = VpSpacing.sm),
         )
     }
 }
 
 @Composable
 private fun UpdatesSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    val c = VpTheme.colors
     Section(stringResource(Res.string.settings_updates)) {
         VpListRow(
             title = stringResource(Res.string.settings_updates_current),
             subtitle = state.appInfo.versionName,
-            leading = { Icon(Icons.Outlined.Update, contentDescription = null, tint = VpTheme.colors.iconMuted) },
+            leading = { VpLeadingMark(color = c.accent, icon = Icons.Outlined.Update) },
         )
         VpDivider()
         VpListRow(
             title = stringResource(Res.string.settings_check_updates),
             subtitle = updateStatusText(state.updateCheck),
-            leading = { Icon(Icons.Outlined.Update, contentDescription = null, tint = VpTheme.colors.iconMuted) },
+            leading = { VpLeadingMark(color = c.secondary, icon = Icons.Outlined.Update) },
             trailing = {
                 VpButton(
                     text = stringResource(Res.string.settings_check_updates),
                     onClick = { onEvent(SettingsEvent.CheckForUpdates) },
                     size = VpButtonSize.Compact,
                     loading = state.updateCheck is UpdateCheckState.Checking,
+                    testTag = "settings_check_updates",
                 )
             },
         )
@@ -580,16 +602,16 @@ private fun UpdatesSection(state: SettingsState, onEvent: (SettingsEvent) -> Uni
             VpDivider()
             val notes = state.updateCheck.update.latest.notes
             if (notes.isNotBlank()) {
-                Column(modifier = Modifier.padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md)) {
                     Text(
                         stringResource(Res.string.settings_release_notes),
                         style = MaterialTheme.typography.labelMedium,
-                        color = VpTheme.colors.textSecondary,
+                        color = c.textSecondary,
                     )
                     Text(
                         notes,
                         style = MaterialTheme.typography.bodySmall,
-                        color = VpTheme.colors.textPrimary,
+                        color = c.textPrimary,
                         modifier = Modifier.padding(top = VpSpacing.xs),
                     )
                 }
@@ -598,12 +620,14 @@ private fun UpdatesSection(state: SettingsState, onEvent: (SettingsEvent) -> Uni
             VpListRow(
                 title = stringResource(Res.string.settings_update_download),
                 subtitle = downloadStatusText(state.downloadState),
+                leading = { VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.Download) },
                 trailing = {
                     VpButton(
                         text = stringResource(Res.string.settings_update_download),
                         onClick = { onEvent(SettingsEvent.DownloadUpdate) },
                         size = VpButtonSize.Compact,
                         loading = state.downloadState is UpdateDownloadState.Starting,
+                        testTag = "settings_update_download",
                     )
                 },
             )
@@ -630,16 +654,17 @@ private fun downloadStatusText(state: UpdateDownloadState): String? = when (stat
 
 @Composable
 private fun BackupSection(state: SettingsState, onExport: () -> Unit, onImport: () -> Unit) {
+    val c = VpTheme.colors
     Section(stringResource(Res.string.settings_backup)) {
         VpListRow(
             title = stringResource(Res.string.settings_backup),
             subtitle = stringResource(Res.string.settings_backup_subtitle),
-            leading = { Icon(Icons.Outlined.Backup, contentDescription = null, tint = VpTheme.colors.iconMuted) },
+            leading = { VpLeadingMark(color = c.secondary, icon = Icons.Outlined.Backup) },
             subtitleMaxLines = 3,
         )
         VpDivider()
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.sm),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
         ) {
             VpButton(
@@ -647,6 +672,7 @@ private fun BackupSection(state: SettingsState, onExport: () -> Unit, onImport: 
                 onClick = onExport,
                 size = VpButtonSize.Compact,
                 modifier = Modifier.weight(1f),
+                testTag = "settings_export_dump",
             )
             VpButton(
                 text = stringResource(Res.string.settings_import_dump),
@@ -654,6 +680,7 @@ private fun BackupSection(state: SettingsState, onExport: () -> Unit, onImport: 
                 size = VpButtonSize.Compact,
                 modifier = Modifier.weight(1f),
                 variant = VpButtonVariant.Secondary,
+                testTag = "settings_import_dump",
             )
         }
     }
@@ -661,6 +688,7 @@ private fun BackupSection(state: SettingsState, onExport: () -> Unit, onImport: 
 
 @Composable
 private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    val c = VpTheme.colors
     val flags = state.betaFlags
     val showBrowser = flags.browserForceEnabled || flags.browserOptInAllowed
     val showAnime = flags.animeOptInAllowed
@@ -670,7 +698,7 @@ private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) 
         VpListRow(
             title = stringResource(Res.string.settings_beta),
             subtitle = stringResource(Res.string.settings_beta_subtitle),
-            leading = { Icon(Icons.Outlined.Science, contentDescription = null, tint = VpTheme.colors.iconMuted) },
+            leading = { VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.Science) },
         )
         if (showBrowser) {
             VpDivider()
@@ -685,6 +713,7 @@ private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) 
                 checked = flags.browserOptIn || adminForced,
                 onCheckedChange = { onEvent(SettingsEvent.SetBrowserOptIn(it)) },
                 enabled = !adminForced,
+                testTag = "settings_browser_beta",
             )
         }
         if (showAnime) {
@@ -694,6 +723,7 @@ private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) 
                 subtitle = stringResource(Res.string.settings_anime_beta_desc),
                 checked = flags.animeOptIn,
                 onCheckedChange = { onEvent(SettingsEvent.SetAnimeOptIn(it)) },
+                testTag = "settings_anime_beta",
             )
         }
         VpDivider()
@@ -702,6 +732,7 @@ private fun BetaSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit) 
             subtitle = stringResource(Res.string.settings_bookmarks_beta_desc),
             checked = flags.bookmarksOptIn,
             onCheckedChange = { onEvent(SettingsEvent.SetBookmarksOptIn(it)) },
+            testTag = "settings_bookmarks_beta",
         )
     }
 }
@@ -713,23 +744,25 @@ private fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit)
         VpListRow(
             title = stringResource(Res.string.settings_version),
             subtitle = state.appInfo.versionName,
-            leading = { Icon(Icons.Outlined.Info, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.accent, icon = Icons.Outlined.Info) },
         )
         VpDivider()
         VpListRow(
             title = stringResource(Res.string.settings_terms),
             subtitle = stringResource(Res.string.settings_terms_subtitle),
             onClick = { onEvent(SettingsEvent.ShowTerms) },
-            leading = { Icon(Icons.Outlined.Info, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.info.fg, icon = Icons.Outlined.Info) },
             trailing = { Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = c.iconMuted) },
+            testTag = "settings_terms",
         )
         VpDivider()
         VpListRow(
             title = stringResource(Res.string.settings_walkthrough),
             subtitle = stringResource(Res.string.settings_walkthrough_subtitle),
             onClick = { onEvent(SettingsEvent.ShowWalkthrough) },
-            leading = { Icon(Icons.Outlined.Info, contentDescription = null, tint = c.iconMuted) },
+            leading = { VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.PlayArrow) },
             trailing = { Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = c.iconMuted) },
+            testTag = "settings_walkthrough",
         )
         VpDivider()
         VpListRow(
@@ -737,7 +770,27 @@ private fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit)
             subtitle = stringResource(Res.string.settings_reset_subtitle),
             onClick = { onEvent(SettingsEvent.ResetAll) },
             titleColor = c.danger.fg,
-            leading = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = c.danger.fg) },
+            leading = { VpLeadingMark(color = c.danger.fg, icon = Icons.Outlined.Delete) },
+            testTag = "settings_reset",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
+    VpTheme(darkTheme = true) {
+        SettingsScreen(
+            state = SettingsState(appInfo = AppInfo(versionName = "5.1.3", versionCode = 1)),
+            onEvent = {},
+            onBack = {},
+            notificationPermission = NotificationPermissionState(granted = false, request = {}),
+            snackbarHostState = remember { SnackbarHostState() },
+            onExport = {},
+            onImport = {},
+            downloadPreferences = DownloadPreferencesUi(),
+            storageUsedBytes = 14_200_000_000L,
+            storageFreeBytes = 26_100_000_000L,
         )
     }
 }

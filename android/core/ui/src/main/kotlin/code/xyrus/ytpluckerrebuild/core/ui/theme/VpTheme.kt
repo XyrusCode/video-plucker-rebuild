@@ -44,19 +44,21 @@ object VpSpacing {
 @Immutable
 object VpRadius {
     val xs: Dp = 4.dp
-    val sm: Dp = 8.dp
-    val md: Dp = 12.dp
-    val lg: Dp = 16.dp
-    val xl: Dp = 20.dp
-    val sheet: Dp = 28.dp
+    val sm: Dp = 6.dp
+    val md: Dp = 8.dp
+    val lg: Dp = 10.dp
+    val xl: Dp = 14.dp
+    val xxl: Dp = 18.dp
+    val card: Dp = 18.dp
+    val sheet: Dp = 18.dp
     val pill: Dp = 999.dp
 }
 
 /** Shared motion vocabulary. Progress is linear-ish; surfaces enter with the standard curve. */
 @Immutable
 object VpMotion {
-    const val FAST: Int = 120
-    const val BASE: Int = 220
+    const val FAST: Int = 150
+    const val BASE: Int = 250
     const val SLOW: Int = 360
 
     val progress: AnimationSpec<Float> = tween(SLOW, easing = LinearOutSlowInEasing)
@@ -127,14 +129,14 @@ private fun VpColors.toMaterialScheme(): ColorScheme {
         onPrimary = textOnAccent,
         primaryContainer = accentContainer,
         onPrimaryContainer = onAccentContainer,
-        secondary = textSecondary,
+        secondary = secondary,
         onSecondary = surface,
-        secondaryContainer = surfaceSelected,
-        onSecondaryContainer = textPrimary,
-        tertiary = info.fg,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = tertiary,
         onTertiary = surface,
-        tertiaryContainer = info.bg,
-        onTertiaryContainer = info.fg,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
         background = canvas,
         onBackground = textPrimary,
         surface = surface,

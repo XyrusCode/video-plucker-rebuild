@@ -29,7 +29,7 @@ Removed in this rebuild — do not reintroduce: `api/`, `iosApp/`, `shared/`, `a
 | Module | Responsibility |
 |---|---|
 | `:app` | Android application entry point; wires Koin and the surviving features. |
-| `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono), `Oc*` components. See `docs/design-system.md`. |
+| `:core:ui` | `VpTheme` tokens, typography (Hanken Grotesk, IBM Plex Mono), `Vp*` components. See `docs/design-system.md`. |
 | `:core:mvi` | `BaseViewModel`, `CollectEffect`, `OptimisticState`. |
 | `:core:domain` | UI-facing models and repository contracts. |
 | `:core:data` | Repository implementations and local storage. |

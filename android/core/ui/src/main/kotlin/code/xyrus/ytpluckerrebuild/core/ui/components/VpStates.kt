@@ -55,10 +55,10 @@ fun VpEmptyState(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .background(c.surfaceRaised, RoundedCornerShape(VpRadius.lg)),
+                .background(c.accentContainer, RoundedCornerShape(VpRadius.xl)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(26.dp))
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(26.dp))
         }
         Text(
             text = title,
@@ -141,7 +141,7 @@ fun VpConfirmDialog(
         containerColor = c.surfaceRaised,
         titleContentColor = c.textPrimary,
         textContentColor = c.textSecondary,
-        shape = RoundedCornerShape(VpRadius.xl),
+        shape = RoundedCornerShape(VpRadius.xxl),
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
             Text(
@@ -180,7 +180,7 @@ fun VpInfoDialog(
         containerColor = c.surfaceRaised,
         titleContentColor = c.textPrimary,
         textContentColor = c.textSecondary,
-        shape = RoundedCornerShape(VpRadius.xl),
+        shape = RoundedCornerShape(VpRadius.xxl),
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {

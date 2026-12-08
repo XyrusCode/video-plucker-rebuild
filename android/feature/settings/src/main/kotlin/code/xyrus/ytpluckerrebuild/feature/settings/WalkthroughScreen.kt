@@ -14,45 +14,62 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpBrandLockup
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpContentWidth
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.Res
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_close
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_get_started
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_next
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_1_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_1_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_2_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_2_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_3_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_3_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_4_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_page_4_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_skip
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_step_1
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_step_2
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_step_3
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_step_4
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.walkthrough_step_of
 import kotlinx.coroutines.launch
-private data class WalkthroughPage(val step: String, val title: String, val body: String)
+import org.jetbrains.compose.resources.stringResource
 
-private val pages = listOf(
-    WalkthroughPage(
-        step = "01",
-        title = "Pluck videos & images",
-        body = "Paste any supported link, pick a quality, and download it straight to your device.",
-    ),
-    WalkthroughPage(
-        step = "02",
-        title = "Browse & pluck in-app",
-        body = "Open the built-in browser to explore supported sites, then grab the video that's playing.",
-    ),
-    WalkthroughPage(
-        step = "03",
-        title = "History & sharing",
-        body = "Finished downloads land in History, ready to watch or share. Send any link from other apps into Video Plucker.",
-    ),
-    WalkthroughPage(
-        step = "04",
-        title = "You're ready",
-        body = "Use Settings to manage cookies, backups, updates, and beta features whenever you need them.",
-    ),
+private data class WalkthroughPage(
+    val step: String,
+    val title: String,
+    val body: String,
+    val icon: ImageVector,
 )
 
 @Composable
@@ -61,19 +78,60 @@ fun WalkthroughScreen(
     reviewMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val c = VpTheme.colors
+    val pages = listOf(
+        WalkthroughPage(
+            step = stringResource(Res.string.walkthrough_step_1),
+            title = stringResource(Res.string.walkthrough_page_1_title),
+            body = stringResource(Res.string.walkthrough_page_1_body),
+            icon = Icons.Outlined.PlayArrow,
+        ),
+        WalkthroughPage(
+            step = stringResource(Res.string.walkthrough_step_2),
+            title = stringResource(Res.string.walkthrough_page_2_title),
+            body = stringResource(Res.string.walkthrough_page_2_body),
+            icon = Icons.Outlined.Language,
+        ),
+        WalkthroughPage(
+            step = stringResource(Res.string.walkthrough_step_3),
+            title = stringResource(Res.string.walkthrough_page_3_title),
+            body = stringResource(Res.string.walkthrough_page_3_body),
+            icon = Icons.Outlined.History,
+        ),
+        WalkthroughPage(
+            step = stringResource(Res.string.walkthrough_step_4),
+            title = stringResource(Res.string.walkthrough_page_4_title),
+            body = stringResource(Res.string.walkthrough_page_4_body),
+            icon = Icons.Outlined.CheckCircle,
+        ),
+    )
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
+    val stepDescription = stringResource(Res.string.walkthrough_step_of, pagerState.currentPage + 1, pages.size)
+
     Scaffold(
         modifier = modifier,
-        containerColor = VpTheme.colors.canvas,
+        containerColor = c.canvas,
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(VpSpacing.gutter),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onFinish) {
-                    Text(if (reviewMode) "Close" else "Skip", color = VpTheme.colors.textSecondary)
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VpBrandLockup(modifier = Modifier.weight(1f))
+                VpButton(
+                    text = if (reviewMode) {
+                        stringResource(Res.string.walkthrough_close)
+                    } else {
+                        stringResource(Res.string.walkthrough_skip)
+                    },
+                    onClick = onFinish,
+                    variant = VpButtonVariant.Ghost,
+                    size = VpButtonSize.Compact,
+                    testTag = "walkthrough_skip",
+                )
             }
 
             HorizontalPager(
@@ -85,52 +143,72 @@ fun WalkthroughScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(VpSpacing.lg),
                 ) {
-                    VpCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(VpSpacing.xl),
-                            verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
-                        ) {
-                            StepBadge(page.step)
-                            Text(
-                                page.title,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = VpTheme.colors.textPrimary,
-                            )
-                            Text(
-                                page.body,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = VpTheme.colors.textSecondary,
-                            )
+                    Spacer(Modifier.weight(1f))
+                    VpContentWidth {
+                        VpCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.padding(VpSpacing.xl),
+                                verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+                                ) {
+                                    VpLeadingMark(color = c.accent, icon = page.icon)
+                                    VpStatusPill(text = page.step, tone = VpPillTone.Primary)
+                                }
+                                Text(
+                                    page.title,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = c.textPrimary,
+                                    modifier = Modifier.semantics { heading() },
+                                )
+                                Text(
+                                    page.body,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = c.textSecondary,
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    if (index < pages.lastIndex) {
+                    VpContentWidth {
                         VpButton(
-                            text = "Next",
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index + 1) } },
+                            text = when {
+                                index < pages.lastIndex -> stringResource(Res.string.walkthrough_next)
+                                reviewMode -> stringResource(Res.string.walkthrough_close)
+                                else -> stringResource(Res.string.walkthrough_get_started)
+                            },
+                            onClick = {
+                                if (index < pages.lastIndex) {
+                                    scope.launch { pagerState.animateScrollToPage(index + 1) }
+                                } else {
+                                    onFinish()
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
-                        )
-                    } else {
-                        VpButton(
-                            text = if (reviewMode) "Close" else "Get started",
-                            onClick = onFinish,
-                            modifier = Modifier.fillMaxWidth(),
+                            testTag = if (index == pages.lastIndex) "walkthrough_finish" else "walkthrough_next",
                         )
                     }
                 }
             }
 
             Spacer(Modifier.height(VpSpacing.md))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = stepDescription },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 repeat(pages.size) { index ->
                     val selected = pagerState.currentPage == index
                     Box(
                         modifier = Modifier
                             .padding(horizontal = VpSpacing.xs)
-                            .size(if (selected) 10.dp else 6.dp)
+                            .size(width = if (selected) 20.dp else 6.dp, height = 6.dp)
                             .clip(CircleShape)
-                            .background(if (selected) VpTheme.colors.accent else VpTheme.colors.border),
+                            .background(if (selected) c.accent else c.border),
                     )
                 }
             }
@@ -138,15 +216,10 @@ fun WalkthroughScreen(
     }
 }
 
+@Preview
 @Composable
-private fun StepBadge(step: String) {
-    Box(
-        modifier = Modifier
-            .size(56.dp)
-            .clip(CircleShape)
-            .background(VpTheme.colors.accent),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(step, color = VpTheme.colors.textOnAccent, fontWeight = FontWeight.Bold)
+private fun WalkthroughScreenPreview() {
+    VpTheme(darkTheme = false) {
+        WalkthroughScreen(onFinish = {}, reviewMode = true)
     }
 }

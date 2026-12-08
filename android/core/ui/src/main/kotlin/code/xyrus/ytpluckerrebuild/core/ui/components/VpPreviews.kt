@@ -88,3 +88,18 @@ private fun VpFiltersPreview() {
         }
     }
 }
+
+@Preview
+@Composable
+private fun VpBrandPreview() {
+    VpTheme(darkTheme = true) {
+        Column(modifier = Modifier.padding(VpSpacing.lg), verticalArrangement = Arrangement.spacedBy(VpSpacing.md)) {
+            VpBrandLockup(version = "v0.4")
+            Row(horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
+                VpStatusPill("Transfer hub", tone = VpPillTone.Secondary)
+                VpStatusPill("2 in queue", tone = VpPillTone.Tertiary)
+                VpStatusPill("Failed", tone = VpPillTone.Danger)
+            }
+        }
+    }
+}

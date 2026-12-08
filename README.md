@@ -45,7 +45,7 @@ Release APKs are built by [`.github/workflows/release.yml`](.github/workflows/re
 |---|---|
 | `android/app` | Android application entry point, navigation, share intake |
 | `android/core/engine` | Vendored youtubedl-android engine wrapper and payload management |
-| `android/core/ui` | Oc design system, theme tokens, shared Compose components |
+| `android/core/ui` | Cobalt & Obsidian design system, theme tokens, shared Compose components |
 | `android/core/mvi` | MVI primitives |
 | `android/core/domain` | Domain contracts |
 | `android/core/data` | Repositories and data sources |

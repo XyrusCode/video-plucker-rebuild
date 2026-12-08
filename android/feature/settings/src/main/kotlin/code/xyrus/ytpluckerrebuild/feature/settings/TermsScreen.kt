@@ -3,6 +3,7 @@ package code.xyrus.ytpluckerrebuild.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,37 +13,78 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpContentWidth
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpDivider
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.Res
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_back
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.settings_terms
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_accept
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_close
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_10_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_10_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_1_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_1_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_2_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_2_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_3_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_3_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_4_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_4_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_5_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_5_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_6_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_6_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_7_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_7_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_8_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_8_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_9_body
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_section_9_title
+import code.xyrus.ytpluckerrebuild.feature.settings.resources.terms_updated
+import org.jetbrains.compose.resources.stringResource
+
 @Composable
 fun TermsScreen(
     onAccept: () -> Unit,
     reviewMode: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val c = VpTheme.colors
     Scaffold(
         modifier = modifier,
-        containerColor = VpTheme.colors.canvas,
+        containerColor = c.canvas,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             VpTopBar(
-                title = "Terms of Use",
+                title = stringResource(Res.string.settings_terms),
                 leading = if (reviewMode) {
                     {
                         VpIconButton(
                             icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.settings_back),
                             onClick = onAccept,
+                            tint = c.iconMuted,
+                            testTag = "terms_back",
                         )
                     }
                 } else {
@@ -54,102 +96,136 @@ fun TermsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(VpSpacing.gutter),
+                contentPadding = PaddingValues(horizontal = VpSpacing.gutter, vertical = VpSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
             ) {
-                item {
-                    VpCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(VpSpacing.lg), verticalArrangement = Arrangement.spacedBy(VpSpacing.md)) {
-                            Text(
-                                "Last updated: August 2026",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = VpTheme.colors.textSecondary,
-                            )
-                            TermSection(
-                                title = "1. Acceptance of Terms",
-                                body = "By using Video Plucker (\"the App\"), you agree to these Terms of Use. If you do not agree, do not use the App.",
-                            )
-                            TermSection(
-                                title = "2. Description of Service",
-                                body = "Video Plucker is a media download tool that allows users to download videos, images, and " +
-                                    "audio from websites that make such content publicly available. The App uses open-source " +
-                                    "tools (yt-dlp and ffmpeg) to facilitate downloads.",
-                            )
-                            TermSection(
-                                title = "3. User Responsibilities",
-                                body = "You are solely responsible for ensuring that your use of the App complies with all applicable laws and" +
-                                    "regulations, including copyright laws, in your jurisdiction. You agree that:\n\n• The App is for personal," +
-                                    "non-commercial use only.\n• You will not use the App to download copyrighted content without permission from the" +
-                                    "copyright holder.\n• You will not redistribute downloaded content in violation of copyright or other" +
-                                    "intellectual property rights.\n• You will not use the App to download content from platforms that explicitly" +
-                                    "prohibit downloading in their terms of service.",
-                            )
-                            TermSection(
-                                title = "4. Copyright and Intellectual Property",
-                                body = "The App does not host, store, or distribute any content. All content downloaded through the App is obtained" +
-                                    "directly from the source website. The App is a tool, and the developers do not control or endorse the content" +
-                                    "users choose to download.\n\nIf you are a copyright holder and believe your rights have been infringed, please" +
-                                    "contact the platform hosting the content directly.",
-                            )
-                            TermSection(
-                                title = "5. Disclaimer of Warranties",
-                                body = "The App is provided \"as is\" without any warranty, express or implied. The developers make no guarantees" +
-                                    "regarding:\n\n• The availability or reliability of the App.\n• The legality of downloading specific content in" +
-                                    "your jurisdiction.\n• The accuracy or completeness of downloaded files.\n• Compatibility with all websites or" +
-                                    "content types.",
-                            )
-                            TermSection(
-                                title = "6. Limitation of Liability",
-                                body = "To the fullest extent permitted by law, the developers of Video Plucker shall not be liable for any direct," +
-                                    "indirect, incidental, special, consequential, or exemplary damages arising from your use of the App.",
-                            )
-                            TermSection(
-                                title = "7. Third-Party Services",
-                                body = "The App integrates with third-party services and websites. The developers are not responsible for the content," +
-                                    "terms, or privacy practices of any third-party services.",
-                            )
-                            TermSection(
-                                title = "8. Updates and Changes",
-                                body = "The App may automatically check for and download updates. Continued use of the App after an update constitutes" +
-                                    "acceptance of any changes to these Terms.",
-                            )
-                            TermSection(
-                                title = "9. Open Source",
-                                body = "Video Plucker is open-source software. You may view, modify, and distribute the source code under the terms of" +
-                                    "the project's license.",
-                            )
-                            TermSection(
-                                title = "10. Contact",
-                                body = "For questions about these Terms, open an issue on the project's GitHub repository at" +
-                                    "github.com/XyrusCode/video-plucker-rebuild.",
-                            )
-                        }
-                    }
-                }
+                item { VpContentWidth { TermsHeaderCard() } }
+                item { VpContentWidth { TermsBodyCard() } }
             }
-            VpButton(
-                text = if (reviewMode) "Close" else "I Accept",
-                onClick = onAccept,
-                modifier = Modifier.fillMaxWidth().padding(VpSpacing.gutter),
-            )
+            VpContentWidth {
+                VpButton(
+                    text = if (reviewMode) {
+                        stringResource(Res.string.terms_close)
+                    } else {
+                        stringResource(Res.string.terms_accept)
+                    },
+                    onClick = onAccept,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = VpSpacing.gutter)
+                        .padding(bottom = VpSpacing.sm),
+                    testTag = "terms_accept",
+                )
+            }
             Spacer(Modifier.height(VpSpacing.sm))
         }
     }
 }
 
 @Composable
-private fun TermSection(title: String, body: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(VpSpacing.xs)) {
+private fun TermsHeaderCard() {
+    val c = VpTheme.colors
+    VpCard(Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(VpSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+            ) {
+                VpLeadingMark(color = c.tertiary, icon = Icons.Outlined.Info)
+                Text(
+                    stringResource(Res.string.settings_terms),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            VpStatusPill(
+                text = stringResource(Res.string.terms_updated),
+                tone = VpPillTone.Neutral,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TermsBodyCard() {
+    VpCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(vertical = VpSpacing.sm)) {
+            TermSection(
+                title = stringResource(Res.string.terms_section_1_title),
+                body = stringResource(Res.string.terms_section_1_body),
+                first = true,
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_2_title),
+                body = stringResource(Res.string.terms_section_2_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_3_title),
+                body = stringResource(Res.string.terms_section_3_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_4_title),
+                body = stringResource(Res.string.terms_section_4_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_5_title),
+                body = stringResource(Res.string.terms_section_5_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_6_title),
+                body = stringResource(Res.string.terms_section_6_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_7_title),
+                body = stringResource(Res.string.terms_section_7_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_8_title),
+                body = stringResource(Res.string.terms_section_8_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_9_title),
+                body = stringResource(Res.string.terms_section_9_body),
+            )
+            TermSection(
+                title = stringResource(Res.string.terms_section_10_title),
+                body = stringResource(Res.string.terms_section_10_body),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TermSection(title: String, body: String, first: Boolean = false) {
+    val c = VpTheme.colors
+    if (!first) VpDivider()
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.lg, vertical = VpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+    ) {
         Text(
             title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = VpTheme.colors.textPrimary,
+            color = c.textPrimary,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             body,
             style = MaterialTheme.typography.bodyMedium,
-            color = VpTheme.colors.textSecondary,
+            color = c.textSecondary,
         )
+    }
+}
+
+@Preview
+@Composable
+private fun TermsScreenPreview() {
+    VpTheme(darkTheme = true) {
+        TermsScreen(onAccept = {}, reviewMode = true)
     }
 }

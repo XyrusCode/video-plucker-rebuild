@@ -1,6 +1,7 @@
 package code.xyrus.ytpluckerrebuild.feature.anime
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,17 +44,17 @@ import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeSearchResult
 import code.xyrus.ytpluckerrebuild.core.data.anime.AnimeSite
 import code.xyrus.ytpluckerrebuild.core.data.anime.Episode
-import code.xyrus.ytpluckerrebuild.core.ui.components.VpBadge
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
-import code.xyrus.ytpluckerrebuild.core.ui.components.VpDivider
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpErrorState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
-import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpLoadingState
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
@@ -108,24 +110,30 @@ private fun SearchPane(
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = VpSpacing.gutter)) {
         Spacer(Modifier.height(VpSpacing.md))
-        VpTextField(
-            value = state.query,
-            onValueChange = { onEvent(AnimeEvent.QueryChanged(it)) },
-            label = stringResource(R.string.anime_search_label),
-            placeholder = stringResource(R.string.anime_search_placeholder, state.selectedSource.label),
-            leadingIcon = {
-                Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onEvent(AnimeEvent.Search) }),
-            modifier = Modifier.fillMaxWidth().testTag("anime_search_input"),
-        )
-        Spacer(Modifier.height(VpSpacing.md))
-        SourceRow(
-            sources = state.sources,
-            selected = state.selectedSource,
-            onSelect = { onEvent(AnimeEvent.SelectSource(it)) },
-        )
+        VpCard(Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+            ) {
+                VpTextField(
+                    value = state.query,
+                    onValueChange = { onEvent(AnimeEvent.QueryChanged(it)) },
+                    label = stringResource(R.string.anime_search_label),
+                    placeholder = stringResource(R.string.anime_search_placeholder, state.selectedSource.label),
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onEvent(AnimeEvent.Search) }),
+                    modifier = Modifier.fillMaxWidth().testTag("anime_search_input"),
+                )
+                SourceRow(
+                    sources = state.sources,
+                    selected = state.selectedSource,
+                    onSelect = { onEvent(AnimeEvent.SelectSource(it)) },
+                )
+            }
+        }
         Spacer(Modifier.height(VpSpacing.sm))
         SearchContent(state = state, onEvent = onEvent)
     }
@@ -192,7 +200,7 @@ private fun SearchContent(
         ) {
             item(key = "count") {
                 Text(
-                    text = stringResource(R.string.anime_results_count, state.results.size),
+                    text = stringResource(R.string.anime_results_on, state.results.size, state.selectedSource.label),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textSecondary,
                 )
@@ -204,6 +212,7 @@ private fun SearchContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchResultRow(
     result: AnimeSearchResult,
@@ -219,8 +228,16 @@ private fun SearchResultRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
-            VpLeadingMark(color = c.info.fg, icon = Icons.Outlined.Movie)
-            Column(modifier = Modifier.weight(1f)) {
+            VpThumbnail(
+                size = 56.dp,
+                accent = c.accent,
+                icon = Icons.Outlined.Movie,
+                imageUrl = result.poster,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+            ) {
                 Text(
                     text = result.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -228,9 +245,17 @@ private fun SearchResultRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (result.kind.isNotBlank()) {
-                    Spacer(Modifier.height(VpSpacing.xs))
-                    VpBadge(text = result.kind.replaceFirstChar { it.uppercase() }, colors = c.info)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                ) {
+                    VpStatusPill(text = result.site.label, tone = VpPillTone.Primary)
+                    if (result.kind.isNotBlank()) {
+                        VpStatusPill(
+                            text = result.kind.replaceFirstChar { it.uppercase() },
+                            tone = VpPillTone.Tertiary,
+                        )
+                    }
                 }
             }
             Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = c.iconMuted)
@@ -257,8 +282,17 @@ private fun DetailContent(
             val showSeasonHeaders = seasons.size > 1
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = VpSpacing.xxl),
+                contentPadding = PaddingValues(top = VpSpacing.sm, bottom = VpSpacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
             ) {
+                item(key = "detail-hero") {
+                    DetailHero(
+                        title = state.detail?.title ?: state.selectedResult?.title.orEmpty(),
+                        poster = state.selectedResult?.poster,
+                        siteLabel = state.selectedResult?.let { it.site.label },
+                        kind = state.detail?.kind ?: state.selectedResult?.kind,
+                    )
+                }
                 item(key = "episodes-count") {
                     Text(
                         text = stringResource(R.string.anime_episodes_count, state.episodes.size),
@@ -270,7 +304,7 @@ private fun DetailContent(
                 state.actionError?.let { error ->
                     item(key = "action-error") {
                         VpCard(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter),
                             color = c.danger.bg,
                             borderColor = c.danger.border,
                         ) {
@@ -308,6 +342,56 @@ private fun DetailContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailHero(
+    title: String,
+    poster: String?,
+    siteLabel: String?,
+    kind: String?,
+) {
+    val c = VpTheme.colors
+    VpCard(modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
+        ) {
+            VpThumbnail(
+                size = 96.dp,
+                accent = c.accent,
+                icon = Icons.Outlined.Movie,
+                imageUrl = poster,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.textPrimary,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                ) {
+                    siteLabel?.takeIf { it.isNotBlank() }?.let {
+                        VpStatusPill(text = it, tone = VpPillTone.Primary)
+                    }
+                    kind?.takeIf { it.isNotBlank() }?.let {
+                        VpStatusPill(
+                            text = it.replaceFirstChar { ch -> ch.uppercase() },
+                            tone = VpPillTone.Tertiary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun EpisodeRow(
     episode: Episode,
@@ -315,24 +399,31 @@ private fun EpisodeRow(
     onDownload: () -> Unit,
 ) {
     val c = VpTheme.colors
-    Column {
+    VpCard(modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.sm),
+                .padding(horizontal = VpSpacing.md, vertical = VpSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .background(c.surfaceRaised, RoundedCornerShape(VpRadius.sm)),
+                    .defaultMinSize(minWidth = 32.dp, minHeight = 32.dp)
+                    .background(c.surfaceSunken, RoundedCornerShape(VpRadius.sm))
+                    .border(
+                        1.dp,
+                        if (resolving) c.accent else c.borderStrong,
+                        RoundedCornerShape(VpRadius.sm),
+                    )
+                    .padding(horizontal = VpSpacing.xs),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = episode.number,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = c.textPrimary,
+                    style = VpTheme.type.monoSmall,
+                    color = if (resolving) c.accent else c.textSecondary,
+                    maxLines = 1,
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -340,6 +431,8 @@ private fun EpisodeRow(
                     text = stringResource(R.string.anime_episode, episode.number),
                     style = MaterialTheme.typography.titleSmall,
                     color = c.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 episode.title?.takeIf { it.isNotBlank() }?.let { title ->
                     Text(
@@ -367,6 +460,5 @@ private fun EpisodeRow(
                 )
             }
         }
-        VpDivider()
     }
 }

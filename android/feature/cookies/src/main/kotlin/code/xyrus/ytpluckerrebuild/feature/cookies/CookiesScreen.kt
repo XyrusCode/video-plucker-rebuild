@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,7 +49,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,7 +57,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import code.xyrus.ytpluckerrebuild.core.ui.components.VpBadge
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
@@ -67,7 +64,9 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpLeadingMark
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSwitchRow
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTextField
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
@@ -101,6 +100,13 @@ fun CookiesScreen(
                     testTag = "cookies_back",
                 )
             },
+            actions = {
+                VpStatusPill(
+                    text = stringResource(R.string.cookies_connected_count, connected.size),
+                    tone = if (connected.isEmpty()) VpPillTone.Neutral else VpPillTone.Secondary,
+                    modifier = Modifier.padding(end = VpSpacing.sm),
+                )
+            },
         )
         Column(
             modifier = Modifier
@@ -116,11 +122,12 @@ fun CookiesScreen(
                     horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Icon(Icons.Outlined.Info, contentDescription = null, tint = c.info.fg)
+                    VpLeadingMark(color = c.info.fg, icon = Icons.Outlined.Info)
                     Text(
                         text = stringResource(R.string.cookies_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.textSecondary,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -265,7 +272,11 @@ private fun PlatformCookieRow(
         platform.hasCookieFile -> stringResource(R.string.cookies_status_file)
         else -> stringResource(R.string.cookies_status_none)
     }
-    val statusColors = if (hasAnyCookies) c.success else c.queued
+    val statusTone = when {
+        platform.loggedIn -> VpPillTone.Secondary
+        platform.hasCookieFile -> VpPillTone.Primary
+        else -> VpPillTone.Neutral
+    }
 
     VpCard(
         modifier = Modifier.fillMaxWidth().testTag("cookie_row_${platform.key}"),
@@ -278,7 +289,7 @@ private fun PlatformCookieRow(
                 horizontalArrangement = Arrangement.spacedBy(VpSpacing.md),
             ) {
                 VpLeadingMark(
-                    color = Color(platform.colorArgb),
+                    color = if (hasAnyCookies) c.success.fg else c.accent,
                     icon = Icons.Outlined.Language,
                 )
                 Column(modifier = Modifier.weight(1f)) {
@@ -303,13 +314,13 @@ private fun PlatformCookieRow(
                         color = if (hasAnyCookies) c.success.fg else c.textSecondary,
                     )
                 }
-                VpBadge(
+                VpStatusPill(
                     text = if (hasAnyCookies) {
                         stringResource(R.string.cookies_connected)
                     } else {
                         stringResource(R.string.cookies_status_none)
                     },
-                    colors = statusColors,
+                    tone = statusTone,
                 )
             }
             Spacer(Modifier.height(VpSpacing.sm))
@@ -373,7 +384,7 @@ private fun AddCustomSiteDialog(
         containerColor = c.surfaceRaised,
         titleContentColor = c.textPrimary,
         textContentColor = c.textSecondary,
-        shape = RoundedCornerShape(VpRadius.xl),
+        shape = RoundedCornerShape(VpRadius.xxl),
         title = { Text(stringResource(R.string.cookies_add_title), style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {

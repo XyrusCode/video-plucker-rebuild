@@ -177,51 +177,6 @@ class BookmarksParserTest {
     }
 
     // -----------------------------------------------------------------------------------
-    // VK
-    // -----------------------------------------------------------------------------------
-
-    @Test
-    fun `vk fave html maps video links once each`() {
-        val items = BookmarksParser.parseVkFaveHtml(
-            """
-            <div class="video_box">
-                <a href="/video-230165351_456239571" title="Awesome Animation Episode 1">
-                    <img src="https://sun9-1.userapi.com/cover.jpg" />
-                </a>
-                <a href="/video-230165351_456239571" title="duplicate link"></a>
-            </div>
-            """.trimIndent(),
-        )
-
-        assertEquals(1, items.size)
-        val item = items[0]
-        // A negative owner id is how VK writes a clip, and the id keeps that sign.
-        assertEquals("-230165351_456239571", item.id)
-        assertEquals(BookmarkSite.VK, item.site)
-        assertEquals("https://vk.com/video-230165351_456239571", item.url)
-        assertEquals("Awesome Animation Episode 1", item.title)
-        assertEquals("https://sun9-1.userapi.com/cover.jpg", item.thumbnailUrl)
-    }
-
-    @Test
-    fun `vk clip links keep their owner id and fall back to the image alt for a title`() {
-        val items = BookmarksParser.parseVkFaveHtml(
-            """
-            <a class="thumb" href="/clip456239_789"><img src="/cover.jpg" alt="Clip title"></a>
-            <a href="/video123_456"></a>
-            """.trimIndent(),
-        )
-
-        assertEquals(2, items.size)
-        assertEquals("456239_789", items[0].id)
-        assertEquals("Clip title", items[0].title)
-        // Relative covers are not usable as image URLs, so they are dropped rather than passed on.
-        assertNull(items[0].thumbnailUrl)
-        assertEquals("123_456", items[1].id)
-        assertEquals("VK video 123_456", items[1].title)
-    }
-
-    // -----------------------------------------------------------------------------------
     // YouTube
     // -----------------------------------------------------------------------------------
 
@@ -364,7 +319,6 @@ class BookmarksParserTest {
     fun `parsers return empty on junk instead of throwing`() {
         assertTrue(BookmarksParser.parseTwitterBookmarks("not json").isEmpty())
         assertTrue(BookmarksParser.parseTikTokItemList("{}", listKey = "collect").isEmpty())
-        assertTrue(BookmarksParser.parseVkFaveHtml("<html>nothing</html>").isEmpty())
         assertTrue(BookmarksParser.parseYouTubePlaylistPage("{}", listId = "WL").videos.isEmpty())
         assertTrue(BookmarksParser.parseYouTubePlaylists("{}").isEmpty())
     }

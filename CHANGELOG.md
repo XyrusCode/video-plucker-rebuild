@@ -7,6 +7,20 @@ This repository is a fresh project built on the OpenCode Mobile chassis (MIT).
 The chassis is attributed in [README](README.md) and [NOTICE](NOTICE); its own
 release history is not carried over here.
 
+## [0.4.0] - 2026-12-08
+
+### Changed
+- The UI now implements the Stitch **Cobalt & Obsidian** design system
+  (spec: `docs/stitch-design-spec.md`). New tokens, Hanken Grotesk
+  typography, restyled `Vp*` components, and reworked Pluck, Files, Saved,
+  Discover, Settings, Cookies and Anime screens. Behaviour, test tags and
+  the Coil-backed thumbnails are unchanged.
+
+### Fixed
+- **VK Saved** reads Watch Later through `fave.get` on api.vk.com with the
+  web token, paginated and de-duplicated, accepting either `remixsid` or
+  `remixdsid`. The existing bot-check and rate-limit messages are kept.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

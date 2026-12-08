@@ -47,7 +47,7 @@ fun VpTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.surface)
+            .background(c.surfaceSunken)
             .then(if (applyStatusBarInset) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier),
     ) {
         Row(
@@ -103,7 +103,7 @@ fun VpBottomBar(
     val c = VpTheme.colors
     NavigationBar(
         modifier = modifier,
-        containerColor = c.surface,
+        containerColor = c.surfaceSunken,
         contentColor = c.textSecondary,
         tonalElevation = 0.dp,
     ) {
@@ -117,8 +117,8 @@ fun VpBottomBar(
                         badge = {
                             if (item.badgeCount > 0) {
                                 Badge(
-                                    containerColor = c.accent,
-                                    contentColor = c.textOnAccent,
+                                    containerColor = c.tertiary,
+                                    contentColor = c.tertiaryContainer,
                                 ) {
                                     Text(if (item.badgeCount > 99) "99+" else item.badgeCount.toString())
                                 }
@@ -130,11 +130,11 @@ fun VpBottomBar(
                 },
                 label = { Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = c.textOnAccent,
+                    selectedIconColor = c.accent,
                     selectedTextColor = c.textPrimary,
-                    indicatorColor = c.accent,
+                    indicatorColor = c.accentContainer,
                     unselectedIconColor = c.iconMuted,
-                    unselectedTextColor = c.textTertiary,
+                    unselectedTextColor = c.textSecondary,
                 ),
             )
         }

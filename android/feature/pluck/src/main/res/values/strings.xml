@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Hub -->
-    <string name="pluck_title">Downloads</string>
+    <string name="pluck_title">Pluck</string>
     <string name="pluck_subtitle">Transfer hub</string>
     <string name="pluck_more">More</string>
     <string name="pluck_bookmarks">Bookmarks</string>
@@ -12,6 +12,7 @@
     <string name="pluck_queued">Queued</string>
     <string name="pluck_done">Done</string>
     <string name="pluck_idle_speed">0 B/s</string>
+    <string name="pluck_summary_title">Live activity</string>
 
     <plurals name="pluck_active_count">
         <item quantity="one">%1$d active</item>

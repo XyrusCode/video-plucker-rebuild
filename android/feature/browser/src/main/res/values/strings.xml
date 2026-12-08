@@ -15,4 +15,6 @@
     <string name="browser_vk_body">This site may contain adult content and requires you to be 18 or older. Open %1$s anyway?</string>
     <string name="browser_open_anyway">Open anyway</string>
     <string name="browser_cancel">Cancel</string>
+    <string name="browser_brand">Video Plucker</string>
+    <string name="browser_quick_sites">Quick sites</string>
 </resources>

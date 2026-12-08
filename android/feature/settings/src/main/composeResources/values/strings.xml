@@ -92,4 +92,49 @@
     <string name="settings_terms_subtitle">Review the terms you accepted.</string>
     <string name="settings_walkthrough">Show walkthrough</string>
     <string name="settings_walkthrough_subtitle">See the quick guide again.</string>
+    <!-- Terms of Use -->
+
+    <string name="terms_updated">Last updated: August 2026</string>
+    <string name="terms_accept">I Accept</string>
+    <string name="terms_close">Close</string>
+    <string name="terms_section_1_title">1. Acceptance of Terms</string>
+    <string name="terms_section_1_body">By using Video Plucker (\"the App\"), you agree to these Terms of Use. If you do not agree, do not use the App.</string>
+    <string name="terms_section_2_title">2. Description of Service</string>
+    <string name="terms_section_2_body">Video Plucker is a media download tool that allows users to download videos, images, and audio from websites that make such content publicly available. The App uses open-source tools (yt-dlp and ffmpeg) to facilitate downloads.</string>
+    <string name="terms_section_3_title">3. User Responsibilities</string>
+    <string name="terms_section_3_body">You are solely responsible for ensuring that your use of the App complies with all applicable laws and regulations, including copyright laws, in your jurisdiction. You agree that:\n\n• The App is for personal, non-commercial use only.\n• You will not use the App to download copyrighted content without permission from the copyright holder.\n• You will not redistribute downloaded content in violation of copyright or other intellectual property rights.\n• You will not use the App to download content from platforms that explicitly prohibit downloading in their terms of service.</string>
+    <string name="terms_section_4_title">4. Copyright and Intellectual Property</string>
+    <string name="terms_section_4_body">The App does not host, store, or distribute any content. All content downloaded through the App is obtained directly from the source website. The App is a tool, and the developers do not control or endorse the content users choose to download.\n\nIf you are a copyright holder and believe your rights have been infringed, please contact the platform hosting the content directly.</string>
+    <string name="terms_section_5_title">5. Disclaimer of Warranties</string>
+    <string name="terms_section_5_body">The App is provided \"as is\" without any warranty, express or implied. The developers make no guarantees regarding:\n\n• The availability or reliability of the App.\n• The legality of downloading specific content in your jurisdiction.\n• The accuracy or completeness of downloaded files.\n• Compatibility with all websites or content types.</string>
+    <string name="terms_section_6_title">6. Limitation of Liability</string>
+    <string name="terms_section_6_body">To the fullest extent permitted by law, the developers of Video Plucker shall not be liable for any direct, indirect, incidental, special, consequential, or exemplary damages arising from your use of the App.</string>
+    <string name="terms_section_7_title">7. Third-Party Services</string>
+    <string name="terms_section_7_body">The App integrates with third-party services and websites. The developers are not responsible for the content, terms, or privacy practices of any third-party services.</string>
+    <string name="terms_section_8_title">8. Updates and Changes</string>
+    <string name="terms_section_8_body">The App may automatically check for and download updates. Continued use of the App after an update constitutes acceptance of any changes to these Terms.</string>
+    <string name="terms_section_9_title">9. Open Source</string>
+    <string name="terms_section_9_body">Video Plucker is open-source software. You may view, modify, and distribute the source code under the terms of the project\'s license.</string>
+    <string name="terms_section_10_title">10. Contact</string>
+    <string name="terms_section_10_body">For questions about these Terms, open an issue on the project\'s GitHub repository at github.com/XyrusCode/video-plucker-rebuild.</string>
+
+    <!-- Walkthrough -->
+
+    <string name="walkthrough_skip">Skip</string>
+    <string name="walkthrough_next">Next</string>
+    <string name="walkthrough_get_started">Get started</string>
+    <string name="walkthrough_close">Close</string>
+    <string name="walkthrough_step_of">Step %1$d of %2$d</string>
+    <string name="walkthrough_step_1">01</string>
+    <string name="walkthrough_step_2">02</string>
+    <string name="walkthrough_step_3">03</string>
+    <string name="walkthrough_step_4">04</string>
+    <string name="walkthrough_page_1_title">Pluck videos &amp; images</string>
+    <string name="walkthrough_page_1_body">Paste any supported link, pick a quality, and download it straight to your device.</string>
+    <string name="walkthrough_page_2_title">Browse &amp; pluck in-app</string>
+    <string name="walkthrough_page_2_body">Open the built-in browser to explore supported sites, then grab the video that\'s playing.</string>
+    <string name="walkthrough_page_3_title">History &amp; sharing</string>
+    <string name="walkthrough_page_3_body">Finished downloads land in History, ready to watch or share. Send any link from other apps into Video Plucker.</string>
+    <string name="walkthrough_page_4_title">You\'re ready</string>
+    <string name="walkthrough_page_4_body">Use Settings to manage cookies, backups, updates, and beta features whenever you need them.</string>
 </resources>

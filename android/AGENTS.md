@@ -5,7 +5,7 @@
 `android/` is the Gradle build of the Android-only app: package `code.xyrus.ytpluckerrebuild`,
 root project `VideoPluckerRebuild`. Modules are plain Android application/library modules —
 there are no Kotlin Multiplatform targets and no iOS sources. The UI uses Jetpack Compose with
-Material 3 and the `Oc*` design system in `:core:ui`; state uses MVI; Koin provides dependency
+Material 3 and the `Vp*` design system in `:core:ui`; state uses MVI; Koin provides dependency
 injection. See the root `AGENTS.md` for the module list and product scope.
 
 ## Instruction precedence
@@ -37,7 +37,7 @@ introduce a new framework, bypass the design system, or bypass repository bounda
 - `XxxRoute` resolves the ViewModel with `koinViewModel()`, collects state with
   `collectAsStateWithLifecycle` and effects with `CollectEffect`; `XxxScreen(state, onEvent)` is
   stateless and previewable.
-- Use `Oc*` components and `OcTheme`/`MaterialTheme` tokens; no hard-coded colors in features.
+- Use `Vp*` components and `VpTheme`/`MaterialTheme` tokens; no hard-coded colors in features.
   Tokens and components are documented in `docs/design-system.md`.
 - Every interactive control has a stable `testTag`; use semantics for behavior and accessibility.
 - Use stable keys in lazy lists and preserve existing content during refresh.
