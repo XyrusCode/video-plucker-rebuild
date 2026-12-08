@@ -4,6 +4,8 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,21 +17,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -55,12 +63,15 @@ import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpConfirmDialog
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSearchField
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSkeleton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
 import code.xyrus.ytpluckerrebuild.core.ui.text.formatBytes
+import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpSpacing
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 import java.time.Instant
@@ -187,7 +198,16 @@ fun HistoryScreen(
             ) {
                 groups.forEach { (date, entries) ->
                     item(key = "day-$date") {
-                        VpSectionHeader(title = dayLabel(date))
+                        VpSectionHeader(
+                            title = dayLabel(date),
+                            modifier = Modifier.padding(top = VpSpacing.sm),
+                            action = {
+                                VpStatusPill(
+                                    text = pluralStringResource(R.plurals.files_day_count, entries.size, entries.size),
+                                    tone = VpPillTone.Neutral,
+                                )
+                            },
+                        )
                     }
                     items(entries, key = { it.entry.id }) { item ->
                         FileRow(
@@ -258,21 +278,27 @@ fun HistoryScreen(
 private fun FilesSkeleton() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
     ) {
         repeat(6) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                VpSkeleton(Modifier.size(44.dp))
-                Spacer(Modifier.width(VpSpacing.md))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
-                    VpSkeleton(Modifier.fillMaxWidth(0.7f).height(14.dp))
-                    VpSkeleton(Modifier.fillMaxWidth(0.4f).height(10.dp))
+            VpCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VpSkeleton(Modifier.size(44.dp), shape = RoundedCornerShape(VpRadius.xl))
+                    Spacer(Modifier.width(VpSpacing.md))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
+                        VpSkeleton(Modifier.fillMaxWidth(0.7f).height(14.dp))
+                        VpSkeleton(Modifier.fillMaxWidth(0.4f).height(10.dp))
+                    }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FileRow(
     item: HistoryItem,
@@ -290,7 +316,18 @@ private fun FileRow(
     val audio = entry.fileName?.endsWith(".mp3", ignoreCase = true) == true ||
         entry.fileName?.endsWith(".m4a", ignoreCase = true) == true ||
         entry.fileName?.endsWith(".opus", ignoreCase = true) == true
+    val artwork = when {
+        item.file?.isImage == true -> Icons.Outlined.Image
+        audio -> Icons.Outlined.MusicNote
+        entry.playlistMode -> Icons.Outlined.PlaylistPlay
+        else -> Icons.Outlined.Movie
+    }
     val statusColors = if (item.isCompleted) c.completed else c.failed
+    val meta = listOfNotNull(
+        entry.quality.toIntOrNull()?.let { "${it}p" },
+        entry.sizeBytes?.takeIf { it > 0 && item.isCompleted }?.let { formatBytes(it) },
+        timeLabel(entry.downloadedAt),
+    ).joinToString(" · ")
     var menu by remember { mutableStateOf(false) }
 
     VpCard(
@@ -301,6 +338,7 @@ private fun FileRow(
         onClick = {
             if (selectionMode) onToggleSelect() else onOpen?.invoke()
         },
+        color = if (selected) c.surfaceSelected else c.surface,
         borderColor = if (selected) c.accent else c.border,
     ) {
         Row(
@@ -308,17 +346,28 @@ private fun FileRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (selectionMode) {
-                Checkbox(checked = selected, onCheckedChange = { onToggleSelect() })
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onToggleSelect() },
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = c.accent,
+                        checkmarkColor = c.textOnAccent,
+                        uncheckedColor = c.borderStrong,
+                    ),
+                )
                 Spacer(Modifier.width(VpSpacing.xs))
             } else {
                 VpThumbnail(
                     size = 44.dp,
                     accent = statusColors.fg,
-                    icon = if (audio) Icons.Outlined.MusicNote else Icons.Outlined.Movie,
+                    icon = artwork,
                 )
                 Spacer(Modifier.width(VpSpacing.md))
             }
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+            ) {
                 Text(
                     text = entry.title,
                     maxLines = 2,
@@ -326,20 +375,13 @@ private fun FileRow(
                     style = MaterialTheme.typography.titleSmall,
                     color = c.textPrimary,
                 )
-                Spacer(Modifier.height(VpSpacing.xxs))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = listOfNotNull(
-                            entry.platform.takeIf { it.isNotBlank() },
-                            entry.sizeBytes?.takeIf { it > 0 }?.let { formatBytes(it) }.takeIf { item.isCompleted },
-                        ).joinToString(" · "),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textSecondary,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Spacer(Modifier.width(VpSpacing.sm))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(VpSpacing.xs),
+                ) {
+                    if (entry.platform.isNotBlank()) {
+                        VpStatusPill(text = entry.platform, tone = VpPillTone.Neutral)
+                    }
                     VpBadge(
                         text = if (item.isCompleted) {
                             stringResource(R.string.files_completed)
@@ -347,7 +389,17 @@ private fun FileRow(
                             stringResource(R.string.files_failed)
                         },
                         colors = statusColors,
+                        icon = if (item.isCompleted) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
                     )
+                    if (meta.isNotEmpty()) {
+                        Text(
+                            text = meta,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = VpTheme.type.monoSmall,
+                            color = c.textSecondary,
+                        )
+                    }
                 }
             }
             if (!selectionMode) {
@@ -423,6 +475,13 @@ private fun dayLabel(date: LocalDate): String {
         today.minusDays(1) -> stringResource(R.string.files_yesterday)
         else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     }
+}
+
+private fun timeLabel(millis: Long): String? {
+    if (millis <= 0) return null
+    return Instant.ofEpochMilli(millis)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 }
 
 private fun groupByDay(items: List<HistoryItem>): List<Pair<LocalDate, List<HistoryItem>>> =

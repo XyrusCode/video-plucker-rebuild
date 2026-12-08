@@ -32,6 +32,11 @@
         <item quantity="other">%1$d downloads</item>
     </plurals>
 
+    <plurals name="files_day_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+
     <!-- Bookmarks -->
     <string name="bookmarks_title">Bookmarks</string>
     <string name="bookmarks_refresh">Refresh</string>
@@ -55,6 +60,9 @@
     <string name="bookmarks_dup_many">%1$d items are already in your library. Download them again?</string>
     <string name="bookmarks_dup_skip">Skip duplicates</string>
     <string name="bookmarks_dup_all">Download all</string>
+    <string name="bookmarks_more">More actions</string>
+    <string name="bookmarks_watch_later">Watch Later</string>
+    <string name="bookmarks_liked_videos">Liked videos</string>
     <string name="bookmarks_filter_all">All</string>
     <string name="bookmarks_filter_youtube">YouTube</string>
     <string name="bookmarks_filter_tiktok">TikTok</string>

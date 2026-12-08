@@ -22,18 +22,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddToQueue
+import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -51,12 +57,18 @@ import androidx.compose.ui.unit.dp
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkItem
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkList
 import code.xyrus.ytpluckerrebuild.core.domain.model.BookmarkSite
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonSize
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpButtonVariant
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpCard
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpConfirmDialog
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpEmptyState
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpFilterChip
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpIconButton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpPillTone
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSectionHeader
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpSkeleton
+import code.xyrus.ytpluckerrebuild.core.ui.components.VpStatusPill
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpThumbnail
 import code.xyrus.ytpluckerrebuild.core.ui.components.VpTopBar
 import code.xyrus.ytpluckerrebuild.core.ui.text.formatClock
@@ -76,6 +88,25 @@ fun BookmarksScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val visibleFailures = state.failures.filterKeys { state.filter.shows(it) }
+    val filterCounts = remember(state.allItems) {
+        BookmarkFilter.entries.associateWith { filter ->
+            state.allItems.count { filter.shows(it.site) }
+        }
+    }
+    val retryAction: (@Composable () -> Unit)? = if (visibleFailures.isNotEmpty()) {
+        {
+            VpButton(
+                text = stringResource(R.string.bookmarks_refresh),
+                onClick = { onEvent(BookmarksEvent.Refresh) },
+                variant = VpButtonVariant.Secondary,
+                size = VpButtonSize.Compact,
+                leadingIcon = Icons.Outlined.Refresh,
+                testTag = "bookmarks_retry",
+            )
+        }
+    } else {
+        null
+    }
 
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -124,6 +155,7 @@ fun BookmarksScreen(
                             text = filter.label(),
                             onClick = { onEvent(BookmarksEvent.SelectFilter(filter)) },
                             selected = filter == state.filter,
+                            count = filterCounts[filter]?.takeIf { it > 0 },
                             enabled = !state.loading,
                         )
                     }
@@ -158,20 +190,46 @@ fun BookmarksScreen(
                     color = c.warning.bg,
                     borderColor = c.warning.border,
                 ) {
-                    Column(Modifier.padding(VpSpacing.md)) {
-                        Text(site.label, style = MaterialTheme.typography.titleSmall, color = c.warning.fg)
-                        Text(message, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.ErrorOutline,
+                            contentDescription = null,
+                            tint = c.warning.fg,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(VpSpacing.sm))
+                        Column(Modifier.weight(1f)) {
+                            VpStatusPill(text = site.label, tone = VpPillTone.Tertiary)
+                            Spacer(Modifier.height(VpSpacing.xs))
+                            Text(message, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                        }
                     }
                 }
             }
 
             if (state.truncated.any { state.filter.shows(it) }) {
-                Text(
-                    text = stringResource(R.string.bookmarks_truncated),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textSecondary,
-                    modifier = Modifier.padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = VpSpacing.gutter, vertical = VpSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+                ) {
+                    Icon(
+                        Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = c.textTertiary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.bookmarks_truncated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                    )
+                }
             }
 
             when {
@@ -199,6 +257,7 @@ fun BookmarksScreen(
                         },
                     ),
                     modifier = Modifier.fillMaxWidth(),
+                    action = retryAction,
                 )
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize().testTag("bookmarks_list"),
@@ -206,6 +265,7 @@ fun BookmarksScreen(
                     contentPadding = PaddingValues(
                         start = VpSpacing.gutter,
                         end = VpSpacing.gutter,
+                        top = VpSpacing.xs,
                         bottom = VpSpacing.xxl,
                     ),
                 ) {
@@ -240,15 +300,20 @@ fun BookmarksScreen(
 private fun BookmarksSkeleton() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(VpSpacing.gutter),
-        verticalArrangement = Arrangement.spacedBy(VpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(VpSpacing.sm),
     ) {
         repeat(6) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                VpSkeleton(Modifier.size(44.dp))
-                Spacer(Modifier.width(VpSpacing.md))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
-                    VpSkeleton(Modifier.fillMaxWidth(0.75f).height(14.dp))
-                    VpSkeleton(Modifier.fillMaxWidth(0.4f).height(10.dp))
+            VpCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VpSkeleton(Modifier.size(44.dp), shape = RoundedCornerShape(VpRadius.xl))
+                    Spacer(Modifier.width(VpSpacing.md))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VpSpacing.sm)) {
+                        VpSkeleton(Modifier.fillMaxWidth(0.75f).height(14.dp))
+                        VpSkeleton(Modifier.fillMaxWidth(0.4f).height(10.dp))
+                    }
                 }
             }
         }
@@ -270,88 +335,107 @@ private fun BookmarkRow(
         modifier = Modifier.fillMaxWidth().testTag("bookmark_row_${item.site.key}_${item.id}"),
         onClick = onOpenUrl,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(VpSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            VpThumbnail(
-                size = 44.dp,
-                accent = c.info.fg,
-                icon = Icons.Outlined.BookmarkBorder,
-                imageUrl = item.thumbnailUrl,
-                contentDescription = item.title,
-            )
-            Spacer(Modifier.width(VpSpacing.md))
-            Column(modifier = Modifier.weight(1f)) {
-                if (showSite) {
-                    Text(
-                        text = item.site.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.accent,
-                    )
-                }
-                Text(
-                    text = item.title,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = c.textPrimary,
+        Column(Modifier.fillMaxWidth().padding(VpSpacing.md)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VpThumbnail(
+                    size = 44.dp,
+                    accent = siteAccent(item.site),
+                    icon = siteIcon(item.site),
+                    imageUrl = item.thumbnailUrl,
                 )
-                val subtitle = listOfNotNull(
-                    item.author,
-                    item.durationSeconds?.takeIf { it > 0 }?.let { formatClock(it.toLong()) },
-                ).joinToString(" · ")
-                if (subtitle.isNotBlank()) {
+                Spacer(Modifier.width(VpSpacing.md))
+                Column(modifier = Modifier.weight(1f)) {
+                    if (showSite) {
+                        VpStatusPill(text = item.site.label, tone = VpPillTone.Neutral)
+                        Spacer(Modifier.height(VpSpacing.xs))
+                    }
                     Text(
-                        text = subtitle,
-                        maxLines = 1,
+                        text = item.title,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textSecondary,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.textPrimary,
                     )
+                    val subtitle = listOfNotNull(
+                        item.author,
+                        item.durationSeconds?.takeIf { it > 0 }?.let { formatClock(it.toLong()) },
+                    ).joinToString(" · ")
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = VpTheme.type.monoSmall,
+                            color = c.textSecondary,
+                        )
+                    }
+                }
+                Box {
+                    VpIconButton(
+                        icon = Icons.Outlined.MoreVert,
+                        contentDescription = stringResource(R.string.bookmarks_more),
+                        onClick = { menu = true },
+                        tint = c.iconMuted,
+                        testTag = "bookmark_more_${item.site.key}_${item.id}",
+                    )
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bookmarks_copy)) },
+                            leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
+                            onClick = {
+                                menu = false
+                                onCopyLink()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bookmarks_open)) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
+                            onClick = {
+                                menu = false
+                                onOpenUrl()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bookmarks_queue)) },
+                            leadingIcon = { Icon(Icons.Outlined.AddToQueue, contentDescription = null) },
+                            onClick = {
+                                menu = false
+                                onQueue()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bookmarks_pluck), color = c.accent) },
+                            leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null, tint = c.accent) },
+                            onClick = {
+                                menu = false
+                                onPluck()
+                            },
+                        )
+                    }
                 }
             }
-            Box {
-                VpIconButton(
-                    icon = Icons.Outlined.MoreVert,
-                    contentDescription = stringResource(R.string.files_more),
-                    onClick = { menu = true },
-                    tint = c.iconMuted,
+            Spacer(Modifier.height(VpSpacing.sm))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(VpSpacing.sm),
+            ) {
+                VpButton(
+                    text = stringResource(R.string.bookmarks_pluck),
+                    onClick = onPluck,
+                    modifier = Modifier.weight(1f),
+                    size = VpButtonSize.Compact,
+                    leadingIcon = Icons.Outlined.Download,
+                    testTag = "bookmark_pluck_${item.site.key}_${item.id}",
                 )
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.bookmarks_copy)) },
-                        leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
-                        onClick = {
-                            menu = false
-                            onCopyLink()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.bookmarks_open)) },
-                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
-                        onClick = {
-                            menu = false
-                            onOpenUrl()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.bookmarks_queue)) },
-                        leadingIcon = { Icon(Icons.Outlined.AddToQueue, contentDescription = null) },
-                        onClick = {
-                            menu = false
-                            onQueue()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.bookmarks_pluck), color = c.accent) },
-                        leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null, tint = c.accent) },
-                        onClick = {
-                            menu = false
-                            onPluck()
-                        },
-                    )
-                }
+                VpButton(
+                    text = stringResource(R.string.bookmarks_queue),
+                    onClick = onQueue,
+                    modifier = Modifier.weight(1f),
+                    variant = VpButtonVariant.Secondary,
+                    size = VpButtonSize.Compact,
+                    leadingIcon = Icons.Outlined.AddToQueue,
+                    testTag = "bookmark_queue_${item.site.key}_${item.id}",
+                )
             }
         }
     }
@@ -363,33 +447,18 @@ private fun DuplicatePromptDialog(
     onSkip: () -> Unit,
     onDownloadAll: () -> Unit,
 ) {
-    val c = VpTheme.colors
-    AlertDialog(
-        onDismissRequest = onSkip,
-        containerColor = c.surfaceRaised,
-        titleContentColor = c.textPrimary,
-        textContentColor = c.textSecondary,
-        shape = RoundedCornerShape(VpRadius.xl),
-        title = { Text(stringResource(R.string.bookmarks_dup_title), style = MaterialTheme.typography.titleMedium) },
-        text = {
-            Text(
-                if (prompt.count == 1) {
-                    stringResource(R.string.bookmarks_dup_one, prompt.title ?: "")
-                } else {
-                    stringResource(R.string.bookmarks_dup_many, prompt.count)
-                },
-            )
+    VpConfirmDialog(
+        title = stringResource(R.string.bookmarks_dup_title),
+        text = if (prompt.count == 1) {
+            stringResource(R.string.bookmarks_dup_one, prompt.title ?: "")
+        } else {
+            stringResource(R.string.bookmarks_dup_many, prompt.count)
         },
-        confirmButton = {
-            TextButton(onClick = onDownloadAll) {
-                Text(stringResource(R.string.bookmarks_dup_all), color = c.accent)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onSkip) {
-                Text(stringResource(R.string.bookmarks_dup_skip), color = c.textSecondary)
-            }
-        },
+        confirmLabel = stringResource(R.string.bookmarks_dup_all),
+        onConfirm = onDownloadAll,
+        onDismiss = onSkip,
+        dismissLabel = stringResource(R.string.bookmarks_dup_skip),
+        testTagPrefix = "bookmarks_duplicate",
     )
 }
 
@@ -402,9 +471,28 @@ private fun BookmarkFilter.label(): String = when (this) {
     BookmarkFilter.VK -> stringResource(R.string.bookmarks_filter_vk)
 }
 
+@Composable
 private fun youtubeLists(state: BookmarksState): List<BookmarkList> = state.youtubeLists.ifEmpty {
     listOf(
-        BookmarkList("WL", "Watch Later", builtIn = true),
-        BookmarkList("LL", "Liked videos", builtIn = true),
+        BookmarkList("WL", stringResource(R.string.bookmarks_watch_later), builtIn = true),
+        BookmarkList("LL", stringResource(R.string.bookmarks_liked_videos), builtIn = true),
     )
+}
+
+@Composable
+private fun siteAccent(site: BookmarkSite): Color {
+    val c = VpTheme.colors
+    return when (site) {
+        BookmarkSite.YOUTUBE -> c.accent
+        BookmarkSite.TIKTOK -> c.secondary
+        BookmarkSite.TWITTER -> c.info.fg
+        BookmarkSite.VK -> c.tertiary
+    }
+}
+
+private fun siteIcon(site: BookmarkSite): ImageVector = when (site) {
+    BookmarkSite.YOUTUBE -> Icons.Outlined.SmartDisplay
+    BookmarkSite.TIKTOK -> Icons.Outlined.MusicNote
+    BookmarkSite.TWITTER -> Icons.Outlined.AlternateEmail
+    BookmarkSite.VK -> Icons.Outlined.Language
 }
