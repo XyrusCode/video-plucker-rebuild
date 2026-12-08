@@ -85,7 +85,7 @@ fun VpFilterChip(
         shape = RoundedCornerShape(VpRadius.pill),
         color = if (selected) c.accentContainer else c.surface,
         contentColor = if (selected) c.onAccentContainer else c.textSecondary,
-        border = BorderStroke(1.dp, if (selected) Color.Transparent else c.border),
+        border = BorderStroke(1.dp, if (selected) c.accent.copy(alpha = 0.4f) else c.border),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = VpSpacing.md, vertical = VpSpacing.sm),
@@ -233,12 +233,12 @@ fun <T> VpSegmentedControl(
                     .weight(1f)
                     .heightIn(min = 40.dp)
                     .background(
-                        if (isSelected) c.surfaceRaised else Color.Transparent,
-                        RoundedCornerShape(VpRadius.sm),
+                        if (isSelected) c.accentContainer else Color.Transparent,
+                        RoundedCornerShape(VpRadius.md),
                     )
                     .then(
                         if (isSelected) {
-                            Modifier.border(1.dp, c.border, RoundedCornerShape(VpRadius.sm))
+                            Modifier.border(1.dp, c.accent.copy(alpha = 0.4f), RoundedCornerShape(VpRadius.md))
                         } else {
                             Modifier
                         },
@@ -250,7 +250,7 @@ fun <T> VpSegmentedControl(
                 Text(
                     text = segment.label,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) c.textPrimary else c.textSecondary,
+                    color = if (isSelected) c.onAccentContainer else c.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -268,8 +268,8 @@ fun VpLeadingMark(
 ) {
     Box(
         modifier = modifier
-            .size(36.dp)
-            .background(color.copy(alpha = 0.16f), RoundedCornerShape(VpRadius.sm)),
+            .size(40.dp)
+            .background(color.copy(alpha = 0.16f), RoundedCornerShape(VpRadius.md)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))

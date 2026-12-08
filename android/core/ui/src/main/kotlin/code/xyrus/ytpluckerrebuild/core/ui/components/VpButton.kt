@@ -64,7 +64,7 @@ fun VpButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(VpRadius.md),
+        shape = RoundedCornerShape(VpRadius.lg),
         border = border,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
@@ -141,7 +141,7 @@ fun VpFab(
         modifier = modifier.let { if (testTag != null) it.testTag(testTag) else it },
         containerColor = container,
         contentColor = content,
-        shape = RoundedCornerShape(VpRadius.lg),
+        shape = RoundedCornerShape(VpRadius.xxl),
     ) {
         Icon(icon, contentDescription = contentDescription)
     }

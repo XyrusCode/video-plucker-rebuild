@@ -27,9 +27,9 @@ import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
 fun VpProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    color: Color = VpTheme.colors.downloading.fg,
-    trackColor: Color = VpTheme.colors.surfaceSunken,
-    height: Dp = 4.dp,
+    color: Color = VpTheme.colors.accent,
+    trackColor: Color = VpTheme.colors.surfaceRaised,
+    height: Dp = 6.dp,
     animated: Boolean = true,
     testTag: String? = null,
 ) {
@@ -56,8 +56,8 @@ fun VpProgressBar(
 fun VpProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
-    color: Color = VpTheme.colors.downloading.fg,
-    trackColor: Color = VpTheme.colors.surfaceSunken,
+    color: Color = VpTheme.colors.accent,
+    trackColor: Color = VpTheme.colors.surfaceRaised,
     size: Dp = 120.dp,
     strokeWidth: Dp = 6.dp,
     content: @Composable BoxScope.() -> Unit = {},

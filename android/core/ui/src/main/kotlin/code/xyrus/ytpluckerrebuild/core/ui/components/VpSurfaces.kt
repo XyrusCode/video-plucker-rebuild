@@ -51,7 +51,7 @@ fun VpCard(
     onClick: (() -> Unit)? = null,
     color: Color = VpTheme.colors.surface,
     borderColor: Color = VpTheme.colors.border,
-    shape: Shape = RoundedCornerShape(VpRadius.lg),
+    shape: Shape = RoundedCornerShape(VpRadius.card),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = BorderStroke(1.dp, borderColor)

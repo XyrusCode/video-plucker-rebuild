@@ -9,21 +9,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import code.xyrus.ytpluckerrebuild.core.ui.resources.Res
-import code.xyrus.ytpluckerrebuild.core.ui.resources.inter_medium
-import code.xyrus.ytpluckerrebuild.core.ui.resources.inter_regular
-import code.xyrus.ytpluckerrebuild.core.ui.resources.inter_semibold
+import code.xyrus.ytpluckerrebuild.core.ui.resources.hanken_grotesk
 import code.xyrus.ytpluckerrebuild.core.ui.resources.plex_mono_medium
 import code.xyrus.ytpluckerrebuild.core.ui.resources.plex_mono_regular
 import code.xyrus.ytpluckerrebuild.core.ui.resources.plex_mono_semibold
 import org.jetbrains.compose.resources.Font
 
-/** Inter, the UI face. */
+/**
+ * Hanken Grotesk, the Stitch UI face. The bundled file is a variable font, so
+ * every weight entry points at the same resource with its own weight.
+ */
 @Composable
-fun vpInterFamily(): FontFamily = FontFamily(
-    Font(Res.font.inter_regular, FontWeight.Normal),
-    Font(Res.font.inter_medium, FontWeight.Medium),
-    Font(Res.font.inter_semibold, FontWeight.SemiBold),
-    Font(Res.font.inter_semibold, FontWeight.Bold),
+fun vpHankenFamily(): FontFamily = FontFamily(
+    Font(Res.font.hanken_grotesk, FontWeight.Normal),
+    Font(Res.font.hanken_grotesk, FontWeight.Medium),
+    Font(Res.font.hanken_grotesk, FontWeight.SemiBold),
+    Font(Res.font.hanken_grotesk, FontWeight.Bold),
 )
 
 /** IBM Plex Mono for URLs, file names, sizes and speeds. */
@@ -78,40 +79,40 @@ data class VpTextStyles(
 
 @Composable
 fun vpTextStyles(): VpTextStyles {
-    val inter = vpInterFamily()
+    val sans = vpHankenFamily()
     val mono = vpMonoFamily()
-    return remember(inter, mono) {
+    return remember(sans, mono) {
         VpTextStyles(
-            metric = inter.style(24, 28, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
-            metricSmall = inter.style(13, 18, FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
-            overline = inter.style(11, 14, FontWeight.Medium, 0.6),
+            metric = sans.style(24, 28, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+            metricSmall = sans.style(13, 18, FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
+            overline = sans.style(11, 14, FontWeight.Medium, 0.6),
             mono = mono.style(13, 18),
             monoSmall = mono.style(11, 15),
         )
     }
 }
 
-/** Inter-based Material scale. */
+/** Hanken Grotesk Material scale, matching the Stitch type ramp. */
 @Composable
 fun vpMaterialTypography(): Typography {
-    val inter = vpInterFamily()
-    return remember(inter) {
+    val sans = vpHankenFamily()
+    return remember(sans) {
         Typography(
-            displayLarge = inter.style(36, 42, FontWeight.SemiBold, -0.5),
-            displayMedium = inter.style(32, 38, FontWeight.SemiBold, -0.4),
-            displaySmall = inter.style(28, 34, FontWeight.SemiBold, -0.3),
-            headlineLarge = inter.style(26, 32, FontWeight.SemiBold, -0.3),
-            headlineMedium = inter.style(24, 30, FontWeight.SemiBold, -0.2),
-            headlineSmall = inter.style(20, 26, FontWeight.SemiBold, -0.1),
-            titleLarge = inter.style(18, 24, FontWeight.SemiBold),
-            titleMedium = inter.style(16, 22, FontWeight.SemiBold),
-            titleSmall = inter.style(14, 20, FontWeight.Medium),
-            bodyLarge = inter.style(15, 22),
-            bodyMedium = inter.style(14, 20),
-            bodySmall = inter.style(12, 16),
-            labelLarge = inter.style(14, 18, FontWeight.Medium),
-            labelMedium = inter.style(12, 16, FontWeight.Medium),
-            labelSmall = inter.style(11, 14, FontWeight.Medium, 0.3),
+            displayLarge = sans.style(48, 58, FontWeight.Bold, -1.0),
+            displayMedium = sans.style(40, 48, FontWeight.Bold, -0.8),
+            displaySmall = sans.style(36, 45, FontWeight.Bold, -0.6),
+            headlineLarge = sans.style(32, 40, FontWeight.Bold, -0.4),
+            headlineMedium = sans.style(28, 36, FontWeight.SemiBold, -0.3),
+            headlineSmall = sans.style(24, 30, FontWeight.SemiBold, -0.2),
+            titleLarge = sans.style(20, 26, FontWeight.SemiBold, -0.1),
+            titleMedium = sans.style(18, 24, FontWeight.SemiBold),
+            titleSmall = sans.style(15, 20, FontWeight.SemiBold),
+            bodyLarge = sans.style(15, 22),
+            bodyMedium = sans.style(14, 20),
+            bodySmall = sans.style(13, 19),
+            labelLarge = sans.style(14, 20, FontWeight.Medium),
+            labelMedium = sans.style(13, 18, FontWeight.Medium),
+            labelSmall = sans.style(12, 16, FontWeight.Medium, 0.3),
         )
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,7 +33,7 @@ fun VpThumbnail(
     size: Dp = 56.dp,
     accent: Color = VpTheme.colors.accent,
     icon: ImageVector = Icons.Outlined.Movie,
-    shape: Shape = RoundedCornerShape(VpRadius.md),
+    shape: Shape = RoundedCornerShape(VpRadius.xl),
     imageUrl: String? = null,
     contentDescription: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
@@ -44,11 +43,7 @@ fun VpThumbnail(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.30f), c.surfaceRaised),
-                ),
-            ),
+            .background(c.surfaceRaised),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(size / 2.6f))
