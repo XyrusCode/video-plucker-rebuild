@@ -19,9 +19,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpRadius
 import code.xyrus.ytpluckerrebuild.core.ui.theme.VpTheme
+import coil3.compose.AsyncImage
 
 /**
  * Transfer thumbnail. A tinted poster with an icon sits underneath [imageUrl], so a missing or
