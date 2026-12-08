@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -65,7 +66,7 @@ class BookmarksRepositoryImpl(
         BookmarkSite.YOUTUBE -> fetchYouTubePlaylist(youtubeListId)
         BookmarkSite.TIKTOK -> FetchedList(fetchTikTok())
         BookmarkSite.TWITTER -> FetchedList(fetchTwitter())
-        BookmarkSite.VK -> FetchedList(fetchVk())
+        BookmarkSite.VK -> fetchVk()
     }
 
     override suspend fun youtubeLists(): Result<List<BookmarkList>> = withContext(Dispatchers.IO) {
@@ -214,27 +215,81 @@ class BookmarksRepositoryImpl(
     // VK
     // -----------------------------------------------------------------------------------
 
-    private fun fetchVk(): List<BookmarkItem> {
+    /**
+     * Reads the saved-video list through VK's API.
+     *
+     * The Watch Later page cannot be scraped: m.vk.com/watch-later answers a signed-in client
+     * with a login form and no video anchors. The session cookie is exchanged for a web access
+     * token on vkvideo.ru, then fave.get pages the list on api.vk.com (api.vkvideo.ru rejects the
+     * method). VK and vkvideo share one login, so either session cookie is accepted.
+     */
+    private fun fetchVk(): FetchedList {
         val cookies = requireCookies(BookmarkSite.VK)
-        if (cookies["remixsid"].isNullOrBlank()) throw notSignedIn(BookmarkSite.VK)
+        if (cookies["remixsid"].isNullOrBlank() && cookies["remixdsid"].isNullOrBlank()) {
+            throw notSignedIn(BookmarkSite.VK)
+        }
 
-        // VK calls the video bookmark list Watch Later (the API name is still "fave");
-        // /fave?section=video is the older favourites route and misses saved videos.
-        val html = getText(
-            url = "https://m.vk.com/watch-later",
-            headers = mapOf(
-                "user-agent" to MOBILE_USER_AGENT,
-                "cookie" to cookieHeader(cookies),
-            ),
-            // VK bounces rather than answers when it thinks the client is a bot. Say that, not
-            // "HTTP 302".
-            blockedRedirect = VK_RATE_LIMITED,
-        )
-        // The challenge page is a 200, so it parses to zero items and the tab would claim nothing
-        // is saved. Every other site here checks its response for an error (innertubeError,
-        // checkNoGraphqlErrors); VK answers in HTML, so the check is on the markup instead.
-        if (isVkChallenge(html)) throw IllegalStateException("${BookmarkSite.VK.label}: $VK_CHALLENGE")
-        return BookmarksParser.parseVkFaveHtml(html)
+        val token = fetchVkAccessToken(cookies)
+        val collector = VkFaveCollector()
+        var keepGoing = true
+        while (keepGoing) {
+            val body = getText(
+                url = vkFaveUrl(token, collector.nextOffset),
+                headers = mapOf("user-agent" to DESKTOP_USER_AGENT),
+                // VK bounces rather than answers when it thinks the client is a bot.
+                blockedRedirect = VK_RATE_LIMITED,
+            )
+            val page = VkFaveApi.parsePage(body)
+            if (page.errorCode != null || page.errorMessage != null) {
+                throw vkApiError(page.errorCode, page.errorMessage)
+            }
+            keepGoing = collector.accept(page)
+        }
+        return FetchedList(collector.items, truncated = collector.truncated)
+    }
+
+    /**
+     * Exchanges the VK session cookie for the web access token the API calls use.
+     *
+     * The token is a credential: it is returned to the caller and never logged or put into an
+     * error message.
+     */
+    private fun fetchVkAccessToken(cookies: Map<String, String>): String {
+        val body = request(blockedRedirect = VK_RATE_LIMITED) {
+            Request.Builder()
+                .url(VK_WEB_TOKEN_URL)
+                .header("user-agent", DESKTOP_USER_AGENT)
+                .header("cookie", cookieHeader(cookies))
+                .header("referer", "https://vkvideo.ru/")
+                .post(
+                    FormBody.Builder()
+                        .add("version", "1")
+                        .add("app_id", VK_WEB_APP_ID)
+                        .build(),
+                )
+                .build()
+        }
+        VkFaveApi.parseWebToken(body)?.let { return it }
+        if (isVkChallenge(body)) throw IllegalStateException("${BookmarkSite.VK.label}: $VK_CHALLENGE")
+        throw notSignedIn(BookmarkSite.VK)
+    }
+
+    private fun vkFaveUrl(token: String, offset: Int): String =
+        VK_FAVE_URL.toHttpUrl().newBuilder()
+            .addQueryParameter(VK_ACCESS_TOKEN, token)
+            .addQueryParameter("item_type", "video")
+            .addQueryParameter("count", VkFaveApi.PAGE_SIZE.toString())
+            .addQueryParameter("offset", offset.toString())
+            .addQueryParameter("v", VK_API_VERSION)
+            .build()
+            .toString()
+
+    /** VK API error codes that have a message of their own; the rest surface VK's text. */
+    private fun vkApiError(code: Int?, message: String?): IllegalStateException = when (code) {
+        VK_ERROR_TOO_MANY -> IllegalStateException(VK_RATE_LIMITED)
+        VK_ERROR_CAPTCHA -> IllegalStateException("${BookmarkSite.VK.label}: $VK_CHALLENGE")
+        VK_ERROR_AUTH -> notSignedIn(BookmarkSite.VK)
+        else -> IllegalStateException("${BookmarkSite.VK.label}: ${message ?: "request failed"}")
     }
 
     // -----------------------------------------------------------------------------------
@@ -507,12 +562,22 @@ class BookmarksRepositoryImpl(
         internal const val VK_CHALLENGE =
             "VK is asking to confirm you are not a robot. Wait a minute, then refresh."
 
+        // VK Saved: the session cookie buys a web token on vkvideo.ru, and fave.get runs on
+        // api.vk.com (api.vkvideo.ru answers "Unknown method passed").
+        private const val VK_WEB_TOKEN_URL = "https://vkvideo.ru/al_video.php?act=web_token"
+        private const val VK_WEB_APP_ID = "52461373"
+        private const val VK_FAVE_URL = "https://api.vk.com/method/fave.get"
+
+        /** A recent VK API version; fave.get does not depend on a specific one. */
+        private const val VK_API_VERSION = "5.199"
+        private const val VK_ACCESS_TOKEN = "access_token"
+        private const val VK_ERROR_TOO_MANY = 6
+        private const val VK_ERROR_CAPTCHA = 14
+        private const val VK_ERROR_AUTH = 5
+
         private const val DESKTOP_USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
                 "Chrome/120.0.0.0 Safari/537.36"
-        private const val MOBILE_USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/120.0.0.0 Mobile Safari/537.36"
 
         private val JSON = "application/json; charset=utf-8".toMediaType()
     }
@@ -524,7 +589,8 @@ class BookmarksRepositoryImpl(
  * `showcaptcha` and `captcha` are VK's own asset and script names rather than prose, so they
  * survive a copy change; the last two catch the wording in English and Russian. The localisation
  * VK picks is not a contract, which is why the identifier-shaped markers lead. None of them
- * appear in ordinary favourites markup, which is what keeps a genuinely empty list empty.
+ * appear in ordinary token JSON, which is what keeps a successful exchange from reading as a
+ * challenge.
  */
 private val VK_CHALLENGE_MARKERS = listOf(
     "showcaptcha",
@@ -535,11 +601,11 @@ private val VK_CHALLENGE_MARKERS = listOf(
 )
 
 /**
- * True when [html] is VK's bot check rather than the favourites page.
+ * True when [body] is VK's bot check rather than the token response.
  *
- * Without this the page parses to zero video cards, so a rate-limited read reported itself as
- * "Nothing saved here" in the Saved tab. Kept narrow on purpose: a marker that also turns up in
- * a real favourites page would replace a false "empty" with a false "error".
+ * Without this a challenge page reads as a missing token, so a rate-limited read reported
+ * itself as "Not signed in" in the Saved tab. Kept narrow on purpose: a marker that also turns
+ * up in a real response would replace a false "signed out" with a false "challenge".
  */
-internal fun isVkChallenge(html: String): Boolean =
-    VK_CHALLENGE_MARKERS.any { html.contains(it, ignoreCase = true) }
+internal fun isVkChallenge(body: String): Boolean =
+    VK_CHALLENGE_MARKERS.any { body.contains(it, ignoreCase = true) }

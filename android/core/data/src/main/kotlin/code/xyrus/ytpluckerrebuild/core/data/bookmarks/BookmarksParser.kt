@@ -158,55 +158,6 @@ object BookmarksParser {
     }
 
     // -----------------------------------------------------------------------------------
-    // VK
-    // -----------------------------------------------------------------------------------
-
-    /**
-     * VK's mobile favourites page has no JSON endpoint, so the video cards are lifted out of
-     * the HTML. Best effort by nature: if VK changes the markup this returns an empty list,
-     * which the UI reports as "nothing found" rather than pretending it loaded.
-     *
-     * Group 1 is the anchor's own attributes (VK puts the title there, not on the image), group 2
-     * is the object id including its sign (`-123_456` is a clip), group 3 the attributes after
-     * href, group 4 the card body.
-     */
-    fun parseVkFaveHtml(html: String): List<BookmarkItem> {
-        val items = mutableListOf<BookmarkItem>()
-        val link = Pattern.compile(
-            """<a([^>]*?)href=["']/(?:video|clip|videos)?(-?\d+_\d+)["']([^>]*)>([\s\S]{0,800}?)</a>""",
-            Pattern.CASE_INSENSITIVE,
-        )
-        val seen = mutableSetOf<String>()
-        val m = link.matcher(html)
-        while (m.find()) {
-            val id = m.group(2) ?: continue
-            if (!seen.add(id)) continue
-
-            val attributes = "${m.group(1).orEmpty()} ${m.group(3).orEmpty()}"
-            val body = m.group(4).orEmpty()
-
-            items.add(
-                BookmarkItem(
-                    id = id,
-                    site = BookmarkSite.VK,
-                    // VK serves both videos and clips from the /video<id> form.
-                    url = "https://vk.com/video$id",
-                    title = attribute(attributes, "title")
-                        ?: attribute(body, "alt")
-                        ?: "VK video $id",
-                    thumbnailUrl = attribute(body, "src")?.takeIf { it.startsWith("http") },
-                ),
-            )
-        }
-        return items
-    }
-
-    private fun attribute(html: String, name: String): String? =
-        Pattern.compile("""$name=["']([^"']+)["']""", Pattern.CASE_INSENSITIVE)
-            .matcher(html)
-            .let { if (it.find()) it.group(1)?.takeIf { value -> value.isNotBlank() } else null }
-
-    // -----------------------------------------------------------------------------------
     // YouTube (INNERTUBE)
     // -----------------------------------------------------------------------------------
 
